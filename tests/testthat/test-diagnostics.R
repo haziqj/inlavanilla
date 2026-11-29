@@ -393,16 +393,13 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   expect_identical(text[[about(text)]], gauss_line("`c`"))
   # Nor does a shift that is NA, where a value that is not finite does, and
   # comes before the finite ones
-  d <- hooked(c(1.5, NA, 0.3, NaN, 0.05), c(1e-4, 0.05, NA, 1e-4, Inf))
-  expect_identical(
-    vb_moved_unscanned(dg_of(d, o), gaussian = FALSE),
-    c(4L, 5L, 3L)
-  )
-  d <- hooked(c(1.5, NA, 0.3, NA, 0.05), c(1e-4, 0.05, NA, NA, 0.2))
-  expect_identical(
-    vb_moved_unscanned(dg_of(d, o), gaussian = FALSE),
-    c(3L, 5L)
-  )
+  text <- lines(hooked(
+    c(1.5, NA, 0.3, NaN, 0.05),
+    c(1e-4, 0.05, NA, 1e-4, Inf)
+  ))
+  expect_identical(text[[about(text)]], gauss_line("`d`, `e`, `c`"))
+  text <- lines(hooked(c(1.5, NA, 0.3, NA, 0.05), c(1e-4, 0.05, NA, NA, 0.2)))
+  expect_identical(text[[about(text)]], gauss_line("`c`, `e`"))
 
   # A fit with Gaussian marginals throughout has its own wording, and a fit
   # with no record of its scans has no such line
