@@ -834,7 +834,7 @@ test_that("the warning names an unscanned parameter only where VB moved it", {
     )
   }
   # With d alone unscanned, no unscanned parameter moved, and the bullet of
-  # the VB shift stands alone
+  # the VB shift stands alone.
   core <- hooked("d")
   dm <- core$diagnostics$marginals
   expect_gt(abs(dm["eta", "vb_shift_sigma"]), 1)
@@ -854,7 +854,7 @@ test_that("the warning names an unscanned parameter only where VB moved it", {
     )
   )
   # A scanned parameter that did not settle is no doubt about the marginal
-  # of an unscanned one that is separate from it
+  # of an unscanned one that is separate from it.
   core <- vanilla_core(
     lp_gm,
     gr_gm,

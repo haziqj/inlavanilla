@@ -330,7 +330,7 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   expect_match(text, shifted, fixed = TRUE, all = FALSE)
   expect_length(about(text), 0L)
   # The same for a scanned parameter that did not settle, whose hint is as
-  # in a fit with no unscanned parameter
+  # in a fit with no unscanned parameter.
   text <- lines(hooked(c(0.5, 0.05, -0.1, 1e-3, 0), c(0.5, 0.1, 0.02, 0, 0)))
   at <- grep(unsettled, text, fixed = TRUE)
   expect_identical(text[[at]], paste(unsettled, "`a` by 0.5 SD."))
@@ -338,7 +338,7 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   expect_length(about(text), 0L)
 
   # Some moved and some did not: the line follows the bullet and names only
-  # those that moved, the largest shift first, whatever its sign
+  # those that moved, the largest shift first, whatever its sign.
   text <- lines(hooked(c(1.5, 0.05, -0.3, 0.2, 0.9)))
   at <- grep(shifted, text, fixed = TRUE)
   expect_identical(text[[at + 1L]], gauss_line("`e`, `c`, `d`"))
@@ -360,7 +360,7 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   expect_identical(text[[at + 2L]], gauss_line("`d`, `c`, `b`"))
   expect_length(grep(shifted, text, fixed = TRUE), 0L)
   # A scanned parameter that did not settle, and one unscanned parameter
-  # affected through its step
+  # affected through its step.
   text <- lines(hooked(c(0.5, 0, 0, 0, 0), c(0.5, 0, 0.3, 0, 0)))
   expect_identical(text[[about(text)]], gauss_line("`c`"))
   # The step counts wherever it is recorded, also after the solve of a failed
@@ -385,14 +385,14 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   expect_length(about(text), 0L)
 
   # A check that did not run affects no parameter: after a one step that
-  # passed its check there is no step still to go
+  # passed its check there is no step still to go.
   text <- lines(hooked(c(1.5, 0.05, -0.1, 0, 0), rep(NA_real_, 5)))
   expect_match(text, shifted, fixed = TRUE, all = FALSE)
   expect_length(about(text), 0L)
   text <- lines(hooked(c(1.5, 0.05, -0.3, 0, 0), rep(NA_real_, 5)))
   expect_identical(text[[about(text)]], gauss_line("`c`"))
   # Nor does a shift that is NA, where a value that is not finite does, and
-  # comes before the finite ones
+  # comes before the finite ones.
   text <- lines(hooked(
     c(1.5, NA, 0.3, NaN, 0.05),
     c(1e-4, 0.05, NA, 1e-4, Inf)
@@ -402,7 +402,7 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   expect_identical(text[[about(text)]], gauss_line("`c`, `e`"))
 
   # A fit with Gaussian marginals throughout has its own wording, and a fit
-  # with no record of its scans has no such line
+  # with no record of its scans has no such line.
   d <- hooked(c(1.5, 0.05, -0.3, 0.2, 0.9), c(0.5, 0, 0, 0, 0))
   d$marginal_scan <- NA_character_
   text <- lines(d, gaussian = TRUE)
