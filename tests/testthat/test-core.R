@@ -424,7 +424,9 @@ test_that("gaussian_marginals gives a Gaussian marginal at the VB mean", {
         silent = TRUE
       )
       expect_same_but_unscanned(core, ref, "c")
-      # The Gaussian is exact for c here
+      # The Gaussian is exact for c here. With a gradient its centre is 1 to
+      # rounding error. Without one the rule's error moves it by -3.9e-5 for
+      # the one step and -3.6e-5 for "full" (see the next test).
       expect_equal(core$sn[["c", "xi"]], 1, tolerance = 1e-4)
       expect_equal(core$sn[["c", "omega"]], 0.3, tolerance = 1e-5)
       if (vb == "none") {
@@ -542,7 +544,12 @@ test_that("a coupled Gaussian parameter takes its VB shift", {
     expect_identical(dm["mu", "vb_shift_sigma"], dm["mu", "vb_shift"] / sd_mu)
     expect_identical(dm["mu", "kld"], 0.5 * dm["mu", "vb_shift_sigma"]^2)
     # The log marginal likelihood is 0.013 above the true one, where the
-    # Laplace value is 0.035 below it.
+    # Laplace value is 0.035 below it. This tolerance does not tell the VB
+    # term of a whole step from that of a step with the shift of mu held at
+    # zero, which is 0.019 above with a gradient and 0.020 without. The
+    # identity with the fit without the hook, above, is what guards the term,
+    # and the model of the solve by Broyden's method, below, shows the
+    # difference.
     expect_lt(abs(core$logml - truth$logml), 0.02)
     expect_lt(
       abs(core$logml - truth$logml),
@@ -659,6 +666,11 @@ test_that("a coupled Gaussian parameter moves on every route of VB", {
       abs(shift[["c"]] - 0.8 * shift[["eta"]]) / sd_c,
       if (grad) 1e-8 else 0.02
     )
+    # The true log marginal likelihood is lgamma(0.15), since c integrates
+    # to 1 given eta. The fit is 0.048 below it with a gradient and 0.064
+    # above it without one, where the Laplace value is 0.395 below. With the
+    # shift of c held at zero the VB term put it 77.8 and 159.1 above.
+    expect_lt(abs(core$logml - lgamma(0.15)), 0.1)
   }
 })
 
