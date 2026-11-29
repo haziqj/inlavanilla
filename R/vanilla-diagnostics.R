@@ -425,6 +425,12 @@ diagnostic_problems <- function(dg, gaussian, has_grad = TRUE, advice) {
     "vb",
     "hess_cond"
   )
+  # In a skew-normal fit the parameters that were not scanned (the
+  # `gaussian_marginals` of vanilla_core(), which have NA for their scan) have
+  # Gaussian marginals, centred on the VB mean. A flagged VB check is then a
+  # doubt about those marginals too, and the first of its bullets says so.
+  unscanned <- !gaussian & is.na(dg$marginal_scan)
+  hint_unscanned <- any(unscanned)
   for (check in warned[flags[warned]]) {
     out <- c(out, x = problem_text(check, dg, env, advice))
     if (check == "grad_gap") {
@@ -441,9 +447,7 @@ diagnostic_problems <- function(dg, gaussian, has_grad = TRUE, advice) {
       # posterior far from Gaussian, which a gradient removes, not the
       # solver. Then what the unsettled VB mean moves: not skew-normal
       # marginals, which are scanned around the mode, but Gaussian ones,
-      # which are centred on it. In a skew-normal fit those are the marginals
-      # of the parameters that were not scanned (the `gaussian_marginals` of
-      # vanilla_core()), which have NA for their scan.
+      # which are centred on it.
       if (!has_grad && nzchar(advice$no_grad)) {
         out <- c(
           out,
@@ -471,19 +475,19 @@ diagnostic_problems <- function(dg, gaussian, has_grad = TRUE, advice) {
           )
         }
       )
-      unscanned <- !gaussian & is.na(dg$marginal_scan)
-      if (any(unscanned)) {
-        out <- c(
-          out,
-          i = paste0(
-            "The Gaussian marginals of ",
-            list_template(env, "vbs_gauss", dg$param$names[unscanned]),
-            " are centred on the VB mean; ",
-            advice$vb_none,
-            " centres them at the mode."
-          )
+    }
+    if (check %in% c("vb_step", "vb") && hint_unscanned) {
+      out <- c(
+        out,
+        i = paste0(
+          "The Gaussian marginals of ",
+          list_template(env, "vbs_gauss", dg$param$names[unscanned]),
+          " are centred on the VB mean; ",
+          advice$vb_none,
+          " centres them at the mode."
         )
-      }
+      )
+      hint_unscanned <- FALSE
     }
     if (check == "mode") {
       env$mode_message <- dg$message

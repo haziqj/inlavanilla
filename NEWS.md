@@ -19,9 +19,10 @@
   and 20 observations, that mean was 0.15 posterior SDs from its posterior
   mean and is now 0.004 SDs from it. Nothing changes for parameters that are
   separate from the others, to the accuracy of the VB rule. When the VB
-  correction did not settle, the warning now says that the Gaussian marginals
-  of those parameters are centred on the VB mean. `inla_vanilla()` does not
-  expose the hook, and its fits are unchanged, to the last bit.
+  correction did not settle, or shifted a parameter by more than 1 SD, the
+  warning now says that the Gaussian marginals of those parameters are centred
+  on the VB mean. `inla_vanilla()` does not expose the hook, and its fits are
+  unchanged, to the last bit.
 
 # inlavanilla 26.11.27
 

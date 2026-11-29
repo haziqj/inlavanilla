@@ -602,6 +602,40 @@ test_that("the VB checks apply to the parameters of gaussian_marginals", {
   expect_true(flags[["c", "vb_shift_sigma"]])
   expect_false(flags[["c", "vb_step_sigma"]])
   expect_true(check_flags(dg, gaussian = FALSE)[["vb"]])
+  # The marginal of c is centred on that VB mean, and the bullet of the VB
+  # shift, which names the parameter that moved most, is followed by a line
+  # that says so, once.
+  problems <- diagnostic_problems(
+    dg,
+    gaussian = FALSE,
+    advice = inlavanilla_advice
+  )
+  text <- vapply(
+    problems,
+    function(x) cli::format_inline(x, .envir = attr(problems, "envir")),
+    ""
+  )
+  shifted <- grep("The VB correction shifted `eta` by 1.1", text, fixed = TRUE)
+  expect_length(shifted, 1L)
+  expect_match(
+    text[[shifted + 1L]],
+    "The Gaussian marginals of `c` are centred on the VB mean",
+    fixed = TRUE
+  )
+  expect_length(grep("Gaussian marginals of", text, fixed = TRUE), 1L)
+  # Not for a fit whose parameters are all scanned
+  ref <- gm_fit(lp_br, gr_br, init_br, vb_correction = "full")
+  problems <- diagnostic_problems(
+    diagnostics_internal(
+      ref$diagnostics$optim,
+      ref$diagnostics$vb,
+      ref$diagnostics$marginals
+    ),
+    gaussian = FALSE,
+    advice = inlavanilla_advice
+  )
+  expect_match(unname(problems), "The VB correction shifted", all = FALSE)
+  expect_no_match(unname(problems), "Gaussian marginals of", fixed = TRUE)
   # A correction that did not settle moves their marginals, and the warning
   # says so. The marginals of the scanned parameters do not depend on it.
   core <- vanilla_core(
