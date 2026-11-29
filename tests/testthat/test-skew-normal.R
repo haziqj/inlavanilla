@@ -88,6 +88,17 @@ mills_ref <- function(u) {
   exp(stats::dnorm(u, log = TRUE) - stats::pnorm(u, log.p = TRUE))
 }
 
+# Mills ratio in the lower tail by Laplace's continued fraction: for t = -u > 0,
+# phi(u) / Phi(u) = t + 1 / (t + 2 / (t + 3 / ...)).
+mills_tail_ref <- function(u) {
+  t <- -u
+  g <- t
+  for (k in 200:2) {
+    g <- t + k / g
+  }
+  t + 1 / g
+}
+
 # Mode of the standardised skew-normal: the root of its score
 # -z + alpha phi(alpha z) / Phi(alpha z).
 sn_std_mode_ref <- function(alpha) {
@@ -876,6 +887,25 @@ fit_sn_check <- function(p, x = grid_scan) {
   fit$y <- y
   fit
 }
+
+test_that("mills_ratio is phi(u) / Phi(u) far into the lower tail", {
+  # At and above -38 the two logs are well inside the range of a double, and
+  # the value is the one the floored formula gave, to the last bit.
+  u <- c(seq(-38, 8, by = 0.25), 20, 40)
+  floored <- exp(
+    stats::dnorm(u, log = TRUE) - pmax(stats::pnorm(u, log.p = TRUE), -745)
+  )
+  expect_identical(mills_ratio(u), floored)
+  # Below -38.5 the floored formula collapsed (5e-25 at -40, where the ratio is
+  # about 40). The continued fraction is the reference there.
+  tail <- c(-38.5, -39, -40, -100, -1000)
+  expect_equal(mills_ratio(tail), mills_tail_ref(tail), tolerance = 1e-9)
+  expect_equal(mills_ratio(-10), mills_tail_ref(-10), tolerance = 1e-12)
+  # The ends: the ratio is -u where both logs are -Inf, and 0 at Inf
+  expect_identical(mills_ratio(c(-Inf, Inf)), c(Inf, 0))
+  expect_identical(mills_ratio(-1e200), 1e200)
+  expect_true(is.na(mills_ratio(NA_real_)))
+})
 
 test_that("fit_skew_normal recovers xi, omega and alpha from exact skew-normal scans", {
   pars <- c(
