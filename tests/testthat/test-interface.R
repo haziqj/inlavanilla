@@ -987,8 +987,16 @@ test_that("a slow function gets its progress line on time", {
       invisible(NULL)
     }
   )
+  # The first call decides, and it is timed on a clock that counts in
+  # hundredths of a second on Windows, where the level is 0.01 s. So that call
+  # sleeps for 0.1 s, far above the level on any clock, and the later calls do
+  # not sleep, which keeps the test short.
+  first_call <- TRUE
   lp <- function(theta) {
-    Sys.sleep(0.02)
+    if (first_call) {
+      first_call <<- FALSE
+      Sys.sleep(0.1)
+    }
     lp_gauss(theta)
   }
   fit <- suppressMessages(inla_vanilla(
