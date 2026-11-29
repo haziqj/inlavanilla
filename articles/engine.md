@@ -384,9 +384,9 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations [10ms]
-#> ✔ VB mean correction, max shift 0.25σ [11ms]
-#> ✔ Fitted 2 skew-normal marginals [7ms]
+#> ✔ Found the posterior mode in 8 iterations [7ms]
+#> ✔ VB mean correction, max shift 0.25σ [9ms]
+#> ✔ Fitted 2 skew-normal marginals [5ms]
 ```
 
 ### What it returns
@@ -408,7 +408,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0 0.012 0.011 0.007 0.001 ...
+#>  $ timing       : Named num [1:6] 0.001 0.009 0.01 0.006 0 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -549,9 +549,16 @@ for packages that know more about their models:
     SDs from the mean of 12 observations, the marginal is centred 0.63
     posterior SDs below the posterior mean, where the mode is 0.40 above
     it and a scan gives a mean 0.06 above it, and no check of the
-    warning flags. So read a flagged VB check as a doubt about these
-    marginals too, and scan the parameters when their means matter and
-    the posterior may be far from Gaussian.
+    warning flags. So read a flagged VB check as a doubt about the
+    marginals of the parameters that the correction moved, and scan the
+    parameters when their means matter and the posterior may be far from
+    Gaussian. After the bullet of a VB shift over 1 SD, or of a VB
+    correction that did not settle, `diagnostic_problems()` adds a line
+    that names those parameters, the most affected first: the ones whose
+    own VB shift, or whose own step still to go at the VB mean, is over
+    0.1 posterior SDs. The step counts also where it is recorded and not
+    flagged, after the solve of a failed one-step check. It adds nothing
+    when the correction moved none of them.
 
 ``` r
 
@@ -636,7 +643,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x590179450d10>
+#> <environment: 0x5f62813a1108>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

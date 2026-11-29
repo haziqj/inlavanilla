@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.29-1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -468,9 +468,9 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">core</span> <span class="op">&lt;-</span> <span class="fu">vanilla_core</span><span class="op">(</span><span class="va">lp</span>, <span class="va">gr</span>, init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b0 <span class="op">=</span> <span class="fl">0</span>, b1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 8 iterations [10ms]</span></span>
-<span><span class="co">#&gt; ✔ VB mean correction, max shift 0.25σ [11ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 2 skew-normal marginals [7ms]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 8 iterations [7ms]</span></span>
+<span><span class="co">#&gt; ✔ VB mean correction, max shift 0.25σ [9ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 2 skew-normal marginals [5ms]</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="what-it-returns">What it returns<a class="anchor" aria-label="anchor" href="#what-it-returns"></a>
 </h3>
@@ -490,7 +490,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <span><span class="co">#&gt;  $ restart      : NULL</span></span>
 <span><span class="co">#&gt;  $ diagnostics  :List of 3</span></span>
 <span><span class="co">#&gt;  $ scan         :List of 4</span></span>
-<span><span class="co">#&gt;  $ timing       : Named num [1:6] 0 0.012 0.011 0.007 0.001 ...</span></span>
+<span><span class="co">#&gt;  $ timing       : Named num [1:6] 0.001 0.009 0.01 0.006 0 ...</span></span>
 <span><span class="co">#&gt;  $ counts       : Named int [1:3] 65 37 0</span></span>
 <span><span class="co">#&gt;  $ vb_correction: chr "onestep"</span></span>
 <span><span class="co">#&gt;  $ marginals    : chr "skewnorm"</span></span>
@@ -619,7 +619,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <p>The condition is necessary and not enough. You must also judge two limits:</p>
 <ul>
 <li>The shape. A parameter whose conditional mean or variance moves with the other parameters has a mixture of Gaussians as its marginal, and the skewness and the heavier tails of that mixture are not captured. So that mixture must be near Gaussian. That of a saturated intercept is, with a flat prior or a normal one that does not pull it far from where the data put it. That of a random effect kept in the parameters is not, because of the funnel with its variance, although it meets the condition when the response is Gaussian.</li>
-<li>The centre. It is the VB mean, so it is only as accurate as the VB correction, and no check compares it with a scan, since <code>mean_gap</code> is <code>NA</code> for these parameters. Where the posterior is far from Gaussian, the VB mean can be further from the posterior mean than the mode is. On a normal mean with a N(0, 1) prior that is 5.9 prior SDs from the mean of 12 observations, the marginal is centred 0.63 posterior SDs below the posterior mean, where the mode is 0.40 above it and a scan gives a mean 0.06 above it, and no check of the warning flags. So read a flagged VB check as a doubt about these marginals too, and scan the parameters when their means matter and the posterior may be far from Gaussian.</li>
+<li>The centre. It is the VB mean, so it is only as accurate as the VB correction, and no check compares it with a scan, since <code>mean_gap</code> is <code>NA</code> for these parameters. Where the posterior is far from Gaussian, the VB mean can be further from the posterior mean than the mode is. On a normal mean with a N(0, 1) prior that is 5.9 prior SDs from the mean of 12 observations, the marginal is centred 0.63 posterior SDs below the posterior mean, where the mode is 0.40 above it and a scan gives a mean 0.06 above it, and no check of the warning flags. So read a flagged VB check as a doubt about the marginals of the parameters that the correction moved, and scan the parameters when their means matter and the posterior may be far from Gaussian. After the bullet of a VB shift over 1 SD, or of a VB correction that did not settle, <code>diagnostic_problems()</code> adds a line that names those parameters, the most affected first: the ones whose own VB shift, or whose own step still to go at the VB mean, is over 0.1 posterior SDs. The step counts also where it is recorded and not flagged, after the solve of a failed one-step check. It adds nothing when the correction moved none of them.</li>
 </ul>
 </li>
 </ul>
@@ -686,7 +686,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <span><span class="fu">diagnostic_problems</span><span class="op">(</span><span class="va">dg</span>, <span class="cn">FALSE</span>, <span class="va">core</span><span class="op">$</span><span class="va">has_grad</span>, <span class="va">poisson_advice</span><span class="op">)</span></span>
 <span><span class="co">#&gt; character(0)</span></span>
 <span><span class="co">#&gt; attr(,"envir")</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x590179450d10&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x5f62813a1108&gt;</span></span></code></pre></div>
 </div>
 <p>A healthy fit has no problems. When there are some, raise them with <code>warn(c(header, problems), class = ..., .envir = attr(problems, "envir"))</code>, as the example below does. inlavanilla’s own wording is <code>inlavanilla_advice</code> in its file <code>R/diagnostics.R</code>.</p>
 </section><section class="level3"><h3 id="draws-and-the-skew-normal-functions">Draws and the skew-normal functions<a class="anchor" aria-label="anchor" href="#draws-and-the-skew-normal-functions"></a>

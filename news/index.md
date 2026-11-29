@@ -1,5 +1,14 @@
 # Changelog
 
+## inlavanilla 26.11.29-1
+
+- The diagnostics warning’s line on the Gaussian marginals of the
+  unscanned parameters (the `gaussian_marginals` of `vanilla_core()`)
+  named all of them after any flagged VB bullet, also when none had
+  moved. It now names only those whose own VB shift, or step still to
+  go, is over 0.1 SDs, and is left out when there are none: a line on
+  parameters that did not move is no use.
+
 ## inlavanilla 26.11.29
 
 - The hook `gaussian_marginals` of `vanilla_core()` has changed
