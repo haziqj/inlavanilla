@@ -907,6 +907,33 @@ test_that("mills_ratio is phi(u) / Phi(u) far into the lower tail", {
   expect_true(is.na(mills_ratio(NA_real_)))
 })
 
+test_that("fit_skew_normal recovers scans far narrower than the grid step", {
+  # With a scale of 0.17 on a grid 0.4 apart, only the highest point is within
+  # 6 of the maximum. The five highest points are kept all the same, down to
+  # about 37 below it, and the search passes through arguments of the Mills
+  # ratio below -38.5. With a floor of -745 on log Phi(u) the ratio is wrong
+  # there, and the same scans give the shapes 1.93, 1.94, -1.94, -1.94, 14.96
+  # and -14.96. Observed parameter errors are at most 5.9e-14.
+  pars <- list(
+    c(-0.24, 0.17, 5),
+    c(0.16, 0.17, 5),
+    c(-0.16, 0.17, -5),
+    c(0.24, 0.17, -5),
+    c(-0.12, 0.17, -7),
+    c(0.12, 0.17, 7)
+  )
+  for (p in pars) {
+    fit <- fit_sn_check(p)
+    label <- sprintf("fit of (%s)", paste(p, collapse = ", "))
+    expect_identical(sum(fit$y >= -6), 1L, label = label)
+    expect_lt(
+      max(abs(c(fit$xi, fit$omega, fit$alpha) - p)),
+      1e-6,
+      label = label
+    )
+  }
+})
+
 test_that("fit_skew_normal recovers xi, omega and alpha from exact skew-normal scans", {
   pars <- c(
     # As the scan sees them: mode 0, unit curvature at the mode
