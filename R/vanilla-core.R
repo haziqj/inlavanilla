@@ -19,17 +19,26 @@
 #   replaces the differences of `gr` at the mode, and is checked against them
 #   and for symmetry, as `hess` is. It needs `gr`.
 # * `gaussian_marginals`, the indices (or names) of parameters whose marginal
-#   may be taken as Gaussian: the log-posterior is exactly quadratic along
-#   each of their axes with the other parameters fixed. They need not be
-#   separate from the other parameters: the VB correction moves them as it
-#   moves any parameter. They get no scan: their marginal is
-#   N(mean_vb_j, Sigma_jj), the marginal of every parameter under
-#   `marginals = "gaussian"`, with NA for the scan diagnostics. The limit is
-#   the Gaussian shape. A parameter whose conditional mean or variance moves
-#   with the others has a mixture of Gaussians as its marginal, and the
-#   skewness and the heavier tails of that mixture are not captured. Saturated
-#   intercepts qualify, with a flat prior or a normal one. Random effects kept
-#   in the parameters do not, because of the funnel with their variance.
+#   may be taken as Gaussian. The condition is that the log-posterior is
+#   exactly quadratic along each of their axes with the other parameters
+#   fixed. They need not be separate from the other parameters: the VB
+#   correction moves them as it moves any parameter. They get no scan: their
+#   marginal is N(mean_vb_j, Sigma_jj), the marginal of every parameter under
+#   `marginals = "gaussian"`, with NA for the scan diagnostics. The condition
+#   is necessary and not enough, and the caller must also judge two limits.
+#   The first is the Gaussian shape. A parameter whose conditional mean or
+#   variance moves with the others has a mixture of Gaussians as its marginal,
+#   and the skewness and the heavier tails of that mixture are not captured,
+#   so that mixture must be near Gaussian. That of a saturated intercept is,
+#   with a flat prior or a normal one that does not pull it far from where the
+#   data put it. That of a random effect kept in the parameters is not,
+#   because of the funnel with its variance, although it meets the condition
+#   when the response is Gaussian. The second is the centre. It is the VB
+#   mean, so it is only as accurate as the VB correction, and no check
+#   compares it with a scan: the mean gap is NA for these parameters. Where
+#   the posterior is far from Gaussian the VB mean can be further from the
+#   posterior mean than the mode is (lab/DESIGN.md, "The limits that remain",
+#   gives a case), so a flagged VB check is a doubt about these marginals too.
 #
 # It prints the stage lines (none with `silent = TRUE`) and raises the
 # warnings of the stages, but installs no condition handler and raises no

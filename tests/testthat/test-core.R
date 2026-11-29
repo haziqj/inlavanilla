@@ -315,16 +315,38 @@ init_cp <- c(mu = 1, ls = 1)
 # the rectangle rule on a 201 x 201 grid over a box that holds all the mass
 # (the density on its edge is 1e-13 of the peak). Grids of 401, 801 and 1601
 # points a side, and a box twice as wide, give the same two numbers to ten
-# decimals: 2.5254643588 and -51.5308584481.
-cp_truth <- function() {
-  mu <- seq(-4, 9, length.out = 201)
-  ls <- seq(-2, 4, length.out = 201)
-  lp <- outer(mu, ls, Vectorize(function(a, b) lp_cp(c(mu = a, ls = b))))
-  w <- exp(lp - max(lp))
+# decimals: 2.5254643588 and -51.5308584481. The posterior SD of mu comes
+# from the same grid.
+cp_truth <- function(
+  lp = lp_cp,
+  mu = seq(-4, 9, length.out = 201),
+  ls = seq(-2, 4, length.out = 201)
+) {
+  v <- outer(mu, ls, Vectorize(function(a, b) lp(c(mu = a, ls = b))))
+  w <- exp(v - max(v))
+  mean_mu <- sum(mu * rowSums(w)) / sum(w)
   list(
-    mean_mu = sum(mu * rowSums(w)) / sum(w),
-    logml = max(lp) + log(sum(w) * (mu[2] - mu[1]) * (ls[2] - ls[1]))
+    mean_mu = mean_mu,
+    sd_mu = sqrt(sum((mu - mean_mu)^2 * rowSums(w)) / sum(w)),
+    logml = max(v) + log(sum(w) * (mu[2] - mu[1]) * (ls[2] - ls[1]))
   )
+}
+
+# The same model with 12 observations and the prior 5.9 prior SDs from the
+# sample mean. The posterior is far from Gaussian there: the correlation of
+# the mean and the log SD is -0.87, and the VB correction is itself off.
+set.seed(12056)
+far_y <- rnorm(12, 5, 2)
+lp_far <- function(theta) {
+  sum(dnorm(far_y, theta[["mu"]], exp(theta[["ls"]]), log = TRUE)) +
+    dnorm(theta[["mu"]], 0, 1, log = TRUE) +
+    dnorm(theta[["ls"]], 0, 1, log = TRUE)
+}
+gr_far <- function(theta) {
+  mu <- theta[["mu"]]
+  r <- far_y - mu
+  s2 <- exp(2 * theta[["ls"]])
+  c(sum(r) / s2 - mu, -length(far_y) + sum(r^2) / s2 - theta[["ls"]])
 }
 
 # The log of a gamma variable with shape 0.15, eta, whose one step fails its
@@ -527,6 +549,65 @@ test_that("a coupled Gaussian parameter takes its VB shift", {
       abs(core$logml_laplace - truth$logml)
     )
   }
+})
+
+test_that("the marginal of a hooked parameter is only as good as the VB mean", {
+  # A limit of the hook, stated with it. The marginal is centred on the VB
+  # mean and no scan checks that centre, so an error of the VB correction is
+  # an error of the marginal. The reference is the grid of cp_truth() over a
+  # box whose edge has 2e-11 of the peak density. Grids of 401 and 801 points
+  # a side give the same mean and SD to ten decimals.
+  truth <- cp_truth(
+    lp_far,
+    mu = seq(-5, 11, length.out = 201),
+    ls = seq(-1.5, 4.5, length.out = 201)
+  )
+  expect_equal(truth$mean_mu, 3.4812409532, tolerance = 1e-9)
+  expect_equal(truth$sd_mu, 1.1020601992, tolerance = 1e-9)
+  ref <- vanilla_core(lp_far, gr_far, init_cp, silent = TRUE)
+  expect_no_warning(
+    core <- vanilla_core(
+      lp_far,
+      gr_far,
+      init_cp,
+      gaussian_marginals = "mu",
+      silent = TRUE
+    )
+  )
+  expect_same_but_unscanned(core, ref, "mu")
+  # The one step passes its check and moves mu by -0.97 SDs. The marginal of
+  # mu is then centred 0.63 true posterior SDs below the posterior mean, where
+  # the mode is 0.40 above it and the scanned marginal of the fit without the
+  # hook has its mean 0.06 above it.
+  expect_false(core$diagnostics$vb$solve)
+  error <- function(x) (x - truth$mean_mu) / truth$sd_mu
+  scanned <- sn_moments(
+    ref$sn[["mu", "xi"]],
+    ref$sn[["mu", "omega"]],
+    ref$sn[["mu", "alpha"]]
+  )
+  expect_lt(error(core$sn[["mu", "xi"]]), -0.5)
+  expect_gt(error(core$mode[["mu"]]), 0.3)
+  expect_lt(error(core$mode[["mu"]]), 0.5)
+  expect_lt(abs(error(scanned$mean)), 0.1)
+  # No check of the warning flags
+  dg <- diagnostics_internal(
+    core$diagnostics$optim,
+    core$diagnostics$vb,
+    core$diagnostics$marginals
+  )
+  expect_length(
+    diagnostic_problems(dg, gaussian = FALSE, advice = inlavanilla_advice),
+    0L
+  )
+  # The mean gap of mu, 0.64 in the fit without the hook, is NA. What is left
+  # is the mean gap of the log SD, -0.52, which summary() flags.
+  expect_gt(ref$diagnostics$marginals["mu", "mean_gap"], 0.5)
+  expect_true(is.na(core$diagnostics$marginals["mu", "mean_gap"]))
+  flags <- param_flags(dg, gaussian = FALSE)
+  rownames(flags) <- dg$param$names
+  expect_true(flags[["ls", "mean_gap"]])
+  expect_false(flags[["mu", "mean_gap"]])
 })
 
 test_that("a coupled Gaussian parameter moves on every route of VB", {

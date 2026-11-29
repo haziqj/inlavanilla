@@ -492,12 +492,26 @@ that know more about their models:
   them. `mean_gap` is `NA` for them. With `vb_correction = "none"` the
   marginal is at the mode.
 
-  The limit is the Gaussian shape. A parameter whose conditional mean or
-  variance moves with the other parameters has a mixture of Gaussians as its
-  marginal, and the skewness and the heavier tails of that mixture are not
-  captured. Saturated intercepts qualify, with a flat prior or a normal one.
-  Random effects kept in the parameters do not, because of the funnel with
-  their variance.
+  The condition is necessary and not enough. You must also judge two limits:
+
+  * The shape. A parameter whose conditional mean or variance moves with the
+    other parameters has a mixture of Gaussians as its marginal, and the
+    skewness and the heavier tails of that mixture are not captured. So that
+    mixture must be near Gaussian. That of a saturated intercept is, with a
+    flat prior or a normal one that does not pull it far from where the data
+    put it. That of a random effect kept in the parameters is not, because of
+    the funnel with its variance, although it meets the condition when the
+    response is Gaussian.
+  * The centre. It is the VB mean, so it is only as accurate as the VB
+    correction, and no check compares it with a scan, since `mean_gap` is `NA`
+    for these parameters. Where the posterior is far from Gaussian, the VB
+    mean can be further from the posterior mean than the mode is. On a normal
+    mean with a N(0, 1) prior that is 5.9 prior SDs from the mean of 12
+    observations, the marginal is centred 0.63 posterior SDs below the
+    posterior mean, where the mode is 0.40 above it and a scan gives a mean
+    0.06 above it, and no check of the warning flags. So read a flagged VB
+    check as a doubt about these marginals too, and scan the parameters when
+    their means matter and the posterior may be far from Gaussian.
 
 ```{r}
 #| label: hooks
