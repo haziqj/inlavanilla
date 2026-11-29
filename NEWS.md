@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.11.29
 
 * The hook `gaussian_marginals` of `vanilla_core()` has changed (INLAvaan
   issue 37). This matters only to a package that holds a copy of the engine
