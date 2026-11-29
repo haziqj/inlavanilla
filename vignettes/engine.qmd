@@ -348,7 +348,7 @@ vanilla_core(
 | `init` | the starting values, a named numeric vector |
 | `hess` | its Hessian, or `NULL`; needs `gr` |
 | `hess_mode` | a Hessian called at the mode only (see "The two hooks") |
-| `gaussian_marginals` | parameters whose marginal is taken as Gaussian (see "The two hooks") |
+| `gaussian_marginals` | parameters that are not scanned: their marginal is the Gaussian at the VB mean (see "The two hooks") |
 | `vb_correction`, `marginals`, `marginal_scan`, `tk_fallback`, `cores`, `control`, `verbose`, `silent` | as in `inla_vanilla()` |
 
 What the core expects of your functions:
@@ -482,11 +482,22 @@ that know more about their models:
   `nlminb()`, the VB correction or the scans. It needs `gr`, and is checked
   against the differences of `gr` and for symmetry.
 * `gaussian_marginals`, the names or indices of parameters whose marginal may
-  be taken as Gaussian: the log-posterior is quadratic along each of their
-  axes, and those axes are nearly separate from the other parameters, as
-  with saturated intercepts, but not random effects. They get no scan, their
-  VB shift is held at zero, and their marginal is N(mode, $\Sigma_{jj}$), with
-  `NA` in the scan columns.
+  be taken as Gaussian. The condition: the log-posterior is exactly quadratic
+  along each of their axes with the other parameters fixed. They need not be
+  separate from the other parameters. They get no scan, and their marginal is
+  N(`mean_vb`, $\Sigma_{jj}$), the marginal that every parameter has with
+  `marginals = "gaussian"`, with `NA` in the scan columns. The VB correction
+  treats them as any other parameter: they take its shift, their `vb_shift`,
+  `vb_shift_sigma` and `kld` hold their values, and the VB checks apply to
+  them. `mean_gap` is `NA` for them. With `vb_correction = "none"` the
+  marginal is at the mode.
+
+  The limit is the Gaussian shape. A parameter whose conditional mean or
+  variance moves with the other parameters has a mixture of Gaussians as its
+  marginal, and the skewness and the heavier tails of that mixture are not
+  captured. Saturated intercepts qualify, with a flat prior or a normal one.
+  Random effects kept in the parameters do not, because of the funnel with
+  their variance.
 
 ```{r}
 #| label: hooks
