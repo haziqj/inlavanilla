@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.27</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.29</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,9 +55,19 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/haziqj/inlavanilla/blob/v26.11.27/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/haziqj/inlavanilla/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.11.29" id="inlavanilla-261129">inlavanilla 26.11.29<a class="anchor" aria-label="anchor" href="#inlavanilla-261129"></a></h2>
+<ul><li>
+<p>The hook <code>gaussian_marginals</code> of <code>vanilla_core()</code> has changed (INLAvaan issue 37). This matters only to a package that holds a copy of the engine and passes the hook, and it changes the behaviour that the engine vignette documents. <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> does not expose the hook, and its fits are unchanged, to the last bit.</p>
+<p>Before, a parameter of the hook kept a VB shift of zero and got the Gaussian marginal at the mode. Now it takes the VB shift like every other parameter, on every route of <code>vb_correction</code>, and gets the Gaussian marginal at the VB mean, with the Laplace SD. It is still not scanned. Its <code>vb_shift</code>, <code>vb_shift_sigma</code> and <code>kld</code> hold their real values, and the VB checks apply to it. A fit with the hook now has the mode, the VB mean and the log marginal likelihood of the same fit without it.</p>
+<p>The reason is that such a parameter can depend on the others, as an intercept with a normal prior that is not flat does. The condition of the hook is now only that the log-posterior is exactly quadratic along each of its axes with the other parameters fixed. A parameter that depends on the others has a posterior mean away from its mode, and a shift held at zero also made the VB term of the log marginal likelihood wrong, in most fits too large. On a normal mean with a N(0, 1) prior and 20 observations, that mean was 0.15 posterior SDs from its posterior mean and is now 0.004 SDs from it. Nothing changes for a parameter that is separate from the others, to the accuracy of the VB rule.</p>
+<p>One limit is new. The marginal of a parameter of the hook is now only as accurate as the VB correction, and no check compares its centre with a scan (<code>mean_gap</code> is <code>NA</code> for it). Where the posterior is far from Gaussian, the VB mean can be further from the posterior mean than the mode is. The engine vignette states both limits of the hook, the Gaussian shape and this one. When the VB correction did not settle, or shifted a parameter by more than 1 SD, the warning now says that the Gaussian marginals of those parameters are centred on the VB mean.</p>
+</li>
+<li><p>The skew-normal fit computed the Mills ratio phi(u) / Phi(u), which its gradient and Hessian use, with a floor of -745 on log Phi(u). The floor made the ratio wrong for u below about -38.5, and it is now switched off, so the ratio is right for every u. No fit changes: the fit evaluates the ratio only at u far above that (the lowest in any traced fit was about -12), where the two versions agree to the last bit.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.11.27" id="inlavanilla-261127">inlavanilla 26.11.27<a class="anchor" aria-label="anchor" href="#inlavanilla-261127"></a></h2>
 <ul><li><p>New <code><a href="../reference/use_vanilla_badge.html">use_vanilla_badge()</a></code> adds a README badge to a package that holds a copy of the engine. It writes <code>.github/inlavanilla-badge.json</code>, which shields.io reads to draw a badge with “vanilla” and the release in the lock, such as “v26.11.25-2”, and prints the line for the README. <code><a href="../reference/use_vanilla.html">use_vanilla()</a></code> rewrites the file whenever it updates the copy, so the badge follows the lock, and offers <code><a href="../reference/use_vanilla_badge.html">use_vanilla_badge()</a></code> at the end of its list until the file exists.</p></li>

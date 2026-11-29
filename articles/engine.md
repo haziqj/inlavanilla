@@ -344,7 +344,7 @@ vanilla_core(
 | `init` | the starting values, a named numeric vector |
 | `hess` | its Hessian, or `NULL`; needs `gr` |
 | `hess_mode` | a Hessian called at the mode only (see “The two hooks”) |
-| `gaussian_marginals` | parameters whose marginal is taken as Gaussian (see “The two hooks”) |
+| `gaussian_marginals` | parameters that are not scanned: their marginal is the Gaussian at the VB mean (see “The two hooks”) |
 | `vb_correction`, `marginals`, `marginal_scan`, `tk_fallback`, `cores`, `control`, `verbose`, `silent` | as in [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md) |
 
 What the core expects of your functions:
@@ -384,9 +384,9 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations [11ms]
-#> ✔ VB mean correction, max shift 0.25σ [15ms]
-#> ✔ Fitted 2 skew-normal marginals [9ms]
+#> ✔ Found the posterior mode in 8 iterations [10ms]
+#> ✔ VB mean correction, max shift 0.25σ [12ms]
+#> ✔ Fitted 2 skew-normal marginals [8ms]
 ```
 
 ### What it returns
@@ -408,7 +408,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0.001 0.013 0.016 0.009 0.001 ...
+#>  $ timing       : Named num [1:6] 0 0.012 0.012 0.008 0.001 0.033
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -517,12 +517,41 @@ for packages that know more about their models:
   [`nlminb()`](https://rdrr.io/r/stats/nlminb.html), the VB correction
   or the scans. It needs `gr`, and is checked against the differences of
   `gr` and for symmetry.
+
 - `gaussian_marginals`, the names or indices of parameters whose
-  marginal may be taken as Gaussian: the log-posterior is quadratic
-  along each of their axes, and those axes are nearly separate from the
-  other parameters, as with saturated intercepts, but not random
-  effects. They get no scan, their VB shift is held at zero, and their
-  marginal is N(mode, \\\Sigma\_{jj}\\), with `NA` in the scan columns.
+  marginal may be taken as Gaussian. The condition: the log-posterior is
+  exactly quadratic along each of their axes with the other parameters
+  fixed. They need not be separate from the other parameters. They get
+  no scan, and their marginal is N(`mean_vb`, \\\Sigma\_{jj}\\), the
+  marginal that every parameter has with `marginals = "gaussian"`, with
+  `NA` in the scan columns. The VB correction treats them as any other
+  parameter: they take its shift, their `vb_shift`, `vb_shift_sigma` and
+  `kld` hold their values, and the VB checks apply to them. `mean_gap`
+  is `NA` for them. With `vb_correction = "none"` the marginal is at the
+  mode.
+
+  The condition is necessary and not enough. You must also judge two
+  limits:
+
+  - The shape. A parameter whose conditional mean or variance moves with
+    the other parameters has a mixture of Gaussians as its marginal, and
+    the skewness and the heavier tails of that mixture are not captured.
+    So that mixture must be near Gaussian. That of a saturated intercept
+    is, with a flat prior or a normal one that does not pull it far from
+    where the data put it. That of a random effect kept in the
+    parameters is not, because of the funnel with its variance, although
+    it meets the condition when the response is Gaussian.
+  - The centre. It is the VB mean, so it is only as accurate as the VB
+    correction, and no check compares it with a scan, since `mean_gap`
+    is `NA` for these parameters. Where the posterior is far from
+    Gaussian, the VB mean can be further from the posterior mean than
+    the mode is. On a normal mean with a N(0, 1) prior that is 5.9 prior
+    SDs from the mean of 12 observations, the marginal is centred 0.63
+    posterior SDs below the posterior mean, where the mode is 0.40 above
+    it and a scan gives a mean 0.06 above it, and no check of the
+    warning flags. So read a flagged VB check as a doubt about these
+    marginals too, and scan the parameters when their means matter and
+    the posterior may be far from Gaussian.
 
 ``` r
 
@@ -607,7 +636,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x57d78dd0f6d0>
+#> <environment: 0x6366ab6ec810>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

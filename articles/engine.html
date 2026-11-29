@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.27</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.29</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/haziqj/inlavanilla/blob/v26.11.27/vignettes/engine.qmd" class="external-link"><code>vignettes/engine.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/haziqj/inlavanilla/blob/main/vignettes/engine.qmd" class="external-link"><code>vignettes/engine.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -427,7 +427,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 </tr>
 <tr class="even">
 <td><code>gaussian_marginals</code></td>
-<td>parameters whose marginal is taken as Gaussian (see “The two hooks”)</td>
+<td>parameters that are not scanned: their marginal is the Gaussian at the VB mean (see “The two hooks”)</td>
 </tr>
 <tr class="odd">
 <td>
@@ -468,9 +468,9 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">core</span> <span class="op">&lt;-</span> <span class="fu">vanilla_core</span><span class="op">(</span><span class="va">lp</span>, <span class="va">gr</span>, init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b0 <span class="op">=</span> <span class="fl">0</span>, b1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 8 iterations [11ms]</span></span>
-<span><span class="co">#&gt; ✔ VB mean correction, max shift 0.25σ [15ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 2 skew-normal marginals [9ms]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 8 iterations [10ms]</span></span>
+<span><span class="co">#&gt; ✔ VB mean correction, max shift 0.25σ [12ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 2 skew-normal marginals [8ms]</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="what-it-returns">What it returns<a class="anchor" aria-label="anchor" href="#what-it-returns"></a>
 </h3>
@@ -490,7 +490,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <span><span class="co">#&gt;  $ restart      : NULL</span></span>
 <span><span class="co">#&gt;  $ diagnostics  :List of 3</span></span>
 <span><span class="co">#&gt;  $ scan         :List of 4</span></span>
-<span><span class="co">#&gt;  $ timing       : Named num [1:6] 0.001 0.013 0.016 0.009 0.001 ...</span></span>
+<span><span class="co">#&gt;  $ timing       : Named num [1:6] 0 0.012 0.012 0.008 0.001 0.033</span></span>
 <span><span class="co">#&gt;  $ counts       : Named int [1:3] 65 37 0</span></span>
 <span><span class="co">#&gt;  $ vb_correction: chr "onestep"</span></span>
 <span><span class="co">#&gt;  $ marginals    : chr "skewnorm"</span></span>
@@ -613,10 +613,15 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 </h3>
 <p>Two arguments of <code>vanilla_core()</code> are not in <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code>, for packages that know more about their models:</p>
 <ul>
+<li><p><code>hess_mode</code>, a function that gives the Hessian at the mode only. It is called once, or twice after a restart of the mode search, and never by <code><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">nlminb()</a></code>, the VB correction or the scans. It needs <code>gr</code>, and is checked against the differences of <code>gr</code> and for symmetry.</p></li>
 <li>
-<code>hess_mode</code>, a function that gives the Hessian at the mode only. It is called once, or twice after a restart of the mode search, and never by <code><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">nlminb()</a></code>, the VB correction or the scans. It needs <code>gr</code>, and is checked against the differences of <code>gr</code> and for symmetry.</li>
-<li>
-<code>gaussian_marginals</code>, the names or indices of parameters whose marginal may be taken as Gaussian: the log-posterior is quadratic along each of their axes, and those axes are nearly separate from the other parameters, as with saturated intercepts, but not random effects. They get no scan, their VB shift is held at zero, and their marginal is N(mode, <span class="math inline">\(\Sigma_{jj}\)</span>), with <code>NA</code> in the scan columns.</li>
+<p><code>gaussian_marginals</code>, the names or indices of parameters whose marginal may be taken as Gaussian. The condition: the log-posterior is exactly quadratic along each of their axes with the other parameters fixed. They need not be separate from the other parameters. They get no scan, and their marginal is N(<code>mean_vb</code>, <span class="math inline">\(\Sigma_{jj}\)</span>), the marginal that every parameter has with <code>marginals = "gaussian"</code>, with <code>NA</code> in the scan columns. The VB correction treats them as any other parameter: they take its shift, their <code>vb_shift</code>, <code>vb_shift_sigma</code> and <code>kld</code> hold their values, and the VB checks apply to them. <code>mean_gap</code> is <code>NA</code> for them. With <code>vb_correction = "none"</code> the marginal is at the mode.</p>
+<p>The condition is necessary and not enough. You must also judge two limits:</p>
+<ul>
+<li>The shape. A parameter whose conditional mean or variance moves with the other parameters has a mixture of Gaussians as its marginal, and the skewness and the heavier tails of that mixture are not captured. So that mixture must be near Gaussian. That of a saturated intercept is, with a flat prior or a normal one that does not pull it far from where the data put it. That of a random effect kept in the parameters is not, because of the funnel with its variance, although it meets the condition when the response is Gaussian.</li>
+<li>The centre. It is the VB mean, so it is only as accurate as the VB correction, and no check compares it with a scan, since <code>mean_gap</code> is <code>NA</code> for these parameters. Where the posterior is far from Gaussian, the VB mean can be further from the posterior mean than the mode is. On a normal mean with a N(0, 1) prior that is 5.9 prior SDs from the mean of 12 observations, the marginal is centred 0.63 posterior SDs below the posterior mean, where the mode is 0.40 above it and a scan gives a mean 0.06 above it, and no check of the warning flags. So read a flagged VB check as a doubt about these marginals too, and scan the parameters when their means matter and the posterior may be far from Gaussian.</li>
+</ul>
+</li>
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
@@ -681,7 +686,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <span><span class="fu">diagnostic_problems</span><span class="op">(</span><span class="va">dg</span>, <span class="cn">FALSE</span>, <span class="va">core</span><span class="op">$</span><span class="va">has_grad</span>, <span class="va">poisson_advice</span><span class="op">)</span></span>
 <span><span class="co">#&gt; character(0)</span></span>
 <span><span class="co">#&gt; attr(,"envir")</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x57d78dd0f6d0&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x6366ab6ec810&gt;</span></span></code></pre></div>
 </div>
 <p>A healthy fit has no problems. When there are some, raise them with <code>warn(c(header, problems), class = ..., .envir = attr(problems, "envir"))</code>, as the example below does. inlavanilla’s own wording is <code>inlavanilla_advice</code> in its file <code>R/diagnostics.R</code>.</p>
 </section><section class="level3"><h3 id="draws-and-the-skew-normal-functions">Draws and the skew-normal functions<a class="anchor" aria-label="anchor" href="#draws-and-the-skew-normal-functions"></a>

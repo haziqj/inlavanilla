@@ -1,5 +1,52 @@
 # Changelog
 
+## inlavanilla 26.11.29
+
+- The hook `gaussian_marginals` of `vanilla_core()` has changed
+  (INLAvaan issue 37). This matters only to a package that holds a copy
+  of the engine and passes the hook, and it changes the behaviour that
+  the engine vignette documents.
+  [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
+  does not expose the hook, and its fits are unchanged, to the last bit.
+
+  Before, a parameter of the hook kept a VB shift of zero and got the
+  Gaussian marginal at the mode. Now it takes the VB shift like every
+  other parameter, on every route of `vb_correction`, and gets the
+  Gaussian marginal at the VB mean, with the Laplace SD. It is still not
+  scanned. Its `vb_shift`, `vb_shift_sigma` and `kld` hold their real
+  values, and the VB checks apply to it. A fit with the hook now has the
+  mode, the VB mean and the log marginal likelihood of the same fit
+  without it.
+
+  The reason is that such a parameter can depend on the others, as an
+  intercept with a normal prior that is not flat does. The condition of
+  the hook is now only that the log-posterior is exactly quadratic along
+  each of its axes with the other parameters fixed. A parameter that
+  depends on the others has a posterior mean away from its mode, and a
+  shift held at zero also made the VB term of the log marginal
+  likelihood wrong, in most fits too large. On a normal mean with a
+  N(0, 1) prior and 20 observations, that mean was 0.15 posterior SDs
+  from its posterior mean and is now 0.004 SDs from it. Nothing changes
+  for a parameter that is separate from the others, to the accuracy of
+  the VB rule.
+
+  One limit is new. The marginal of a parameter of the hook is now only
+  as accurate as the VB correction, and no check compares its centre
+  with a scan (`mean_gap` is `NA` for it). Where the posterior is far
+  from Gaussian, the VB mean can be further from the posterior mean than
+  the mode is. The engine vignette states both limits of the hook, the
+  Gaussian shape and this one. When the VB correction did not settle, or
+  shifted a parameter by more than 1 SD, the warning now says that the
+  Gaussian marginals of those parameters are centred on the VB mean.
+
+- The skew-normal fit computed the Mills ratio phi(u) / Phi(u), which
+  its gradient and Hessian use, with a floor of -745 on log Phi(u). The
+  floor made the ratio wrong for u below about -38.5, and it is now
+  switched off, so the ratio is right for every u. No fit changes: the
+  fit evaluates the ratio only at u far above that (the lowest in any
+  traced fit was about -12), where the two versions agree to the last
+  bit.
+
 ## inlavanilla 26.11.27
 
 - New
