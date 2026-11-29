@@ -510,8 +510,13 @@ that know more about their models:
     observations, the marginal is centred 0.63 posterior SDs below the
     posterior mean, where the mode is 0.40 above it and a scan gives a mean
     0.06 above it, and no check of the warning flags. So read a flagged VB
-    check as a doubt about these marginals too, and scan the parameters when
-    their means matter and the posterior may be far from Gaussian.
+    check as a doubt about the marginals of the parameters that the correction
+    moved, and scan the parameters when their means matter and the posterior
+    may be far from Gaussian. After the bullet of a VB shift over 1 SD, or of
+    a VB correction that did not settle, `diagnostic_problems()` adds a line
+    that names those parameters, the most affected first: the ones whose own
+    VB shift, or whose own step still to go at the VB mean, is over 0.1
+    posterior SDs. It adds nothing when the correction moved none of them.
 
 ```{r}
 #| label: hooks
