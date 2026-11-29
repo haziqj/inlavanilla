@@ -602,6 +602,73 @@ test_that("the VB checks apply to the parameters of gaussian_marginals", {
   expect_true(flags[["c", "vb_shift_sigma"]])
   expect_false(flags[["c", "vb_step_sigma"]])
   expect_true(check_flags(dg, gaussian = FALSE)[["vb"]])
+  # A correction that did not settle moves their marginals, and the warning
+  # says so. The marginals of the scanned parameters do not depend on it.
+  core <- vanilla_core(
+    lp_cp,
+    gr_cp,
+    init_cp,
+    gaussian_marginals = "mu",
+    vb_correction = "full",
+    silent = TRUE
+  )
+  unsettled <- core$diagnostics$marginals
+  unsettled["mu", "vb_step_sigma"] <- 0.5
+  dg <- diagnostics_internal(
+    core$diagnostics$optim,
+    core$diagnostics$vb,
+    unsettled
+  )
+  flags <- param_flags(dg, gaussian = FALSE)
+  expect_true(flags[[1, "vb_step_sigma"]])
+  problems <- diagnostic_problems(
+    dg,
+    gaussian = FALSE,
+    advice = inlavanilla_advice
+  )
+  text <- vapply(
+    problems,
+    function(x) cli::format_inline(x, .envir = attr(problems, "envir")),
+    ""
+  )
+  expect_match(
+    text,
+    "The VB correction did not settle: one more step would move `mu`",
+    all = FALSE,
+    fixed = TRUE
+  )
+  expect_match(
+    text,
+    "The skew-normal marginals do not depend on it",
+    all = FALSE,
+    fixed = TRUE
+  )
+  expect_match(
+    text,
+    "The Gaussian marginals of `mu` are centred on the VB mean",
+    all = FALSE,
+    fixed = TRUE
+  )
+  # Not for a fit whose parameters are all scanned
+  ref <- vanilla_core(
+    lp_cp,
+    gr_cp,
+    init_cp,
+    vb_correction = "full",
+    silent = TRUE
+  )
+  unsettled <- ref$diagnostics$marginals
+  unsettled["mu", "vb_step_sigma"] <- 0.5
+  problems <- diagnostic_problems(
+    diagnostics_internal(
+      ref$diagnostics$optim,
+      ref$diagnostics$vb,
+      unsettled
+    ),
+    gaussian = FALSE,
+    advice = inlavanilla_advice
+  )
+  expect_no_match(unname(problems), "Gaussian marginals of", fixed = TRUE)
 })
 
 test_that("verbose output shows Gaussian marginals with a dash and no flag", {

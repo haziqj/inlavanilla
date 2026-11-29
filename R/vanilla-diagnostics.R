@@ -441,7 +441,9 @@ diagnostic_problems <- function(dg, gaussian, has_grad = TRUE, advice) {
       # posterior far from Gaussian, which a gradient removes, not the
       # solver. Then what the unsettled VB mean moves: not skew-normal
       # marginals, which are scanned around the mode, but Gaussian ones,
-      # which are centred on it.
+      # which are centred on it. In a skew-normal fit those are the marginals
+      # of the parameters that were not scanned (the `gaussian_marginals` of
+      # vanilla_core()), which have NA for their scan.
       if (!has_grad && nzchar(advice$no_grad)) {
         out <- c(
           out,
@@ -469,6 +471,19 @@ diagnostic_problems <- function(dg, gaussian, has_grad = TRUE, advice) {
           )
         }
       )
+      unscanned <- !gaussian & is.na(dg$marginal_scan)
+      if (any(unscanned)) {
+        out <- c(
+          out,
+          i = paste0(
+            "The Gaussian marginals of ",
+            list_template(env, "vbs_gauss", dg$param$names[unscanned]),
+            " are centred on the VB mean; ",
+            advice$vb_none,
+            " centres them at the mode."
+          )
+        )
+      }
     }
     if (check == "mode") {
       env$mode_message <- dg$message
