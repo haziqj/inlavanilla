@@ -11,16 +11,16 @@
   separate from the others. A parameter that depends on the others, such as an
   intercept with a normal prior that is not flat, has a posterior mean away
   from its mode, and a shift held at zero also made the VB term of the log
-  marginal likelihood too large. For such a parameter the VB mean, the
-  marginal, `vb_shift`, `vb_shift_sigma` and `kld` change, the VB checks now
-  apply to it, and the log marginal likelihood of the fit changes: a fit with
-  the hook now has the mode, the VB mean and the log marginal likelihood of
-  the same fit without it. On a normal mean with a N(0, 1) prior and 20
-  observations, that mean was 0.15 posterior SDs from its posterior mean and
-  is now 0.004 SDs from it. Nothing changes for parameters that are separate
-  from the others, to the accuracy of the VB rule. The marginal of a parameter
-  of the hook is now only as accurate as the VB correction, and no check
-  compares its centre with a scan (`mean_gap` is `NA` for it): where the
+  marginal likelihood wrong, in most fits too large. For such a parameter the
+  VB mean, the marginal, `vb_shift`, `vb_shift_sigma` and `kld` change, the VB
+  checks now apply to it, and the log marginal likelihood of the fit changes:
+  a fit with the hook now has the mode, the VB mean and the log marginal
+  likelihood of the same fit without it. On a normal mean with a N(0, 1) prior
+  and 20 observations, that mean was 0.15 posterior SDs from its posterior
+  mean and is now 0.004 SDs from it. Nothing changes for parameters that are
+  separate from the others, to the accuracy of the VB rule. The marginal of a
+  parameter of the hook is now only as accurate as the VB correction, and no
+  check compares its centre with a scan (`mean_gap` is `NA` for it): where the
   posterior is far from Gaussian, the VB mean can be further from the
   posterior mean than the mode is. The engine vignette states both limits of
   the hook, the Gaussian shape and this one. When the VB correction did not

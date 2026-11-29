@@ -519,8 +519,11 @@ vb_checked_onestep <- function(lp, gr, mode, Sigma, R, A, ctrl, budget) {
 # of the `gaussian_marginals` of vanilla_core(). A parameter whose conditional
 # is Gaussian can still depend on the others, and its posterior mean is then
 # not at its mode. `kld_global` needs the whole step too: for a step d and an
-# expected gradient s the gain in the expected log-posterior is
-# s'd - d'Hd / 2, which is d'Hd / 2 only when H d = s in all the parameters.
+# expected gradient s the gain in the expected log-posterior is, to second
+# order, s'd - d'Hd / 2, which is d'Hd / 2 when d solves H d = s. A step of
+# that system with the entries F set to zero afterwards does not solve it,
+# and d'Hd / 2 is then off from its gain by -d_F' H_FS d_S, with S the other
+# entries and d the whole step: too large in most fits, with no fixed sign.
 vb_correct <- function(
   lp,
   gr,
