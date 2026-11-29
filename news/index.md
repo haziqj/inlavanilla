@@ -42,10 +42,12 @@
 - The skew-normal fit computed the Mills ratio phi(u) / Phi(u), which
   its gradient and Hessian use, with a floor of -745 on log Phi(u). The
   floor made the ratio wrong for u below about -38.5, and it is now
-  switched off, so the ratio is right for every u. No fit changes: the
-  fit evaluates the ratio only at u far above that (the lowest in any
-  traced fit was about -12), where the two versions agree to the last
-  bit.
+  switched off, so the ratio is right for every u. Ordinary fits do not
+  change: they evaluate the ratio only at u far above that (the lowest
+  in any traced fit was about -12), where the two versions agree to the
+  last bit. A scan far narrower than its grid, with one to three points
+  within 6 of its maximum, could reach that region, and its fit can
+  change.
 
 ## inlavanilla 26.11.27
 
