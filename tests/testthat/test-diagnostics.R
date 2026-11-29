@@ -291,6 +291,127 @@ test_that("the VB fallback is recorded, not warned about, as in INLAvaan", {
   expect_length(problems(d, vb = NULL), 0)
 })
 
+test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
+  # Five parameters. `a` is scanned, and the others are not, as with the hook
+  # gaussian_marginals of vanilla_core(): NA for their scan, and a Gaussian
+  # marginal centred on the VB mean.
+  nm <- c("a", "b", "c", "d", "e")
+  o <- modifyList(healthy_optim, list(grad = setNames(rep(1e-7, 5), nm)))
+  hooked <- function(shift, step = rep(1e-4, 5)) {
+    d <- healthy[rep(1, 5), ]
+    rownames(d) <- nm
+    d$marginal_scan <- c("linear", NA, NA, NA, NA)
+    scan_cols <- c("nmad", "alpha", "unscanned_mass", "mean_gap", "gamma1")
+    d[-1, c(scan_cols, "tails", "ridge_bend")] <- NA
+    d$vb_shift_sigma <- shift
+    d$vb_step_sigma <- step
+    d
+  }
+  lines <- function(d, ...) strsplit(warning_text(d, o, ...), "\n")[[1]]
+  about <- function(x) grep("Gaussian marginals of", x, fixed = TRUE)
+  gauss_line <- function(names) {
+    paste0(
+      "i The Gaussian marginals of ",
+      names,
+      " are centred on the VB mean; `vb_correction = \"none\"` centres them ",
+      "at the mode."
+    )
+  }
+  shifted <- "x The VB correction shifted `a` by 1.5 SD"
+  unsettled <- "x The VB correction did not settle: one more step would move"
+  no_sn <- paste0(
+    "i The skew-normal marginals do not depend on it; ",
+    "`vb_correction = \"none\"` leaves it out."
+  )
+
+  # A scanned parameter shifted by over 1 SD, and no unscanned parameter over
+  # 0.1 SDs in its shift or its step: nothing is added. The level is strict.
+  text <- lines(hooked(c(1.5, 0.05, -0.1, 1e-3, 0), c(1e-4, 0.1, 0.02, 0, 0)))
+  expect_match(text, shifted, fixed = TRUE, all = FALSE)
+  expect_length(about(text), 0L)
+  # The same for a scanned parameter that did not settle, whose hint is as
+  # in a fit with no unscanned parameter
+  text <- lines(hooked(c(0.5, 0.05, -0.1, 1e-3, 0), c(0.5, 0.1, 0.02, 0, 0)))
+  at <- grep(unsettled, text, fixed = TRUE)
+  expect_identical(text[[at]], paste(unsettled, "`a` by 0.5 SD."))
+  expect_identical(text[[at + 1L]], no_sn)
+  expect_length(about(text), 0L)
+
+  # Some moved and some did not: the line follows the bullet and names only
+  # those that moved, the largest shift first, whatever its sign
+  text <- lines(hooked(c(1.5, 0.05, -0.3, 0.2, 0.9)))
+  at <- grep(shifted, text, fixed = TRUE)
+  expect_identical(text[[at + 1L]], gauss_line("`e`, `c`, `d`"))
+  expect_length(about(text), 1L)
+  # At most three are named
+  text <- lines(hooked(c(1.5, 0.2, -0.3, 0.4, 0.9)))
+  expect_identical(
+    text[[about(text)]],
+    gauss_line("`e`, `d`, `c` and 1 other")
+  )
+
+  # A parameter is also affected through its step still to go alone, and the
+  # larger of its shift and its step orders it. The line comes after the hint
+  # of the bullet.
+  text <- lines(hooked(c(0.5, 0.2, 0.01, -0.4, 0), c(1e-4, 1e-4, 0.3, 0.6, 0)))
+  at <- grep(unsettled, text, fixed = TRUE)
+  expect_identical(text[[at]], paste(unsettled, "`d` by 0.6 SD."))
+  expect_identical(text[[at + 1L]], no_sn)
+  expect_identical(text[[at + 2L]], gauss_line("`d`, `c`, `b`"))
+  expect_length(grep(shifted, text, fixed = TRUE), 0L)
+  # A scanned parameter that did not settle, and one unscanned parameter
+  # affected through its step
+  text <- lines(hooked(c(0.5, 0, 0, 0, 0), c(0.5, 0, 0.3, 0, 0)))
+  expect_identical(text[[about(text)]], gauss_line("`c`"))
+
+  # Both VB bullets flagged: the line appears once, after the first of them
+  text <- lines(hooked(c(1.5, 0.05, -0.3, 0, 0), c(0.5, 0, 0, 0, 0.2)))
+  at <- grep(unsettled, text, fixed = TRUE)
+  expect_identical(text[[at + 2L]], gauss_line("`c`, `e`"))
+  expect_gt(grep(shifted, text, fixed = TRUE), at + 2L)
+  expect_length(about(text), 1L)
+  # Both flagged, and no unscanned parameter moved
+  text <- lines(hooked(c(1.5, 0.05, -0.1, 0, 0), c(0.5, 0, 0, 0, 0.1)))
+  expect_length(grep(unsettled, text, fixed = TRUE), 1L)
+  expect_length(grep(shifted, text, fixed = TRUE), 1L)
+  expect_length(about(text), 0L)
+
+  # A check that did not run affects no parameter: after a one step that
+  # passed its check there is no step still to go
+  text <- lines(hooked(c(1.5, 0.05, -0.1, 0, 0), rep(NA_real_, 5)))
+  expect_match(text, shifted, fixed = TRUE, all = FALSE)
+  expect_length(about(text), 0L)
+  text <- lines(hooked(c(1.5, 0.05, -0.3, 0, 0), rep(NA_real_, 5)))
+  expect_identical(text[[about(text)]], gauss_line("`c`"))
+  # Nor does a shift that is NA, where a value that is not finite does, and
+  # comes before the finite ones
+  d <- hooked(c(1.5, NA, 0.3, NaN, 0.05), c(1e-4, 0.05, NA, 1e-4, Inf))
+  expect_identical(
+    vb_moved_unscanned(dg_of(d, o), gaussian = FALSE),
+    c(4L, 5L, 3L)
+  )
+  d <- hooked(c(1.5, NA, 0.3, NA, 0.05), c(1e-4, 0.05, NA, NA, 0.2))
+  expect_identical(
+    vb_moved_unscanned(dg_of(d, o), gaussian = FALSE),
+    c(3L, 5L)
+  )
+
+  # A fit with Gaussian marginals throughout has its own wording, and a fit
+  # with no record of its scans has no such line
+  d <- hooked(c(1.5, 0.05, -0.3, 0.2, 0.9), c(0.5, 0, 0, 0, 0))
+  d$marginal_scan <- NA_character_
+  text <- lines(d, gaussian = TRUE)
+  expect_match(
+    text,
+    "i The Gaussian marginals are centred on the VB mean",
+    fixed = TRUE,
+    all = FALSE
+  )
+  expect_length(about(text), 0L)
+  d$marginal_scan <- NULL
+  expect_length(about(lines(d)), 0L)
+})
+
 test_that("lists name at most three parameters, worst first, with values where the check has one", {
   # Five parameters, one of them named with braces, which must not be read
   # as cli markup

@@ -695,9 +695,9 @@ test_that("the VB checks apply to the parameters of gaussian_marginals", {
   expect_true(flags[["c", "vb_shift_sigma"]])
   expect_false(flags[["c", "vb_step_sigma"]])
   expect_true(check_flags(dg, gaussian = FALSE)[["vb"]])
-  # The marginal of c is centred on that VB mean, and the bullet of the VB
-  # shift, which names the parameter that moved most, is followed by a line
-  # that says so, once.
+  # The marginal of c is centred on that VB mean, which is 1.07 SDs from its
+  # mode. The bullet of the VB shift, which names the parameter that moved
+  # most, is followed by a line that says so, once.
   problems <- diagnostic_problems(
     dg,
     gaussian = FALSE,
@@ -796,6 +796,90 @@ test_that("the VB checks apply to the parameters of gaussian_marginals", {
     advice = inlavanilla_advice
   )
   expect_no_match(unname(problems), "Gaussian marginals of", fixed = TRUE)
+})
+
+test_that("the warning names an unscanned parameter only where VB moved it", {
+  # The model above with a third parameter d, N(1, 0.3^2) and separate from
+  # the others. The fixed-point iteration moves eta by 1.10 SDs and c by 1.07,
+  # and d by 3e-8.
+  lp_brd <- function(theta) {
+    lp_br(theta) + dnorm(theta[["d"]], 1, 0.3, log = TRUE)
+  }
+  gr_brd <- function(theta) {
+    c(gr_br(theta), -(theta[["d"]] - 1) / 0.09)
+  }
+  bullets <- function(core, marginals = core$diagnostics$marginals) {
+    problems <- diagnostic_problems(
+      diagnostics_internal(
+        core$diagnostics$optim,
+        core$diagnostics$vb,
+        marginals
+      ),
+      gaussian = FALSE,
+      advice = inlavanilla_advice
+    )
+    vapply(
+      unname(problems),
+      function(x) cli::format_inline(x, .envir = attr(problems, "envir")),
+      ""
+    )
+  }
+  hooked <- function(gaussian_marginals) {
+    gm_fit(
+      lp_brd,
+      gr_brd,
+      c(init_br, d = 0),
+      gaussian_marginals = gaussian_marginals,
+      vb_correction = "full"
+    )
+  }
+  # With d alone unscanned, no unscanned parameter moved, and the bullet of
+  # the VB shift stands alone
+  core <- hooked("d")
+  dm <- core$diagnostics$marginals
+  expect_gt(abs(dm["eta", "vb_shift_sigma"]), 1)
+  expect_lt(abs(dm["d", "vb_shift_sigma"]), 1e-6)
+  expect_lt(dm["d", "vb_step_sigma"], 1e-6)
+  text <- bullets(core)
+  expect_match(text, "The VB correction shifted `eta` by 1.1", all = FALSE)
+  expect_no_match(text, "Gaussian marginals of", fixed = TRUE)
+  # With c and d unscanned the line names c alone
+  text <- bullets(hooked(c("d", "c")))
+  shifted <- grep("The VB correction shifted `eta` by 1.1", text, fixed = TRUE)
+  expect_identical(
+    text[[shifted + 1L]],
+    paste0(
+      "The Gaussian marginals of `c` are centred on the VB mean; ",
+      "`vb_correction = \"none\"` centres them at the mode."
+    )
+  )
+  # A scanned parameter that did not settle is no doubt about the marginal
+  # of an unscanned one that is separate from it
+  core <- vanilla_core(
+    lp_gm,
+    gr_gm,
+    init_gm,
+    gaussian_marginals = "c",
+    vb_correction = "full",
+    silent = TRUE
+  )
+  unsettled <- core$diagnostics$marginals
+  expect_lt(abs(unsettled["c", "vb_shift_sigma"]), 1e-5)
+  unsettled["ls", "vb_step_sigma"] <- 0.5
+  text <- bullets(core, unsettled)
+  expect_match(
+    text,
+    "The VB correction did not settle: one more step would move `ls`",
+    all = FALSE,
+    fixed = TRUE
+  )
+  expect_match(
+    text,
+    "The skew-normal marginals do not depend on it",
+    all = FALSE,
+    fixed = TRUE
+  )
+  expect_no_match(text, "Gaussian marginals of", fixed = TRUE)
 })
 
 test_that("verbose output shows Gaussian marginals with a dash and no flag", {
