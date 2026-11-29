@@ -197,7 +197,10 @@ worst_first <- function(x) {
 # on the VB mean. One of them is affected when the size of its own VB shift,
 # or its own step still to go at the VB mean, is over vb_moved_level. The
 # larger of the two orders them. A check that did not run (NA) counts as no
-# move, and a value that is not finite as the largest.
+# move, and a value that is not finite as the largest. The step counts
+# wherever it is recorded, also after the solve of a failed one-step check
+# (vb_solved()), where it is not a flag: the centre of the marginal is then
+# that far from the root of the VB equation.
 vb_moved_unscanned <- function(dg, gaussian) {
   size <- function(x) {
     ifelse(check_ran(x), ifelse(is.finite(x), abs(x), Inf), 0)

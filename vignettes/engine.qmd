@@ -516,7 +516,9 @@ that know more about their models:
     a VB correction that did not settle, `diagnostic_problems()` adds a line
     that names those parameters, the most affected first: the ones whose own
     VB shift, or whose own step still to go at the VB mean, is over 0.1
-    posterior SDs. It adds nothing when the correction moved none of them.
+    posterior SDs. The step counts also where it is recorded and not flagged,
+    after the solve of a failed one-step check. It adds nothing when the
+    correction moved none of them.
 
 ```{r}
 #| label: hooks

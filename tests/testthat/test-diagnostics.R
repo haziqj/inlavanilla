@@ -363,6 +363,14 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
   # affected through its step
   text <- lines(hooked(c(0.5, 0, 0, 0, 0), c(0.5, 0, 0.3, 0, 0)))
   expect_identical(text[[about(text)]], gauss_line("`c`"))
+  # The step counts wherever it is recorded, also after the solve of a failed
+  # one-step check, where no bullet says that the correction did not settle.
+  solved <- modifyList(healthy_vb, list(solve = TRUE))
+  d <- hooked(c(1.5, 0.01, 0, 0, 0), c(0.3, 0.3, 0.1, 0, 0))
+  text <- lines(d, vb = solved)
+  expect_length(grep(unsettled, text, fixed = TRUE), 0L)
+  at <- grep(shifted, text, fixed = TRUE)
+  expect_identical(text[[at + 1L]], gauss_line("`b`"))
 
   # Both VB bullets flagged: the line appears once, after the first of them
   text <- lines(hooked(c(1.5, 0.05, -0.3, 0, 0), c(0.5, 0, 0, 0, 0.2)))
