@@ -268,7 +268,7 @@ test_that("verbose output says where the Hessian at the mode came from", {
 ## ----- gaussian_marginals ----------------------------------------------------
 
 # A normal mean and log SD, and a third parameter c that is Gaussian and
-# independent of them, like a saturated intercept
+# independent of them, like a saturated intercept with a flat prior.
 set.seed(12)
 gm_y <- rnorm(25, 3, 1.5)
 lp_gm <- function(theta) {
@@ -291,85 +291,317 @@ gr_gm <- function(theta) {
 }
 init_gm <- c(mu = 0, ls = 0, c = 0)
 
-test_that("gaussian_marginals gives those parameters their Gaussian marginal", {
+# A normal mean and log SD with an informative prior on the mean, 3.3 prior
+# SDs from the sample mean. Given the SD the mean is exactly Gaussian, but its
+# conditional mean, a weighted mean of the sample mean and the prior mean,
+# moves with the SD. So the mean is coupled to the log SD, and its posterior
+# mean is not at the mode.
+set.seed(21)
+cp_y <- rnorm(20, 3, 2)
+lp_cp <- function(theta) {
+  sum(dnorm(cp_y, theta[["mu"]], exp(theta[["ls"]]), log = TRUE)) +
+    dnorm(theta[["mu"]], 0, 1, log = TRUE) +
+    dnorm(theta[["ls"]], 0, 1, log = TRUE)
+}
+gr_cp <- function(theta) {
+  mu <- theta[["mu"]]
+  r <- cp_y - mu
+  s2 <- exp(2 * theta[["ls"]])
+  c(sum(r) / s2 - mu, -length(cp_y) + sum(r^2) / s2 - theta[["ls"]])
+}
+init_cp <- c(mu = 1, ls = 1)
+
+# The posterior mean of mu and the log marginal likelihood of that model, by
+# the rectangle rule on a 201 x 201 grid over a box that holds all the mass
+# (the density on its edge is 1e-13 of the peak). Grids of 401, 801 and 1601
+# points a side, and a box twice as wide, give the same two numbers to ten
+# decimals: 2.5254643588 and -51.5308584481.
+cp_truth <- function() {
+  mu <- seq(-4, 9, length.out = 201)
+  ls <- seq(-2, 4, length.out = 201)
+  lp <- outer(mu, ls, Vectorize(function(a, b) lp_cp(c(mu = a, ls = b))))
+  w <- exp(lp - max(lp))
+  list(
+    mean_mu = sum(mu * rowSums(w)) / sum(w),
+    logml = max(lp) + log(sum(w) * (mu[2] - mu[1]) * (ls[2] - ls[1]))
+  )
+}
+
+# The log of a gamma variable with shape 0.15, eta, whose one step fails its
+# check (test-vb-onestep.R), and a parameter c that is N(0.8 eta, 0.5^2) given
+# eta: exactly Gaussian along its axis, and coupled to a skewed parameter.
+lp_br <- function(theta) {
+  eta <- theta[["eta"]]
+  0.15 * eta - exp(eta) + dnorm(theta[["c"]], 0.8 * eta, 0.5, log = TRUE)
+}
+gr_br <- function(theta) {
+  eta <- theta[["eta"]]
+  r <- (theta[["c"]] - 0.8 * eta) / 0.25
+  c(0.15 - exp(eta) + 0.8 * r, -r)
+}
+init_br <- c(eta = log(0.15) + 0.1, c = 0.8 * log(0.15))
+
+# A fit without the warning of a flagged one step
+gm_fit <- function(...) {
+  withCallingHandlers(
+    vanilla_core(..., silent = TRUE),
+    inlavanilla_vb_check_warning = function(cond) {
+      invokeRestart("muffleWarning")
+    }
+  )
+}
+
+# A fit with the hook against the same fit without it. The VB stage does not
+# read the hook, so the mode, the covariance, the VB mean, the log marginal
+# likelihood and the diagnostics of the mode and of VB are the same to the
+# last bit, and so are the marginals of the parameters that are scanned. The
+# parameters in `hooked` have the Gaussian marginal at their VB mean, and NA
+# where a scan would have given a value.
+expect_same_but_unscanned <- function(core, ref, hooked) {
+  for (field in c("mode", "cov", "mean_vb", "logml", "logml_laplace")) {
+    expect_identical(core[[field]], ref[[field]], info = field)
+  }
+  expect_identical(core$diagnostics$optim, ref$diagnostics$optim)
+  expect_identical(core$diagnostics$vb, ref$diagnostics$vb)
+  dm <- core$diagnostics$marginals
+  vb_cols <- c("kld", "vb_shift", "vb_shift_sigma", "vb_step_sigma")
+  expect_identical(dm[vb_cols], ref$diagnostics$marginals[vb_cols])
+  scanned <- setdiff(names(core$mode), hooked)
+  expect_identical(core$sn[scanned, ], ref$sn[scanned, ])
+  expect_identical(dm[scanned, ], ref$diagnostics$marginals[scanned, ])
+  expect_identical(core$scan$logpost[, scanned], ref$scan$logpost[, scanned])
+  sds <- sqrt(diag(core$cov))
+  for (j in hooked) {
+    expect_identical(
+      core$sn[j, c("xi", "omega", "alpha")],
+      c(xi = core$mean_vb[[j]], omega = sds[[j]], alpha = 0)
+    )
+  }
+  scan_cols <- c("gamma1", "nmad", "tails", "ridge_bend", "logC")
+  expect_true(all(is.na(core$sn[hooked, c(scan_cols, "unscanned_mass")])))
+  expect_true(all(is.na(core$scan$logpost[, hooked])))
+  expect_true(all(is.na(dm[hooked, c("alpha", "mean_gap", "marginal_scan")])))
+}
+
+test_that("gaussian_marginals gives a Gaussian marginal at the VB mean", {
   for (gr in list(gr_gm, NULL)) {
-    ref <- vanilla_core(lp_gm, gr, init_gm, silent = TRUE)
+    for (vb in c("onestep", "full", "none")) {
+      ref <- vanilla_core(
+        lp_gm,
+        gr,
+        init_gm,
+        vb_correction = vb,
+        silent = TRUE
+      )
+      core <- vanilla_core(
+        lp_gm,
+        gr,
+        init_gm,
+        gaussian_marginals = "c",
+        vb_correction = vb,
+        silent = TRUE
+      )
+      expect_same_but_unscanned(core, ref, "c")
+      # The Gaussian is exact for c here
+      expect_equal(core$sn[["c", "xi"]], 1, tolerance = 1e-4)
+      expect_equal(core$sn[["c", "omega"]], 0.3, tolerance = 1e-5)
+      if (vb == "none") {
+        expect_identical(core$sn[["c", "xi"]], core$mode[["c"]])
+      }
+      # It saves the scan of c
+      expect_gt(ref$counts[["logpost"]], core$counts[["logpost"]])
+      # A check that did not run flags nothing
+      dg <- diagnostics_internal(
+        core$diagnostics$optim,
+        core$diagnostics$vb,
+        core$diagnostics$marginals
+      )
+      expect_false(any(check_flags(dg, gaussian = FALSE)))
+      expect_length(
+        diagnostic_problems(dg, gaussian = FALSE, advice = inlavanilla_advice),
+        0L
+      )
+    }
+  }
+  # With Gaussian marginals for every parameter the hook changes nothing
+  expect_identical(
+    vanilla_core(
+      lp_gm,
+      gr_gm,
+      init_gm,
+      gaussian_marginals = 3,
+      marginals = "gaussian",
+      silent = TRUE
+    )$sn,
+    vanilla_core(
+      lp_gm,
+      gr_gm,
+      init_gm,
+      marginals = "gaussian",
+      silent = TRUE
+    )$sn
+  )
+})
+
+test_that("a separate Gaussian parameter has no VB shift, to the rule's error", {
+  # The shift of c in posterior SDs on each route: the one step, the
+  # fixed-point iteration and the nlminb() fallback.
+  shift_c <- function(gr, ...) {
     core <- vanilla_core(
       lp_gm,
       gr,
       init_gm,
       gaussian_marginals = "c",
+      ...,
       silent = TRUE
     )
-    sd_c <- sqrt(core$cov["c", "c"])
-    # The VB shift of c is held at zero, and the others are unchanged
-    expect_identical(core$mean_vb[["c"]], core$mode[["c"]])
-    expect_equal(core$mean_vb[1:2], ref$mean_vb[1:2], tolerance = 1e-6)
-    # The marginal of c is the Gaussian at the mode, which is exact here
-    expect_identical(
-      unname(core$sn["c", c("xi", "omega", "alpha")]),
-      c(
-        core$mode[["c"]],
-        sd_c,
-        0
-      )
+    c(
+      shift = core$diagnostics$marginals["c", "vb_shift_sigma"],
+      newton = core$diagnostics$marginals["c", "mode_shift_sigma"],
+      mean = core$mean_vb[["c"]],
+      fallback = core$diagnostics$vb$fallback
     )
-    expect_equal(core$mode[["c"]], 1, tolerance = 1e-6)
-    expect_equal(sd_c, 0.3, tolerance = 1e-5)
-    expect_true(all(is.na(
-      core$sn["c", c("gamma1", "nmad", "tails", "ridge_bend", "logC")]
-    )))
-    expect_true(is.na(core$sn["c", "unscanned_mass"]))
-    expect_true(all(is.na(core$scan$logpost[, "c"])))
-    expect_identical(core$diagnostics$marginals["c", "vb_shift"], 0)
-    expect_identical(
-      core$diagnostics$marginals["c", "marginal_scan"],
-      NA_character_
+  }
+  routes <- list(
+    list(vb_correction = "onestep"),
+    list(vb_correction = "full"),
+    list(vb_correction = "full", control = list(vb_maxit = 1))
+  )
+  for (route in routes) {
+    # With a gradient the rule is exact for c, whose gradient is linear and
+    # does not involve the others. The shift is then not zero but the Newton
+    # step from the mode that nlminb() found, 8.3e-7 SDs, to the true mode,
+    # and the VB mean of c is 1 to rounding error.
+    out <- do.call(shift_c, c(list(gr_gm), route))
+    expect_lt(abs(out[["shift"]]), 1e-5)
+    expect_lt(abs(abs(out[["shift"]]) - out[["newton"]]), 1e-8)
+    expect_equal(out[["mean"]], 1, tolerance = 1e-9)
+    # Without a gradient the step is a sum over nodes that mix c with the
+    # others, of log-posterior values that are not a polynomial in the mean
+    # and the log SD. The rule is exact to degree five, so the terms beyond
+    # it leave an error in the shift of c: -1.3e-4 SDs for the one step and
+    # -1.2e-4 for the other two routes.
+    out <- do.call(shift_c, c(list(NULL), route))
+    expect_lt(abs(out[["shift"]]), 1e-3)
+    expect_equal(out[["mean"]], 1, tolerance = 1e-3)
+    expect_identical(out[["fallback"]] == 1, !is.null(route$control))
+  }
+})
+
+test_that("a coupled Gaussian parameter takes its VB shift", {
+  truth <- cp_truth()
+  expect_equal(truth$mean_mu, 2.5254643588, tolerance = 1e-9)
+  expect_equal(truth$logml, -51.5308584481, tolerance = 1e-9)
+  for (gr in list(gr_cp, NULL)) {
+    ref <- vanilla_core(lp_cp, gr, init_cp, silent = TRUE)
+    core <- vanilla_core(
+      lp_cp,
+      gr,
+      init_cp,
+      gaussian_marginals = "mu",
+      silent = TRUE
     )
-    # The other marginals are those of the fit without the hook
+    expect_same_but_unscanned(core, ref, "mu")
+    expect_false(core$diagnostics$vb$solve)
+    # The mode of mu is 0.150 SDs above its posterior mean, and the VB mean
+    # 0.004 SDs (0.0042 with a gradient, 0.0037 without). The marginal is
+    # centred there.
+    sd_mu <- sqrt(core$cov[["mu", "mu"]])
+    mode_error <- (core$mode[["mu"]] - truth$mean_mu) / sd_mu
+    vb_error <- (core$mean_vb[["mu"]] - truth$mean_mu) / sd_mu
+    expect_gt(mode_error, 0.1)
+    expect_lt(abs(vb_error), 0.02)
+    expect_identical(core$sn[["mu", "xi"]], core$mean_vb[["mu"]])
+    # The diagnostics of VB hold the shift, -0.146 SDs
+    dm <- core$diagnostics$marginals
+    shift <- core$mean_vb[["mu"]] - core$mode[["mu"]]
+    expect_lt(shift / sd_mu, -0.1)
+    expect_equal(dm["mu", "vb_shift"], shift, tolerance = 1e-12)
+    expect_identical(dm["mu", "vb_shift_sigma"], dm["mu", "vb_shift"] / sd_mu)
+    expect_identical(dm["mu", "kld"], 0.5 * dm["mu", "vb_shift_sigma"]^2)
+    # The log marginal likelihood is 0.013 above the true one, where the
+    # Laplace value is 0.035 below it.
+    expect_lt(abs(core$logml - truth$logml), 0.02)
     expect_lt(
-      max(abs(core$sn[1:2, 1:3] - ref$sn[1:2, 1:3])),
-      1e-4
-    )
-    # It saves the scan of c
-    expect_gt(ref$counts[["logpost"]], core$counts[["logpost"]])
-    # A check that did not run flags nothing
-    dg <- diagnostics_internal(
-      core$diagnostics$optim,
-      core$diagnostics$vb,
-      core$diagnostics$marginals
-    )
-    expect_false(any(check_flags(dg, gaussian = FALSE)))
-    expect_length(
-      diagnostic_problems(dg, gaussian = FALSE, advice = inlavanilla_advice),
-      0L
+      abs(core$logml - truth$logml),
+      abs(core$logml_laplace - truth$logml)
     )
   }
 })
 
-test_that("gaussian_marginals holds the VB shift through the fallback", {
-  core <- vanilla_core(
-    lp_gm,
-    gr_gm,
-    init_gm,
-    gaussian_marginals = 3,
-    vb_correction = "full",
-    control = list(vb_maxit = 1),
-    silent = TRUE
+test_that("a coupled Gaussian parameter moves on every route of VB", {
+  for (grad in c(TRUE, FALSE)) {
+    for (ctrl in list(list(), list(vb_maxit = 1))) {
+      # The fixed-point iteration, and the nlminb() fallback when it is
+      # stopped after one step.
+      ref <- vanilla_core(
+        lp_cp,
+        if (grad) gr_cp,
+        init_cp,
+        vb_correction = "full",
+        control = ctrl,
+        silent = TRUE
+      )
+      core <- vanilla_core(
+        lp_cp,
+        if (grad) gr_cp,
+        init_cp,
+        gaussian_marginals = "mu",
+        vb_correction = "full",
+        control = ctrl,
+        silent = TRUE
+      )
+      expect_identical(core$diagnostics$vb$fallback, length(ctrl) > 0L)
+      expect_same_but_unscanned(core, ref, "mu")
+      # The shift of mu is -0.14 SDs on all four
+      expect_lt(core$diagnostics$marginals["mu", "vb_shift_sigma"], -0.1)
+    }
+    # The solve by Broyden's method after a one step that fails its check
+    ref <- gm_fit(lp_br, if (grad) gr_br, init_br)
+    expect_true(ref$diagnostics$vb$solve)
+    core <- gm_fit(
+      lp_br,
+      if (grad) gr_br,
+      init_br,
+      gaussian_marginals = "c"
+    )
+    expect_same_but_unscanned(core, ref, "c")
+    # The shift of c is -0.81 SDs with a gradient and -0.94 without. At the
+    # root of the VB equation the expected gradient along c is zero, so the
+    # mean of c is 0.8 times that of eta, as at the mode. The gradient along
+    # c is linear, so with a gradient the rule gives that exactly. Without
+    # one the two differ by the rule's error, 0.005 SDs of c.
+    shift <- core$mean_vb - core$mode
+    sd_c <- sqrt(core$cov[["c", "c"]])
+    expect_lt(shift[["c"]] / sd_c, -0.5)
+    expect_lt(
+      abs(shift[["c"]] - 0.8 * shift[["eta"]]) / sd_c,
+      if (grad) 1e-8 else 0.02
+    )
+  }
+})
+
+test_that("the VB checks apply to the parameters of gaussian_marginals", {
+  # The fixed-point iteration moves c by 1.07 SDs, over the level of the VB
+  # shift check.
+  core <- gm_fit(
+    lp_br,
+    gr_br,
+    init_br,
+    gaussian_marginals = "c",
+    vb_correction = "full"
   )
-  expect_true(core$diagnostics$vb$fallback)
-  expect_identical(core$mean_vb[["c"]], core$mode[["c"]])
-  # With Gaussian marginals too
-  core <- vanilla_core(
-    lp_gm,
-    gr_gm,
-    init_gm,
-    gaussian_marginals = 3,
-    marginals = "gaussian",
-    silent = TRUE
+  expect_gt(abs(core$diagnostics$marginals["c", "vb_shift_sigma"]), 1)
+  dg <- diagnostics_internal(
+    core$diagnostics$optim,
+    core$diagnostics$vb,
+    core$diagnostics$marginals
   )
-  expect_identical(core$mean_vb[["c"]], core$mode[["c"]])
-  expect_identical(core$sn["c", "xi"], core$mode[["c"]])
+  flags <- param_flags(dg, gaussian = FALSE)
+  rownames(flags) <- dg$param$names
+  expect_true(flags[["c", "vb_shift_sigma"]])
+  expect_false(flags[["c", "vb_step_sigma"]])
+  expect_true(check_flags(dg, gaussian = FALSE)[["vb"]])
 })
 
 test_that("verbose output shows Gaussian marginals with a dash and no flag", {

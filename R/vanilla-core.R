@@ -20,12 +20,16 @@
 #   and for symmetry, as `hess` is. It needs `gr`.
 # * `gaussian_marginals`, the indices (or names) of parameters whose marginal
 #   may be taken as Gaussian: the log-posterior is exactly quadratic along
-#   each of their axes with the other parameters fixed, and those axes are
-#   nearly separate from the non-Gaussian parameters (saturated intercepts
-#   qualify, random effects kept in the parameters do not, because of the
-#   funnel with their variance). Their VB shift is held at zero, and they get
-#   no scan: their marginal is N(mode_j, Sigma_jj), with NA for the scan
-#   diagnostics.
+#   each of their axes with the other parameters fixed. They need not be
+#   separate from the other parameters: the VB correction moves them as it
+#   moves any parameter. They get no scan: their marginal is
+#   N(mean_vb_j, Sigma_jj), the marginal of every parameter under
+#   `marginals = "gaussian"`, with NA for the scan diagnostics. The limit is
+#   the Gaussian shape. A parameter whose conditional mean or variance moves
+#   with the others has a mixture of Gaussians as its marginal, and the
+#   skewness and the heavier tails of that mixture are not captured. Saturated
+#   intercepts qualify, with a flat prior or a normal one. Random effects kept
+#   in the parameters do not, because of the funnel with their variance.
 #
 # It prints the stage lines (none with `silent = TRUE`) and raises the
 # warnings of the stages, but installs no condition handler and raises no
@@ -296,8 +300,7 @@ vanilla_core <- function(
         lap$A,
         ctrl,
         method = vb_correction,
-        budget = st$n_lp + st$n_gr + st$n_he - lap$gap_calls,
-        fixed = gm
+        budget = st$n_lp + st$n_gr + st$n_he - lap$gap_calls
       )
     )
     # The fallback is a route of the solver, reported but not marked, as in
@@ -340,7 +343,9 @@ vanilla_core <- function(
 
   # 2. Skew-normal marginals -------------------------------------------------
   # With Gaussian marginals there are no scans: each marginal is the
-  # Gaussian's own, N(mean_vb_j, Sigma_jj), a skew-normal with shape 0.
+  # Gaussian's own, N(mean_vb_j, Sigma_jj), a skew-normal with shape 0. The
+  # parameters of `gaussian_marginals` have that marginal in a skew-normal fit
+  # too.
   t0 <- elapsed()
   t_starts[["marginals"]] <- t0
   if (marginals == "skewnorm") {
@@ -398,7 +403,8 @@ vanilla_core <- function(
             progress_note(prog, text)
           }
         ),
-        gaussian = gm
+        gaussian = gm,
+        mean_vb = mean_vb
       )
     )
     workers <- mar$workers
@@ -463,7 +469,10 @@ vanilla_core <- function(
 
   # The diagnostics, in the names and order of INLAvaan's diagnostics() where
   # it has the quantity. Checks that did not run are NA: the VB columns with
-  # vb_correction = "none", the scan columns with Gaussian marginals.
+  # vb_correction = "none", the scan columns with Gaussian marginals. The
+  # parameters of `gaussian_marginals` have NA in the scan columns and in the
+  # mean gap, which compares a scanned marginal with the VB mean, and their VB
+  # columns hold their values, as for any parameter.
   skew <- marginals == "skewnorm"
   na <- rep(NA_real_, m)
   diagnostics <- list(

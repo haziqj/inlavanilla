@@ -124,7 +124,7 @@ edge_gamma_model <- function(shape, edge = 0) {
 # The Laplace stage of a model and its one-step VB correction, called
 # directly, with or without the gradient, and with the calls of the correction
 # counted (of the gradient with one, of the log-posterior without)
-vb_direct <- function(mod, budget = Inf, fixed = integer(), grad = TRUE) {
+vb_direct <- function(mod, budget = Inf, grad = TRUE) {
   ctrl <- vanilla_control()
   lap <- laplace_fit(mod$logpost, if (grad) mod$grad, mod$init, ctrl)
   calls <- 0L
@@ -147,16 +147,15 @@ vb_direct <- function(mod, budget = Inf, fixed = integer(), grad = TRUE) {
     lap$A,
     ctrl,
     method = "onestep",
-    budget = budget,
-    fixed = fixed
+    budget = budget
   )
   list(vb = vb, lap = lap, calls = calls)
 }
 
 # The one step as it was before the check existed. With a gradient: Sigma
 # times the expected gradient on axis_nodes(). Without one: a pass of Stein's
-# identity on vb_nodes(). The step of the fixed parameters is zero.
-plain_onestep <- function(mod, lap, fixed = integer(), grad = TRUE) {
+# identity on vb_nodes().
+plain_onestep <- function(mod, lap, grad = TRUE) {
   if (grad) {
     rule <- axis_nodes(lap$Sigma, lap$A)
     g0 <- mod$grad(lap$mode)
@@ -179,7 +178,6 @@ plain_onestep <- function(mod, lap, fixed = integer(), grad = TRUE) {
       rule$weights[1L + plus] * (v[plus] - v[n_pairs + plus])
     ))
   }
-  step[fixed] <- 0
   stats::setNames(step, names(lap$mode))
 }
 
@@ -800,27 +798,6 @@ test_that("the checked step does not depend on the order of the parameters", {
         tolerance = 1e-5
       )
     }
-  }
-})
-
-test_that("the shift of a fixed parameter stays at zero", {
-  for (grad in c(TRUE, FALSE)) {
-    # A step that passes: the plain one step with that entry at zero
-    mod <- mixed_gamma_model(c(2, 5, 20))
-    out <- vb_direct(mod, fixed = 2L, grad = grad)
-    expect_false(out$vb$solve)
-    expect_identical(
-      out$vb$shift,
-      plain_onestep(mod, out$lap, fixed = 2L, grad = grad)
-    )
-    expect_identical(out$vb$shift[[2]], 0)
-    # A step that is solved
-    mod <- mixed_gamma_model(c(20, 0.15, 5))
-    out <- vb_direct(mod, fixed = 3L, grad = grad)
-    expect_true(out$vb$solve)
-    expect_identical(out$vb$shift[[3]], 0)
-    expect_identical(out$vb$step_sigma[[3]], 0)
-    expect_true(all(out$vb$shift[-3] != 0))
   }
 })
 
