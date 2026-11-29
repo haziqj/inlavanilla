@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.11.29-1
 
 * The diagnostics warning's line on the Gaussian marginals of the unscanned
   parameters (the `gaussian_marginals` of `vanilla_core()`) named all of them
