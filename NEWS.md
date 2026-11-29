@@ -1,3 +1,28 @@
+# inlavanilla (development version)
+
+* For a package that holds a copy of the engine and passes
+  `gaussian_marginals` to `vanilla_core()`, the documented behaviour of that
+  hook has changed (INLAvaan issue 37). Its parameters now take the VB shift,
+  as every other parameter does, on every route of `vb_correction`, and their
+  marginal is the Gaussian at the VB mean, with the Laplace SD, where it was
+  the Gaussian at the mode with the shift held at zero. They are still not
+  scanned. The condition is now only that the log-posterior is exactly
+  quadratic along each of their axes with the other parameters fixed: they
+  need not be separate from the others. A parameter that depends on the
+  others, such as an intercept with a normal prior that is not flat, has a
+  posterior mean away from its mode, and a shift held at zero also made the VB
+  term of the log marginal likelihood too large. For such a parameter the VB
+  mean, the marginal, `vb_shift`, `vb_shift_sigma` and `kld` change, the VB
+  checks now apply to it, and the log marginal likelihood of the fit changes:
+  a fit with the hook now has the mode, the VB mean and the log marginal
+  likelihood of the same fit without it. On a normal mean with a N(0, 1) prior
+  and 20 observations, that mean was 0.15 posterior SDs from its posterior
+  mean and is now 0.004 SDs from it. Nothing changes for parameters that are
+  separate from the others, to the accuracy of the VB rule. When the VB
+  correction did not settle, the warning now says that the Gaussian marginals
+  of those parameters are centred on the VB mean. `inla_vanilla()` does not
+  expose the hook, and its fits are unchanged, to the last bit.
+
 # inlavanilla 26.11.27
 
 * New `use_vanilla_badge()` adds a README badge to a package that holds a
