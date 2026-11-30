@@ -99,6 +99,10 @@ mixed_gamma_model <- function(a, names = paste0("t", seq_along(a))) {
       eta <- as.numeric(M %*% theta)
       as.numeric(crossprod(M, a - exp(eta)))
     },
+    hess = function(theta) {
+      eta <- as.numeric(M %*% theta)
+      -crossprod(M, M * exp(eta))
+    },
     init = stats::setNames(solve(M, log(a)) + 0.1, names)
   )
 }
@@ -716,6 +720,47 @@ test_that("vb_budget sets the cap of a whole fit", {
   }
   # With no sweep for the solve a flagged fit stays at its mode
   expect_identical(unname(fit_at(0)$mean_vb), unname(off$mode))
+})
+
+test_that("a fit takes the same VB solve with and without a Hessian at the mode", {
+  # A Hessian from hess_mode counts in the budget as the differences it
+  # replaces. On this model the cap binds otherwise: counted as one call, it
+  # left the solve 5 sweeps where it takes 6.
+  mod <- mixed_gamma_model(c(0.4, 0.4, 0.4))
+  m <- length(mod$init)
+  core <- function(hess_mode = NULL, ...) {
+    vanilla_core(
+      mod$logpost,
+      mod$grad,
+      mod$init,
+      hess_mode = hess_mode,
+      marginals = "gaussian",
+      silent = TRUE,
+      ...
+    )
+  }
+  flagged <- function(hess_mode = NULL) {
+    fit <- NULL
+    expect_warning(
+      fit <- core(hess_mode),
+      class = "inlavanilla_vb_check_warning"
+    )
+    fit
+  }
+  diffs <- flagged()
+  at_mode <- flagged(mod$hess)
+  expect_true(diffs$diagnostics$vb$solve)
+  expect_true(at_mode$diagnostics$vb$solve)
+  # The sweeps of the VB stage: its gradient calls over 2m + 1
+  sweeps <- function(fit, hess_mode = NULL) {
+    off <- core(hess_mode, vb_correction = "none")
+    (fit$counts[["grad"]] - off$counts[["grad"]]) / (2 * m + 1)
+  }
+  expect_gt(sweeps(diffs), 2)
+  expect_identical(sweeps(at_mode, mod$hess), sweeps(diffs))
+  sds <- sqrt(diag(diffs$cov))
+  expect_lt(max(abs(at_mode$mean_vb - diffs$mean_vb) / sds), 1e-6)
+  expect_lt(abs(at_mode$logml - diffs$logml), 1e-6)
 })
 
 test_that("a whole fit keeps the VB stage within twice the mode and Hessian", {

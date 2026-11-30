@@ -218,6 +218,65 @@ test_that("the VB budget leaves out the calls that check grad against hess", {
   expect_identical(lap$gap_calls, 0L)
 })
 
+test_that("a Hessian from hess_mode counts in the VB budget as the differences", {
+  ctrl <- check_control(list())
+  m <- length(init_core)
+  # The mode and Hessian stage, and its VB budget as vanilla_core() takes it
+  stage <- function(hess = NULL, hess_mode = NULL) {
+    fns <- wrap_fns(lp_core, gr_core, hess, init_core, hess_mode_x = hess_mode)
+    lap <- laplace_fit(
+      fns$lp,
+      fns$gr,
+      init_core,
+      ctrl,
+      he = fns$he,
+      he_mode = fns$he_mode
+    )
+    st <- fns$state
+    list(
+      lap = lap,
+      fns = fns,
+      budget = st$n_lp + st$n_gr + st$n_he - lap$gap_calls + lap$budget_extra
+    )
+  }
+  diffs <- stage()
+  at_mode <- stage(hess_mode = he_core)
+  expect_identical(diffs$lap$budget_extra, 0L)
+  # The 2m gradient calls of the differences and their step search from the
+  # default start, less the call of hess_mode and the 4 gradient calls of its
+  # check. The budget is then the same as with the differences.
+  lap <- at_mode$lap
+  expect_identical(lap$hessian$check_calls, 4L)
+  expect_identical(
+    lap$budget_extra,
+    2L * m + step_search_calls(diag(-he_core(lap$mode)), lap$mode) - 1L - 4L
+  )
+  expect_identical(at_mode$budget, diffs$budget)
+  # A Hessian that nlminb() uses too counts as its calls
+  expect_identical(stage(hess = he_core)$lap$budget_extra, 0L)
+  # Without a positive diagonal the step search runs from its default start
+  # and counts as made, and the check does not run, as the Hessian is not
+  # positive definite
+  he_neg <- function(theta) {
+    H <- he_core(theta)
+    H[1, 1] <- -H[1, 1]
+    H
+  }
+  fns <- at_mode$fns
+  neg <- laplace_at(
+    fns$lp,
+    fns$gr,
+    lap$mode,
+    lap$lp_max,
+    names(init_core),
+    he = he_neg,
+    by = "hess_mode"
+  )
+  expect_null(neg$R)
+  expect_identical(neg$hessian$gap_calls, 0L)
+  expect_identical(neg$hessian$budget_extra, 2L * m - 1L)
+})
+
 test_that("with a supplied Hessian the step search starts from its diagonal", {
   ctrl <- check_control(list())
   fns <- wrap_fns(lp_core, gr_core, he_core, init_core)
