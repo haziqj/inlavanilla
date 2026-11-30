@@ -78,12 +78,12 @@ parameters alone. `theta` arrives as a named vector, so
 init <- c(b0 = 0, b_wt = 0, b_hp = 0)
 fit <- inla_vanilla(logpost, init)
 #> ✔ Found the posterior mode in 10 iterations [6ms]
-#> ✔ VB mean correction, max shift 0.48σ [11ms]
-#> ✔ Fitted 3 skew-normal marginals [8ms]
+#> ✔ VB mean correction, max shift 0.48σ [12ms]
+#> ✔ Fitted 3 skew-normal marginals [9ms]
 fit
 #> ── INLAvanilla v26.12.01 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -11.60 · Converged in 10 iterations (31ms)
+#> Log marginal likelihood: -11.60 · Converged in 10 iterations (33ms)
 #> 
 #>           Mean     SD    2.5%     50%   97.5%    Mode
 #> 1 b0    -1.104  0.615  -2.398  -1.072   0.017  -1.008
@@ -112,9 +112,9 @@ each stage:
 summary(fit)
 #> ── INLAvanilla v26.12.01 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -11.595 · Converged in 10 iterations (31ms)
+#> Log marginal likelihood: -11.595 · Converged in 10 iterations (33ms)
 #> Laplace -11.709 + VB term 0.11
-#> 257 logpost calls: mode 8ms, VB 11ms, marginals 9ms
+#> 257 logpost calls: mode 8ms, VB 12ms, marginals 9ms
 #> 
 #> ── Posterior marginals ──
 #> 
