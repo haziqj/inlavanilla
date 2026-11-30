@@ -510,10 +510,12 @@ volume correction takes 4m + 1 `grad` calls for all the parameters
 together, where a Hessian each would cost far more.
 `marginal_scan = "exact"` and `"laplace"` do use it. The fit is the one
 `grad` alone gives, to the error of its finite differences (about 1e-8,
-relative), except that the mode is found more precisely. A dense Hessian
-costs about m gradients, so this takes a little longer: a structural
-equation model with 39 parameters and an automatic-differentiation
-Hessian (RTMB) took 0.18 s with it and 0.17 s without.
+relative), except that the mode is found more precisely, and that the VB
+correction of a fit that fails its check can stop sooner (see "The VB
+correction"). A dense Hessian costs about m gradients, so this takes a
+little longer: a structural equation model with 39 parameters and an
+automatic-differentiation Hessian (RTMB) took 0.18 s with it and 0.17 s
+without.
 
 The fit goes straight to the mode: at `init` it only checks that
 `logpost`, `grad` and `hess` return finite values of the right shape. A
@@ -597,6 +599,12 @@ price of a fit without a gradient, and `grad` is the remedy. The factor
 of two is `vb_budget` in
 [`vanilla_control()`](https://haziqj.ml/inlavanilla/reference/vanilla_control.md),
 and `Inf` there removes the cap.
+
+With `hess` the mode and Hessian usually take fewer calls than with
+`grad` alone, so the cap is lower. A fit that fails the check can then
+stop its solve sooner, and land elsewhere than the same fit without
+`hess`. A larger `vb_budget` narrows that difference, and `Inf` removes
+it.
 
 A large first step can also overstate the VB term of the log marginal
 likelihood, so after a shift above 1 posterior SD, which is flagged,
@@ -788,12 +796,12 @@ logpost <- function(theta) {
 # The parameter named log_sigma is reported as sigma
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0))
 #> ✔ Found the posterior mode in 10 iterations [2ms]
-#> ✔ VB mean correction, max shift 0.25σ [0ms]
-#> ✔ Fitted 2 skew-normal marginals [3ms]
+#> ✔ VB mean correction, max shift 0.25σ [1ms]
+#> ✔ Fitted 2 skew-normal marginals [5ms]
 fit
-#> ── INLAvanilla v26.11.29-1 ──────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.01 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -66.38 · Converged in 10 iterations (8ms)
+#> Log marginal likelihood: -66.38 · Converged in 10 iterations (12ms)
 #> 
 #>           Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 mu     5.159  0.327  4.517  5.159  5.800  5.159
@@ -832,7 +840,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   Hessian condition number 1, in SD units (warning > 1e+08)
 #>   Laplace log marginal likelihood -66.41
 #>   63 logpost calls
-#> ✔ VB mean correction, max shift 0.25σ [0ms]
+#> ✔ VB mean correction, max shift 0.25σ [1ms]
 #>   Fixed-point steps, largest over the parameters (σ): 0.25
 #>   One-step check: contraction ratio 0.032, slope along the step -0.031 at
 #>     the mode and 0.029 at the step (passes below 1 in size)
@@ -840,14 +848,14 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   Largest shift 0.25σ, for log_sigma (warning > 1σ)
 #>   KL term 0.031, giving a log marginal likelihood of -66.38
 #>   28 logpost calls
-#> ✔ Fitted 2 skew-normal marginals [7ms]
+#> ✔ Fitted 2 skew-normal marginals [4ms]
 #>              Shape     NMAD  Ridge bend  Tails  Unscanned    gamma1
 #>   mu         -0.25  4.2e-05        0.13     ok    6.4e-05  -0.00014
 #>   log_sigma   1.32   0.0076     3.6e-06     ok    0.00057      0.13
 #>   ! marks what summary() flags: NMAD > 0.1, ridge bend > 0.25, heavy tails,
 #>     unscanned mass > 0.05
 #>   68 logpost calls
-#> ℹ Done: 159 logpost calls in 18ms
+#> ℹ Done: 159 logpost calls in 25ms
 
 # Nothing printed, as in a simulation; any warnings are kept in the fit
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), silent = TRUE)

@@ -1,5 +1,38 @@
 # Changelog
 
+## inlavanilla 26.12.01
+
+- A Hessian from the hook `hess_mode` of `vanilla_core()` now counts in
+  the budget of the VB correction (`vb_budget`) as the calls that it
+  replaces. Without `hess`, these are the central differences of the
+  gradient: 2m gradient calls and the search for their steps, which the
+  engine works out from the diagonal of the Hessian without calling
+  `logpost`. With `hess` as well, the hook replaces one call of `hess`
+  and counts as that one call. Before, the hook counted as one call in
+  every case and its step search was left out, so the cap on the solve
+  after a failed one-step check was far lower with the hook than without
+  it, and such a fit could stop short where the same fit without the
+  hook went on. Now a fit almost always has the same cap with or without
+  the hook, and so the same VB correction to the error of the
+  differences. The worked-out step search can differ from the real one
+  near a test value of the search, or after a restart of the mode
+  search, and the cap can then differ by a sweep. This matters only to a
+  package that holds a copy of the engine and passes the hook, such as
+  INLAvaan, and only to its fits that fail the one-step check.
+  [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
+  does not take the hook, and its fits do not change at all.
+
+- The help of
+  [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
+  and of `vb_budget` in
+  [`vanilla_control()`](https://haziqj.ml/inlavanilla/reference/vanilla_control.md)
+  now says that with `hess` the cap of the VB solve is lower than with
+  `grad` alone. [`nlminb()`](https://rdrr.io/r/stats/nlminb.html) uses
+  `hess` and usually makes fewer calls, so a fit that fails the one-step
+  check can stop its solve sooner and land elsewhere than the same fit
+  without `hess`. A larger `vb_budget` narrows the difference, and `Inf`
+  removes it. Fits do not change.
+
 ## inlavanilla 26.11.29-1
 
 - The diagnostics warning’s line on the Gaussian marginals of the

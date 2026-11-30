@@ -21,7 +21,7 @@ control = vanilla_control(n_grid = 31)."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.29-1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.01</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@ control = vanilla_control(n_grid = 31)."><meta property="og:image" content="http
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Tuning of an INLAvanilla fit</h1>
-      <small class="dont-index">Source: <a href="https://github.com/haziqj/inlavanilla/blob/v26.11.29-1/R/control.R" class="external-link"><code>R/control.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/haziqj/inlavanilla/blob/main/R/control.R" class="external-link"><code>R/control.R</code></a></small>
       <div class="d-none name"><code>vanilla_control.Rd</code></div>
     </div>
 
@@ -122,12 +122,22 @@ follows a failed check of a one-step correction, and a first step below
 (<code>vb_correction = "onestep"</code>) may spend when its check fails and it
 solves the VB equation, as a multiple of the calls that the mode and
 Hessian took. The sweeps of the correction, the two of the check among
-them, are capped at <code>vb_budget</code> times those calls over 2m + 1. The
-default of 2 lets the solve of most hard fits reach its root. A larger
-value, or <code>Inf</code> for no cap, lets it run on until <code>vb_tol</code> or <code>vb_maxit</code>,
-and 0 leaves a fit that fails the check at its mode. A fit that passes
-the check takes two sweeps whatever the value. See "The VB correction" in
-<code><a href="inla_vanilla.html">inla_vanilla()</a></code>.</p></dd>
+them, are capped at <code>vb_budget</code> times those calls over 2m + 1. With <code>hess</code>,
+<code><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">stats::nlminb()</a></code> usually makes fewer calls, so the cap is lower than with
+<code>grad</code> alone, and a fit that fails the check can stop its solve sooner and
+land elsewhere. A larger value narrows that difference, and <code>Inf</code> removes
+it. A Hessian that a package gives at the mode alone, through <code>hess_mode</code>,
+an argument of <code>vanilla_core()</code> for packages that copy the engine and not
+of <code><a href="inla_vanilla.html">inla_vanilla()</a></code> (see <code><a href="../articles/engine.html">vignette("engine", package = "inlavanilla")</a></code>),
+counts as the central differences of <code>grad</code> that it replaces, so the cap is
+almost always the same as without it. The engine works out the step search
+of those differences with no call, and near a test value of that search,
+rounding can make the count, and so the cap, differ slightly. The default
+of 2 lets the solve of most
+hard fits reach its root. A larger value, or <code>Inf</code> for no cap, lets it run
+on until <code>vb_tol</code> or <code>vb_maxit</code>, and 0 leaves a fit that fails the check at
+its mode. A fit that passes the check takes two sweeps whatever the value.
+See "The VB correction" in <code><a href="inla_vanilla.html">inla_vanilla()</a></code>.</p></dd>
 
 
 <dt id="arg-n-grid">n_grid<a class="anchor" aria-label="anchor" href="#arg-n-grid"></a></dt>

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.11.29-1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.01</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,9 +55,14 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/haziqj/inlavanilla/blob/v26.11.29-1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/haziqj/inlavanilla/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.01" id="inlavanilla-261201">inlavanilla 26.12.01<a class="anchor" aria-label="anchor" href="#inlavanilla-261201"></a></h2>
+<ul><li><p>A Hessian from the hook <code>hess_mode</code> of <code>vanilla_core()</code> now counts in the budget of the VB correction (<code>vb_budget</code>) as the calls that it replaces. Without <code>hess</code>, these are the central differences of the gradient: 2m gradient calls and the search for their steps, which the engine works out from the diagonal of the Hessian without calling <code>logpost</code>. With <code>hess</code> as well, the hook replaces one call of <code>hess</code> and counts as that one call. Before, the hook counted as one call in every case and its step search was left out, so the cap on the solve after a failed one-step check was far lower with the hook than without it, and such a fit could stop short where the same fit without the hook went on. Now a fit almost always has the same cap with or without the hook, and so the same VB correction to the error of the differences. The worked-out step search can differ from the real one near a test value of the search, or after a restart of the mode search, and the cap can then differ by a sweep. This matters only to a package that holds a copy of the engine and passes the hook, such as INLAvaan, and only to its fits that fail the one-step check. <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> does not take the hook, and its fits do not change at all.</p></li>
+<li><p>The help of <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> and of <code>vb_budget</code> in <code><a href="../reference/vanilla_control.html">vanilla_control()</a></code> now says that with <code>hess</code> the cap of the VB solve is lower than with <code>grad</code> alone. <code><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">nlminb()</a></code> uses <code>hess</code> and usually makes fewer calls, so a fit that fails the one-step check can stop its solve sooner and land elsewhere than the same fit without <code>hess</code>. A larger <code>vb_budget</code> narrows the difference, and <code>Inf</code> removes it. Fits do not change.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.11.29-1" id="inlavanilla-261129-1">inlavanilla 26.11.29-1<a class="anchor" aria-label="anchor" href="#inlavanilla-261129-1"></a></h2>
 <ul><li>The diagnostics warning’s line on the Gaussian marginals of the unscanned parameters (the <code>gaussian_marginals</code> of <code>vanilla_core()</code>) named all of them after any flagged VB bullet, also when none had moved. It now names only those whose own VB shift, or step still to go, is over 0.1 SDs, and is left out when there are none: a line on parameters that did not move is no use.</li>

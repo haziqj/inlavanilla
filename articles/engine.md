@@ -384,8 +384,8 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations [7ms]
-#> ✔ VB mean correction, max shift 0.25σ [8ms]
+#> ✔ Found the posterior mode in 8 iterations [8ms]
+#> ✔ VB mean correction, max shift 0.25σ [10ms]
 #> ✔ Fitted 2 skew-normal marginals [6ms]
 ```
 
@@ -408,7 +408,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0.001 0.008 0.008 0.006 0 ...
+#>  $ timing       : Named num [1:6] 0 0.01 0.01 0.006 0.001 0.027
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -516,7 +516,21 @@ for packages that know more about their models:
   called once, or twice after a restart of the mode search, and never by
   [`nlminb()`](https://rdrr.io/r/stats/nlminb.html), the VB correction
   or the scans. It needs `gr`, and is checked against the differences of
-  `gr` and for symmetry.
+  `gr` and for symmetry. In the budget of the VB correction
+  (`vb_budget`) it counts as the central differences of `gr` that it
+  replaces, 2m gradient calls and the search for their steps, which the
+  engine works out from the diagonal of the Hessian with no call. When
+  that count equals the real one, a fit has the same cap with or without
+  the hook, and the same VB correction to the error of the differences.
+  A log-posterior that is near quadratic over the steps of those
+  differences almost always gives equal counts, but not always: near a
+  test value of the search, rounding can change the count by a call or
+  two, and with it the cap and a VB solve that reaches the cap. After a
+  restart of the mode search the cap can also differ either way. A fit
+  that fails the one-step check can spend more than `vb_budget` times
+  the calls that its own mode and Hessian took, about as much as the
+  same fit without the hook. With `hess` as well, the hook replaces a
+  call of `hess` at the mode and counts as that one call.
 
 - `gaussian_marginals`, the names or indices of parameters whose
   marginal may be taken as Gaussian. The condition: the log-posterior is
@@ -643,7 +657,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x6075316f51e8>
+#> <environment: 0x5b95093c7e40>
 ```
 
 A healthy fit has no problems. When there are some, raise them with
