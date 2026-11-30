@@ -252,8 +252,13 @@ test_that("a Hessian from hess_mode counts in the VB budget as the differences",
     2L * m + step_search_calls(diag(-he_core(lap$mode)), lap$mode) - 1L - 4L
   )
   expect_identical(at_mode$budget, diffs$budget)
-  # A Hessian that nlminb() uses too counts as its calls
-  expect_identical(stage(hess = he_core)$lap$budget_extra, 0L)
+  # A Hessian that nlminb() uses too counts as its calls, and a Hessian from
+  # hess_mode beside it replaces a call of it, not the differences
+  with_hess <- stage(hess = he_core)
+  both <- stage(hess = he_core, hess_mode = he_core)
+  expect_identical(with_hess$lap$budget_extra, 0L)
+  expect_identical(both$lap$budget_extra, 0L)
+  expect_identical(both$budget, with_hess$budget)
   # Without a positive diagonal the step search runs from its default start
   # and counts as made, and the check does not run, as the Hessian is not
   # positive definite
