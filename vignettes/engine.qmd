@@ -485,9 +485,9 @@ that know more about their models:
   it replaces, 2m gradient calls and the search for their steps, which the
   engine works out from the diagonal of the Hessian with no call. So a fit
   has the same cap with or without the hook, and the same VB correction to
-  the error of the differences. A fit that fails the one-step check can then spend more than `vb_budget`
-  times the calls that its own mode and Hessian took, but no more than the
-  same fit without the hook.
+  the error of the differences. A fit that fails the one-step check can then
+  spend more than `vb_budget` times the calls that its own mode and Hessian
+  took, but no more than the same fit without the hook.
 * `gaussian_marginals`, the names or indices of parameters whose marginal may
   be taken as Gaussian. The condition: the log-posterior is exactly quadratic
   along each of their axes with the other parameters fixed. They need not be
