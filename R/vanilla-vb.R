@@ -172,16 +172,17 @@ vb_slope_step <- 1e-3
 # of its root, and at 2 it reaches it (see lab/DESIGN.md). The same count of
 # sweeps holds without a gradient (the owner's, 2026-11-25), where a sweep is
 # a Stein pass of (m + 1)(m + 2) calls: at the default a flagged fit can then
-# spend up to 2(m + 1)(m + 2) / (2m + 1) times the calls of that stage, about
-# m, which is the price of a fit without a gradient. A Hessian from
-# `hess_mode` counts in `budget` as the central differences of the gradient
-# that it replaces, their step search among them (laplace_at()), so the cap
-# does not depend on how the Hessian at the mode was taken (the owner's,
-# 2026-11-30). Such a stage makes fewer calls than it counts, so a flagged fit
-# can then spend more than `factor` times the calls it made, but no more than
-# the same fit with differences. The two sweeps of the check are always
-# taken. With `factor` at Inf there is no cap, and the solve stops at `vb_tol`
-# or after `vb_maxit` iterations.
+# spend up to 2(m + 1)(m + 2) / (2m + 1) times the calls of that stage, about m,
+# which is the price of a fit without a gradient. A Hessian from `hess_mode`
+# counts in `budget` as the central differences of the gradient that it
+# replaces, their step search among them (laplace_at()), so the cap does not
+# depend on how the Hessian at the mode was taken (the owner's, 2026-11-30),
+# wherever the log-posterior is near quadratic over the steps of that search.
+# Such a stage makes fewer calls than it counts, so a flagged fit can then spend
+# more than `factor` times the calls it made, about as much as the same fit with
+# differences. The two sweeps of the check are always taken. With `factor` at
+# Inf there is no cap, and the solve stops at `vb_tol` or after `vb_maxit`
+# iterations.
 vb_max_sweeps <- function(budget, m, factor = 2) {
   if (is.infinite(factor)) {
     return(Inf)

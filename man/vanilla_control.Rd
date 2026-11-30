@@ -42,12 +42,13 @@ them, are capped at \code{vb_budget} times those calls over 2m + 1. A
 Hessian that a package gives at the mode alone, through the \code{hess_mode}
 of a copy of the engine (see
 \code{vignette("engine", package = "inlavanilla")}), counts as the central
-differences of \code{grad} that it replaces, so the cap is the same with or
-without it. The default of 2 lets the solve of most hard fits reach its
-root. A larger value, or \code{Inf} for no cap, lets it run on until \code{vb_tol}
-or \code{vb_maxit}, and 0 leaves a fit that fails the check at its mode. A
-fit that passes the check takes two sweeps whatever the value. See "The
-VB correction" in \code{\link[=inla_vanilla]{inla_vanilla()}}.}
+differences of \code{grad} that it replaces, so the cap is the same as without
+it wherever the log-posterior is near quadratic over the steps of those
+differences. The default of 2 lets the solve of most hard fits reach its
+root. A larger value, or \code{Inf} for no cap, lets it run on until \code{vb_tol} or
+\code{vb_maxit}, and 0 leaves a fit that fails the check at its mode. A fit that
+passes the check takes two sweeps whatever the value. See "The VB
+correction" in \code{\link[=inla_vanilla]{inla_vanilla()}}.}
 
 \item{n_grid}{The number of points of each skew-normal scan, spread over
 \eqn{\pm 4} posterior SDs. At least 7.}
