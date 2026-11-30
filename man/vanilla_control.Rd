@@ -46,8 +46,10 @@ it. A Hessian that a package gives at the mode alone, through \code{hess_mode},
 an argument of \code{vanilla_core()} for packages that copy the engine and not
 of \code{\link[=inla_vanilla]{inla_vanilla()}} (see \code{vignette("engine", package = "inlavanilla")}),
 counts as the central differences of \code{grad} that it replaces, so the cap is
-the same as without it wherever the log-posterior is near quadratic over
-the steps of those differences. The default of 2 lets the solve of most
+almost always the same as without it. The engine works out the step search
+of those differences with no call, and near a test value of that search,
+rounding can make the count, and so the cap, differ slightly. The default
+of 2 lets the solve of most
 hard fits reach its root. A larger value, or \code{Inf} for no cap, lets it run
 on until \code{vb_tol} or \code{vb_maxit}, and 0 leaves a fit that fails the check at
 its mode. A fit that passes the check takes two sweeps whatever the value.

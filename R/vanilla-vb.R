@@ -177,7 +177,7 @@ vb_slope_step <- 1e-3
 # counts in `budget` as the central differences of the gradient that it
 # replaces, their step search among them (laplace_at()), so the cap does not
 # depend on how the Hessian at the mode was taken (the owner's, 2026-11-30),
-# wherever the log-posterior is near quadratic over the steps of that search.
+# except where rounding near a test value of that search changes its count.
 # Such a stage makes fewer calls than it counts, so a flagged fit can then spend
 # more than `factor` times the calls it made, about as much as the same fit with
 # differences. The two sweeps of the check are always taken. With `factor` at

@@ -389,8 +389,12 @@ fd_scales <- function(fn, x, f0, h0 = NULL) {
 # call: its search on a log-posterior that is quadratic along each coordinate,
 # with the curvatures `h_diag` (the diagonal of minus the Hessian, all
 # positive), where the drop at a step h is h_diag h^2 / 2. It follows the loop
-# of fd_scales() step for step, so the two agree wherever the log-posterior is
-# near quadratic over the steps tried. A Hessian from `hess_mode` counts in the
+# of fd_scales() step for step, so the two agree when the quadratic drops and
+# the real ones fall on the same side of each test of the search. Near a test
+# value, rounding can split them even on an exactly quadratic log-posterior
+# (a drop of 0.0009999999999994 against 0.001 gave 10 calls against 8), and
+# the cap of a solve that reaches it can then differ by a sweep. A Hessian from
+# `hess_mode` counts in the
 # VB budget as the differences it replaces, this search among them
 # (laplace_at()).
 step_search_calls <- function(h_diag, x) {

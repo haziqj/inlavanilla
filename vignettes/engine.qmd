@@ -483,11 +483,14 @@ that know more about their models:
   against the differences of `gr` and for symmetry. In the budget of the VB
   correction (`vb_budget`) it counts as the central differences of `gr` that
   it replaces, 2m gradient calls and the search for their steps, which the
-  engine works out from the diagonal of the Hessian with no call. So a fit has
-  the same cap with or without the hook, and the same VB correction to the error
-  of the differences, wherever the log-posterior is near quadratic over the
-  steps of those differences. Elsewhere, and after a restart of the mode search,
-  the cap can differ either way. A fit that fails the one-step check can spend
+  engine works out from the diagonal of the Hessian with no call. When that
+  count equals the real one, a fit has the same cap with or without the hook,
+  and the same VB correction to the error of the differences. A log-posterior
+  that is near quadratic over the steps of those differences almost always
+  gives equal counts, but not always: near a test value of the search, rounding
+  can change the count by a call or two, and with it the cap and a VB solve that
+  reaches the cap. After a restart of the mode search the cap can also differ
+  either way. A fit that fails the one-step check can spend
   more than `vb_budget` times the calls that its own mode and Hessian took,
   about as much as the same fit without the hook. With `hess` as well, the hook
   replaces a call of `hess` at the mode and counts as that one call.
