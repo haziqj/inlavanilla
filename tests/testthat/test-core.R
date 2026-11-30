@@ -259,9 +259,9 @@ test_that("a Hessian from hess_mode counts in the VB budget as the differences",
   expect_identical(with_hess$lap$budget_extra, 0L)
   expect_identical(both$lap$budget_extra, 0L)
   expect_identical(both$budget, with_hess$budget)
-  # Without a positive diagonal the step search runs from its default start
-  # and counts as made, and the check does not run, as the Hessian is not
-  # positive definite
+  # Without a positive diagonal the step search runs from its default start and
+  # counts as made, and the check does not run, as the Hessian is not positive
+  # definite.
   he_neg <- function(theta) {
     H <- he_core(theta)
     H[1, 1] <- -H[1, 1]
@@ -315,10 +315,9 @@ test_that("with a supplied Hessian the step search starts from its diagonal", {
 })
 
 test_that("step_search_calls() counts the default step search with no call", {
-  # A Gaussian with SDs from 1e-6 to 1e4, centred near and far from zero,
-  # where the drop is exactly quadratic. The search steps down from a start
-  # too far out (a), ends at once (b, c), and steps up from a start too close
-  # (d, e).
+  # A Gaussian with SDs from 1e-6 to 1e4, centred near and far from zero, where
+  # the drop is exactly quadratic. The search steps down from a start too far
+  # out (a), ends at once (b, c), and steps up from a start too close (d, e).
   mu <- c(a = 0, b = 50, c = -3e3, d = 2e-5, e = 7)
   sds <- c(1e-6, 1e-2, 1, 1e2, 1e4)
   lp <- function(x) -0.5 * sum(((x - mu) / sds)^2)

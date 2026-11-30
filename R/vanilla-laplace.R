@@ -174,8 +174,8 @@ grad_sign_hint <- function(H, scales) {
 # fd_scales() taken only for `grad_gap`, those with a supplied Hessian whose
 # diagonal gives the scales. `budget_extra` counts the calls that a Hessian of
 # `by = "hess_mode"` adds to the VB budget, so that it counts there as the
-# differences it replaces, and is 0 on the other routes. laplace_fit() leaves
-# it out when nlminb() has a Hessian too.
+# differences it replaces, and is 0 on the other routes. laplace_fit() leaves it
+# out when nlminb() has a Hessian too.
 laplace_at <- function(
   lp,
   gr,
@@ -386,13 +386,13 @@ fd_scales <- function(fn, x, f0, h0 = NULL) {
 }
 
 # The calls of fd_scales() from its default start at `x`, worked out with no
-# call: its search on a log-posterior that is quadratic along each
-# coordinate, with the curvatures `h_diag` (the diagonal of minus the Hessian,
-# all positive), where the drop at a step h is h_diag h^2 / 2. It follows the
-# loop of fd_scales() step for step, so the two agree wherever the
-# log-posterior is near quadratic over the steps tried. A Hessian from
-# `hess_mode` counts in the VB budget as the differences it replaces, this
-# search among them (laplace_at()).
+# call: its search on a log-posterior that is quadratic along each coordinate,
+# with the curvatures `h_diag` (the diagonal of minus the Hessian, all
+# positive), where the drop at a step h is h_diag h^2 / 2. It follows the loop
+# of fd_scales() step for step, so the two agree wherever the log-posterior is
+# near quadratic over the steps tried. A Hessian from `hess_mode` counts in the
+# VB budget as the differences it replaces, this search among them
+# (laplace_at()).
 step_search_calls <- function(h_diag, x) {
   calls <- 0L
   for (i in seq_along(x)) {

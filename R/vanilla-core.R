@@ -18,10 +18,10 @@
 #   mode search, twice: never by nlminb(), the VB correction or the scans. It
 #   replaces the differences of `gr` at the mode, and is checked against them
 #   and for symmetry, as `hess` is. It needs `gr`. In the budget of the VB
-#   correction it counts as the calls it replaces: those of the differences,
-#   or, with `hess` as well, the one call of `hess`. A fit then takes the same
-#   VB solve with or without it, wherever the log-posterior is near quadratic
-#   over the steps of the differences (lab/DESIGN.md, "Its limits").
+#   correction it counts as the calls it replaces: those of the differences, or,
+#   with `hess` as well, the one call of `hess`. A fit then takes the same VB
+#   solve with or without it, wherever the log-posterior is near quadratic over
+#   the steps of the differences (lab/DESIGN.md, "Its limits").
 # * `gaussian_marginals`, the indices (or names) of parameters whose marginal
 #   may be taken as Gaussian. The condition is that the log-posterior is
 #   exactly quadratic along each of their axes with the other parameters
@@ -291,10 +291,10 @@ vanilla_core <- function(
 
   # 1b. VB mean correction ---------------------------------------------------
   # With the user's gradient when there is one; without, from log-posterior
-  # values alone (see vb_correct()). The budget of the one step is the calls
-  # of the mode and Hessian stage, less those that only check the gradient
-  # against a supplied Hessian, and with a Hessian from `hess_mode` counted as
-  # the differences it replaces (laplace_at()).
+  # values alone (see vb_correct()). The budget of the one step is the calls of
+  # the mode and Hessian stage, less those that only check the gradient against
+  # a supplied Hessian, and with a Hessian from `hess_mode` counted as the
+  # differences it replaces (laplace_at()).
   t0 <- elapsed()
   t_starts[["vb"]] <- t0
   vbc <- NULL
