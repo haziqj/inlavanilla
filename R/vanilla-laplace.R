@@ -228,8 +228,8 @@ laplace_at <- function(
   # from that of the differences anyway.
   budget_extra <- 0L
   if (!is.null(he) && by == "hess_mode") {
-    search <- if (from_diag) step_search_calls(d, mode) else 0L
-    budget_extra <- 2L * m + search - 1L
+    default_search <- if (from_diag) step_search_calls(d, mode) else 0L
+    budget_extra <- 2L * m + default_search - 1L
   }
   # A Hessian is symmetric, so an asymmetry relative to the curvatures, the
   # largest |H_ij - H_ji| / sqrt(H_ii H_jj), means an error: in the gradient
