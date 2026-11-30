@@ -38,9 +38,12 @@ follows a failed check of a one-step correction, and a first step below
 (\code{vb_correction = "onestep"}) may spend when its check fails and it
 solves the VB equation, as a multiple of the calls that the mode and
 Hessian took. The sweeps of the correction, the two of the check among
-them, are capped at \code{vb_budget} times those calls over 2m + 1. A
-Hessian that a package gives at the mode alone, through the \code{hess_mode}
-of a copy of the engine (see
+them, are capped at \code{vb_budget} times those calls over 2m + 1. With \code{hess},
+\code{\link[stats:nlminb]{stats::nlminb()}} usually makes fewer calls, so the cap is lower than with
+\code{grad} alone, and a fit that fails the check can stop its solve sooner and
+land elsewhere. A larger value narrows that difference, and \code{Inf} removes
+it. A Hessian that a package gives at the mode alone, through the
+\code{hess_mode} of a copy of the engine (see
 \code{vignette("engine", package = "inlavanilla")}), counts as the central
 differences of \code{grad} that it replaces, so the cap is the same as without
 it wherever the log-posterior is near quadratic over the steps of those

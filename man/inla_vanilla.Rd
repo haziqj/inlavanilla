@@ -424,10 +424,12 @@ default marginals, whose volume correction takes 4m + 1 \code{grad} calls for al
 the parameters together, where a Hessian each would cost far more.
 \code{marginal_scan = "exact"} and \code{"laplace"} do use it. The fit is the one
 \code{grad} alone gives, to the error of its finite differences (about 1e-8,
-relative), except that the mode is found more precisely. A dense Hessian
-costs about m gradients, so this takes a little longer: a structural equation
-model with 39 parameters and an automatic-differentiation Hessian (RTMB) took
-0.18 s with it and 0.17 s without.
+relative), except that the mode is found more precisely, and that the VB
+correction of a fit that fails its check can stop sooner (see "The VB
+correction"). A dense Hessian costs about m gradients, so this takes a little
+longer: a structural equation model with 39 parameters and an
+automatic-differentiation Hessian (RTMB) took 0.18 s with it and 0.17 s
+without.
 
 The fit goes straight to the mode: at \code{init} it only checks that \code{logpost},
 \code{grad} and \code{hess} return finite values of the right shape. A supplied \code{grad}
@@ -502,6 +504,11 @@ costs more: a fit that fails the check can then spend up to
 times, on the correction. That is the price of a fit without a gradient, and
 \code{grad} is the remedy. The factor of two is \code{vb_budget} in
 \code{\link[=vanilla_control]{vanilla_control()}}, and \code{Inf} there removes the cap.
+
+With \code{hess} the mode and Hessian usually take fewer calls than with \code{grad}
+alone, so the cap is lower. A fit that fails the check can then stop its
+solve sooner, and land elsewhere than the same fit without \code{hess}. A larger
+\code{vb_budget} narrows that difference, and \code{Inf} removes it.
 
 A large first step can also overstate the VB term of the log marginal
 likelihood, so after a shift above 1 posterior SD, which is flagged, compare

@@ -38,9 +38,12 @@
 #'   (`vb_correction = "onestep"`) may spend when its check fails and it
 #'   solves the VB equation, as a multiple of the calls that the mode and
 #'   Hessian took. The sweeps of the correction, the two of the check among
-#'   them, are capped at `vb_budget` times those calls over 2m + 1. A
-#'   Hessian that a package gives at the mode alone, through the `hess_mode`
-#'   of a copy of the engine (see
+#'   them, are capped at `vb_budget` times those calls over 2m + 1. With `hess`,
+#'   [stats::nlminb()] usually makes fewer calls, so the cap is lower than with
+#'   `grad` alone, and a fit that fails the check can stop its solve sooner and
+#'   land elsewhere. A larger value narrows that difference, and `Inf` removes
+#'   it. A Hessian that a package gives at the mode alone, through the
+#'   `hess_mode` of a copy of the engine (see
 #'   `vignette("engine", package = "inlavanilla")`), counts as the central
 #'   differences of `grad` that it replaces, so the cap is the same as without
 #'   it wherever the log-posterior is near quadratic over the steps of those
