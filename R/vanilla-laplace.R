@@ -347,6 +347,33 @@ fd_scales <- function(fn, x, f0, h0 = NULL) {
   structure(s, ok = ok, slope = slope, calls = calls)
 }
 
+# The calls of fd_scales() from its default start at `x`, worked out with no
+# call: its search on a log-posterior that is quadratic along each
+# coordinate, with the curvatures `h_diag` (the diagonal of minus the Hessian,
+# all positive), where the drop at a step h is h_diag h^2 / 2. It follows the
+# loop of fd_scales() step for step, so the two agree wherever the
+# log-posterior is near quadratic over the steps tried. A Hessian from
+# `hess_mode` counts in the VB budget as the differences it replaces, this
+# search among them (laplace_at()).
+step_search_calls <- function(h_diag, x) {
+  calls <- 0L
+  for (i in seq_along(x)) {
+    h <- 1e-4 * max(1, abs(x[[i]]))
+    for (k in 1:30) {
+      drop <- 0.5 * h_diag[[i]] * h^2
+      calls <- calls + 2L
+      if (!is.finite(drop) || drop > 1) {
+        h <- h / 10
+      } else if (drop < 1e-3) {
+        h <- h * 10
+      } else {
+        break
+      }
+    }
+  }
+  calls
+}
+
 # How far a user gradient is from `logpost` at the mode, for each parameter. It
 # costs no calls of its own: fd_scales() has taken symmetric differences of
 # `logpost` there, for the steps of the Hessian, or with a supplied Hessian for

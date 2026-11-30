@@ -250,6 +250,31 @@ test_that("with a supplied Hessian the step search starts from its diagonal", {
   expect_gt(lap_far$grad_gap[[3]], 0.1)
 })
 
+test_that("step_search_calls() counts the default step search with no call", {
+  # A Gaussian with SDs from 1e-6 to 1e4, centred near and far from zero,
+  # where the drop is exactly quadratic. The search steps down from a start
+  # too far out (a), ends at once (b, c), and steps up from a start too close
+  # (d, e).
+  mu <- c(a = 0, b = 50, c = -3e3, d = 2e-5, e = 7)
+  sds <- c(1e-6, 1e-2, 1, 1e2, 1e4)
+  lp <- function(x) -0.5 * sum(((x - mu) / sds)^2)
+  per <- vapply(
+    seq_along(mu),
+    function(i) step_search_calls(1 / sds[[i]]^2, mu[[i]]),
+    0L
+  )
+  expect_identical(per, c(6L, 2L, 2L, 12L, 14L))
+  expect_identical(sum(per), attr(fd_scales(lp, mu, lp(mu)), "calls"))
+  # The logistic regression at its mode, from the diagonal of its Hessian
+  ctrl <- check_control(list())
+  fns <- wrap_fns(lp_core, gr_core, NULL, init_core)
+  lap <- laplace_fit(fns$lp, fns$gr, init_core, ctrl)
+  expect_identical(
+    step_search_calls(diag(-he_core(lap$mode)), lap$mode),
+    attr(fd_scales(lp_core, lap$mode, lap$lp_max), "calls")
+  )
+})
+
 test_that("verbose output says where the Hessian at the mode came from", {
   msgs <- cli::ansi_strip(capture_messages(
     vanilla_core(
