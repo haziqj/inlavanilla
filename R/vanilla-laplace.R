@@ -12,14 +12,14 @@
 # (A A' = Sigma), the optimiser output, the gradient of the log-posterior at
 # the mode with the checks built on it, the condition number of the Hessian
 # in posterior-SD units, and the Laplace log marginal likelihood. Two counts,
-# each summed over a restart, set the VB budget in vanilla_core():
-# `gap_calls`, the logpost calls taken with a supplied Hessian only to check
-# the gradient (grad_gap), which the budget leaves out, and `budget_extra`,
-# the calls that a Hessian from `he_mode` adds to the budget so that it
-# counts as the differences it replaces (laplace_at()). For verbose
-# output it also says how the Hessian was taken (`hessian`) and whether
-# nlminb() was restarted (`restart`, NULL when it was not). After a restart
-# the iterations and evaluations of `opt` are the totals over both runs.
+# each summed over a restart, set the VB budget in vanilla_core(): `gap_calls`,
+# the logpost calls taken with a supplied Hessian only to check the gradient
+# (grad_gap), which the budget leaves out, and `budget_extra`, the calls that a
+# Hessian from `he_mode` adds to the budget so that it counts as the differences
+# it replaces (laplace_at()), and 0 with `he`, where it replaces a call of `he`.
+# For verbose output it also says how the Hessian was taken (`hessian`) and
+# whether nlminb() was restarted (`restart`, NULL when it was not). After a
+# restart the iterations and evaluations of `opt` are the totals over both runs.
 laplace_fit <- function(lp, gr, init, ctrl, he = NULL, he_mode = NULL) {
   ob <- function(x) {
     v <- lp(x)
@@ -46,8 +46,14 @@ laplace_fit <- function(lp, gr, init, ctrl, he = NULL, he_mode = NULL) {
     "grad"
   }
   cur <- laplace_at(lp, gr, opt$par, -opt$objective, names(init), at_mode, by)
+  # A Hessian from `he_mode` counts in the VB budget as the differences it
+  # replaces (laplace_at()). With `he` as well, it replaces a call of `he` and
+  # counts as that one call, so a fit with both takes the VB solve of `he`.
+  extra_calls <- function(cur) {
+    if (is.null(he)) cur$hessian$budget_extra else 0L
+  }
   gap_calls <- cur$hessian$gap_calls
-  budget_extra <- cur$hessian$budget_extra
+  budget_extra <- extra_calls(cur)
 
   # nlminb() works on the raw parameters, and its convergence tests assume
   # they are on a unit scale. Far from that (posterior SDs of 1e4, or 1e-6)
@@ -88,7 +94,7 @@ laplace_fit <- function(lp, gr, init, ctrl, he = NULL, he_mode = NULL) {
         by
       )
       gap_calls <- gap_calls + cur$hessian$gap_calls
-      budget_extra <- budget_extra + cur$hessian$budget_extra
+      budget_extra <- budget_extra + extra_calls(cur)
     }
     opt$iterations <- iterations
     opt$evaluations <- evaluations
@@ -168,7 +174,8 @@ grad_sign_hint <- function(H, scales) {
 # fd_scales() taken only for `grad_gap`, those with a supplied Hessian whose
 # diagonal gives the scales. `budget_extra` counts the calls that a Hessian of
 # `by = "hess_mode"` adds to the VB budget, so that it counts there as the
-# differences it replaces, and is 0 on the other routes.
+# differences it replaces, and is 0 on the other routes. laplace_fit() leaves
+# it out when nlminb() has a Hessian too.
 laplace_at <- function(
   lp,
   gr,
@@ -218,14 +225,17 @@ laplace_at <- function(
   # A Hessian from `hess_mode` counts in the VB budget as the central
   # differences of the gradient that it replaces (the owner's, 2026-11-30), so
   # that a fit takes the same VB solve with or without it: their 2m gradient
-  # calls, and the step search of fd_scales() from its default start, worked
-  # out from the diagonal with no call (step_search_calls()). The calls of
-  # this route that the budget counts are taken off: the call of `hess_mode`
-  # here, and the gradient calls of its check below. Its own step search is
-  # left out already (`gap_calls`). Without a positive diagonal that search
-  # ran from its default start, and counts as made. A Hessian from `hess`
-  # counts as its calls, since nlminb() uses it and the mode search differs
-  # from that of the differences anyway.
+  # calls, and the step search of fd_scales() from its default start, worked out
+  # from the diagonal with no call (step_search_calls()). The calls of this
+  # route that the budget counts are taken off: the call of `hess_mode` here,
+  # and the gradient calls of its check below. Its own step search is left out
+  # already (`gap_calls`). Without a positive diagonal that search ran from its
+  # default start, and counts as made. A Hessian from `hess` counts as its one
+  # call. nlminb() uses `hess` too, so the mode search makes other calls than
+  # with differences, usually fewer, and no count of the Hessian at the mode
+  # alone gives the budget of the differences. With `hess` as well,
+  # laplace_fit() leaves this count out, since a Hessian from `hess_mode` then
+  # replaces a call of `hess`.
   budget_extra <- 0L
   if (!is.null(he) && by == "hess_mode") {
     default_search <- if (from_diag) step_search_calls(d, mode) else 0L

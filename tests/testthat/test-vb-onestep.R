@@ -763,6 +763,34 @@ test_that("a fit takes the same VB solve with and without a Hessian at the mode"
   expect_lt(abs(at_mode$logml - diffs$logml), 1e-6)
 })
 
+test_that("with hess as well, a Hessian at the mode counts as one call", {
+  # It then replaces a call of hess at the mode, not the differences, so a fit
+  # with both hooks takes the VB solve of the fit with hess alone. Counted as
+  # the differences, it took 6 sweeps where hess alone takes 5.
+  mod <- mixed_gamma_model(c(0.4, 0.4, 0.4))
+  core <- function(hess_mode = NULL) {
+    fit <- NULL
+    expect_warning(
+      fit <- vanilla_core(
+        mod$logpost,
+        mod$grad,
+        mod$init,
+        hess = mod$hess,
+        hess_mode = hess_mode,
+        marginals = "gaussian",
+        silent = TRUE
+      ),
+      class = "inlavanilla_vb_check_warning"
+    )
+    fit
+  }
+  alone <- core()
+  both <- core(mod$hess)
+  expect_identical(both$counts[["grad"]], alone$counts[["grad"]])
+  expect_identical(both$mean_vb, alone$mean_vb)
+  expect_identical(both$logml, alone$logml)
+})
+
 test_that("a whole fit keeps the VB stage within twice the mode and Hessian", {
   mod <- mixed_gamma_model(c(20, 0.3, 5))
   on <- fit_model(mod, marginals = "gaussian")

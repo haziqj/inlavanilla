@@ -18,8 +18,9 @@
 #   mode search, twice: never by nlminb(), the VB correction or the scans. It
 #   replaces the differences of `gr` at the mode, and is checked against them
 #   and for symmetry, as `hess` is. It needs `gr`. In the budget of the VB
-#   correction it counts as the calls of the differences it replaces, so a fit
-#   takes the same VB solve with or without it.
+#   correction it counts as the calls it replaces, so a fit takes the same VB
+#   solve with or without it: those of the differences, or, with `hess` as
+#   well, the one call of `hess`.
 # * `gaussian_marginals`, the indices (or names) of parameters whose marginal
 #   may be taken as Gaussian. The condition is that the log-posterior is
 #   exactly quadratic along each of their axes with the other parameters
