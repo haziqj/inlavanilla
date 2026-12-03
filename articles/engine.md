@@ -384,9 +384,9 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations [9ms]
-#> ✔ VB mean correction, max shift 0.25σ [10ms]
-#> ✔ Fitted 2 skew-normal marginals [6ms]
+#> ✔ Found the posterior mode in 8 iterations [11ms]
+#> ✔ VB mean correction, max shift 0.25σ [14ms]
+#> ✔ Fitted 2 skew-normal marginals [8ms]
 ```
 
 ### What it returns
@@ -408,7 +408,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0 0.011 0.011 0.006 0.001 ...
+#>  $ timing       : Named num [1:6] 0.001 0.013 0.014 0.009 0.001 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -644,7 +644,7 @@ arguments:
 
 advice_entries
 #> [1] "grad_gap"   "no_grad"    "vb_none"    "mode_limit" "mode_retry"
-#> [6] "funnel"
+#> [6] "funnel"     "weak_id"
 poisson_advice <- list(
   grad_gap = "the gradient of the Poisson model does not match its
     log-posterior",
@@ -652,12 +652,13 @@ poisson_advice <- list(
   vb_none = "{.code fit_poisson(vb_correction = \"none\")}",
   mode_limit = "Raise {.code mode_maxit} in {.arg control}.",
   mode_retry = "Check the data: a rate of zero has no finite log.",
-  funnel = "Check that the data are counts."
+  funnel = "Check that the data are counts.",
+  weak_id = "Check that the counts vary enough to identify the rate."
 )
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x5c1133a38888>
+#> <environment: 0x5db9743ed0f8>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

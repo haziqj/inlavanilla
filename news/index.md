@@ -1,5 +1,26 @@
 # Changelog
 
+## inlavanilla (development version)
+
+- The bullets of the diagnostics warning are worded for a reader who
+  does not know the engine (from a review of INLAvaan’s messages for a
+  first-time user). The mode check says that the optimiser may have
+  stopped short of the mode, the VB step check says “did not converge”
+  in place of “did not settle”, the NMAD check says that the skew-normal
+  follows the marginal poorly and its credible limits may be off (with
+  “Compare with MCMC if these limits matter”), the tails check says
+  where the scan ends, and the Hessian check speaks of the curvature of
+  the posterior at the mode. The progress line of the VB correction says
+  “did not converge”, and “one-step check flagged, so solved instead”;
+  the line of Gaussian marginals no longer names the argument
+  `marginals`.
+- The interface for packages that copy the engine changes: `advice` has
+  a new entry, `weak_id`, a sentence on what to do when some parameters
+  may be weakly identified. `diagnostic_problems()` adds it after the
+  Hessian bullet, and `check_advice()` stops on an `advice` without it.
+- The development version between releases is the release with `.9000`
+  appended, such as 26.12.01.9000.
+
 ## inlavanilla 26.12.01
 
 - A Hessian from the hook `hess_mode` of `vanilla_core()` now counts in
