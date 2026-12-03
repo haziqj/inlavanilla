@@ -1,3 +1,5 @@
+# inlavanilla (development version)
+
 # inlavanilla 26.12.01
 
 * A Hessian from the hook `hess_mode` of `vanilla_core()` now counts in the
