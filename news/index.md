@@ -1,6 +1,6 @@
 # Changelog
 
-## inlavanilla (development version)
+## inlavanilla 26.12.03
 
 - The bullets of the diagnostics warning are worded for a reader who
   does not know the engine (from a review of INLAvaan’s messages for a
