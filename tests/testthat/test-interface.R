@@ -1573,7 +1573,7 @@ test_that("an unreached mode gives a warning, a flag and a yellow stage line", {
   text <- unwrap(cli::ansi_strip(conditionMessage(w)))
   expect_match(
     text,
-    "x The gradient at the posterior mode is not zero \\(max \\|grad\\| = [0-9.]+\\): a Newton step"
+    "x The optimiser may have stopped short of the posterior mode: the gradient there is not zero \\(max \\|grad\\| = [0-9.]+\\), and one more Newton step"
   )
   expect_match(text, "Raise `mode_maxit` or `mode_maxeval`")
   # Observed 3.4 posterior SDs
@@ -1905,7 +1905,7 @@ test_that("verbose = TRUE adds detail lines under the stage lines", {
     "^i No VB correction \\(vb_correction = \"none\"\\)",
     all = FALSE
   )
-  expect_match(msgs, "^i Gaussian marginals .*: no scans", all = FALSE)
+  expect_match(msgs, "^i Gaussian marginals, so no scans", all = FALSE)
   expect_no_match(msgs, "Fixed-point|Shape")
 
   # One parameter: no correlations
@@ -1987,15 +1987,18 @@ test_that("a VB correction that does not settle is flagged from end to end", {
   expect_gt(fit$diagnostics$marginals$vb_step_sigma, 0.1)
   expect_match(
     unwrap(cli::ansi_strip(conditionMessage(w))),
-    "x The VB correction did not settle: one more step would move `t` by"
+    "x The VB correction of the posterior mean did not converge: one more step would move `t` by"
   )
-  expect_match(fit$warnings, "The VB correction did not settle")
+  expect_match(
+    fit$warnings,
+    "The VB correction of the posterior mean did not converge"
+  )
   # The fit has no gradient, so the hint names one as the remedy
   expect_match(fit$warnings, "Without a gradient the VB mean is approximate")
   # The stage line is marked, and says so
   expect_match(
     msgs,
-    "^! VB mean correction, max shift .*, not settled",
+    "^! VB mean correction, max shift .*, did not converge",
     all = FALSE
   )
   expect_match(
@@ -2200,7 +2203,7 @@ test_that("without silent = TRUE, warnings are signalled and also recorded", {
       b0 = pois_b0,
       control = list(nlminb = list(iter.max = 1))
     )),
-    "The gradient at the posterior mode is not zero",
+    "may have stopped short",
     class = "inlavanilla_diagnostics_warning"
   )
   # The record is the warning's message, as plain text
@@ -2928,12 +2931,12 @@ test_that("summary() flags each diagnostic at its documented level", {
     flagged(above),
     c(
       "! Mode search stopped short (\"relative convergence (4)\"): Newton step > 0.1 SD for `slope` (0.10).",
-      "! The Hessian at the mode is near-singular (condition number = 1.02e+08); some parameters may be weakly identified.",
+      "! The curvature of the posterior at the mode (the Hessian) is nearly singular (condition number = 1.02e+08), so some parameters may be weakly identified.",
       "! VB correction did not settle in 3 iterations: step > 0.1 SD for `slope` (0.10).",
       "! VB correction in 3 iterations: shift > 1 SD for `slope` (1.02).",
-      "! The fitted marginal deviates from the scanned posterior (NMAD > 0.1) for `slope` (0.10).",
+      "! The skew-normal follows the scanned marginal posterior poorly (NMAD > 0.1) for `slope` (0.10): its credible limits may be off.",
       "! The fitted marginal puts more than 0.05 of its mass beyond the scanned window (4 SD either side of the mode) for `slope` (0.05); its credible limits rely on extrapolation.",
-      "! Heavy tails for `slope`: the density is still over 5% of its peak at the ends of the scanned window (4 SD either side of the mode), and the skew-normal extrapolates beyond it.",
+      "! Heavy tails for `slope`: the density is still over 5% of its peak 4 SD either side of the mode, where the scan ends, so the tails beyond rest on the extrapolation of the skew-normal.",
       "! Ridge bend > 0.25 for `slope` (0.26): the marginal SD may be >10% too small.",
       "! Mean gap > 0.1 SD for `slope` (0.10): the posterior is far from Gaussian there, and either mean may be off."
     )
@@ -2948,7 +2951,7 @@ test_that("summary() flags each diagnostic at its documented level", {
     flagged(both),
     c(
       "! VB correction in 3 iterations: shift > 1 SD for `intercept` (1.50), `slope` (1.20).",
-      "! The fitted marginal deviates from the scanned posterior (NMAD > 0.1) for `slope` (0.25), `intercept` (0.12)."
+      "! The skew-normal follows the scanned marginal posterior poorly (NMAD > 0.1) for `slope` (0.25), `intercept` (0.12): its credible limits may be off."
     )
   )
 
@@ -2986,7 +2989,7 @@ test_that("summary() flags each diagnostic at its documented level", {
   odd$optim$hess_cond_cor <- Inf
   expect_identical(
     flagged(odd),
-    "! The Hessian at the mode is near-singular (condition number = Inf); some parameters may be weakly identified."
+    "! The curvature of the posterior at the mode (the Hessian) is nearly singular (condition number = Inf), so some parameters may be weakly identified."
   )
 })
 
@@ -3006,7 +3009,7 @@ test_that("a heavy-tailed posterior is flagged in summary()", {
   expect_match(out, "Heavy tails for `x`")
   expect_match(
     out,
-    "deviates from the scanned posterior (NMAD > 0.1) for `x`",
+    "follows the scanned marginal posterior poorly (NMAD > 0.1)",
     fixed = TRUE
   )
 })

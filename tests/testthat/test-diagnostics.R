@@ -84,7 +84,8 @@ test_that("a caller words the bullets and the advice with its own arguments", {
     vb_none = "{.code vb_correction = FALSE}",
     mode_limit = "Raise {.code mode_maxit} in {.fn inlavaan_control}.",
     mode_retry = "Try other starting values with {.arg start}.",
-    funnel = "Check the model for a variance that can run to zero."
+    funnel = "Check the model for a variance that can run to zero.",
+    weak_id = "Check that the model is identified."
   )
   o <- healthy_optim
   o$grad <- c(a = 50, b = 0.01)
@@ -142,8 +143,9 @@ test_that("each check adds its own line to the warning, in INLAvaan's words", {
   expect_match(
     text,
     paste0(
-      "x The gradient at the posterior mode is not zero (max |grad| = 0.5): ",
-      "a Newton step would move `b` by 0.15 SD.\n",
+      "x The optimiser may have stopped short of the posterior mode: the ",
+      "gradient there is not zero (max |grad| = 0.5), and one more Newton ",
+      "step would move `b` by 0.15 SD.\n",
       "i `nlminb()` says: \"relative convergence (4)\".\n",
       "i Try other starting values, or supply `grad`."
     ),
@@ -164,8 +166,9 @@ test_that("each check adds its own line to the warning, in INLAvaan's words", {
   expect_match(
     warning_text(d),
     paste0(
-      "x The fitted marginal deviates from the scanned posterior ",
-      "(NMAD > 0.1) for `a` (0.12)."
+      "x The skew-normal follows the scanned marginal posterior poorly ",
+      "(NMAD > 0.1) for `a` (0.12): its credible limits may be off.\n",
+      "i Compare with MCMC if these limits matter."
     ),
     fixed = TRUE
   )
@@ -189,9 +192,9 @@ test_that("each check adds its own line to the warning, in INLAvaan's words", {
   expect_match(
     warning_text(d),
     paste0(
-      "x Heavy tails for `b`: the density is still over 5% of its peak at ",
-      "the ends of the scanned window (4 SD either side of the mode), and ",
-      "the skew-normal extrapolates beyond it."
+      "x Heavy tails for `b`: the density is still over 5% of its peak 4 SD ",
+      "either side of the mode, where the scan ends, so the tails beyond rest ",
+      "on the extrapolation of the skew-normal."
     ),
     fixed = TRUE
   )
@@ -218,8 +221,8 @@ test_that("each check adds its own line to the warning, in INLAvaan's words", {
   expect_match(
     text,
     paste0(
-      "x The VB correction did not settle: one more step would move `b` by ",
-      "0.5 SD.\n",
+      "x The VB correction of the posterior mean did not converge: one more ",
+      "step would move `b` by 0.5 SD.\n",
       "i The skew-normal marginals do not depend on it; `vb_correction = \"none\"` leaves ",
       "it out."
     ),
@@ -256,8 +259,11 @@ test_that("each check adds its own line to the warning, in INLAvaan's words", {
     warning_text(optim = o),
     paste0(
       "^Fit diagnostics flagged 1 potential issue:\n",
-      "x The Hessian at the mode is near-singular \\(condition number = ",
-      "2e\\+10\\); some parameters may be weakly identified\\.\n"
+      "x The curvature of the posterior at the mode \\(the Hessian\\) is ",
+      "nearly singular \\(condition number = 2e\\+10\\), so some parameters ",
+      "may be weakly identified\\.\n",
+      "i Check that the data or the prior identify every parameter of ",
+      "`logpost`\\.\n"
     )
   )
   o$hess_cond_cor <- 1e8
@@ -272,7 +278,8 @@ test_that("each check adds its own line to the warning, in INLAvaan's words", {
   dg <- dg_of(optim = old)
   expect_identical(dg$global[["hess_cond_cor"]], 2e10)
   expect_identical(dg$global[["hess_cond"]], NA_real_)
-  expect_length(problems(optim = old), 1)
+  # The bullet and its advice
+  expect_identical(names(problems(optim = old)), c("x", "i"))
 })
 
 test_that("the VB fallback is recorded, not warned about, as in INLAvaan", {
@@ -318,7 +325,7 @@ test_that("a flagged VB bullet names the unscanned parameters that VB moved", {
     )
   }
   shifted <- "x The VB correction shifted `a` by 1.5 SD"
-  unsettled <- "x The VB correction did not settle: one more step would move"
+  unsettled <- "x The VB correction of the posterior mean did not converge: one more step would move"
   no_sn <- paste0(
     "i The skew-normal marginals do not depend on it; ",
     "`vb_correction = \"none\"` leaves it out."
@@ -430,7 +437,7 @@ test_that("lists name at most three parameters, worst first, with values where t
   text <- warning_text(d, o)
   expect_match(
     text,
-    "for `b{1}` (0.50), `p4` (0.30), `p1` (0.20) and 1 other.",
+    "for `b{1}` (0.50), `p4` (0.30), `p1` (0.20) and 1 other:",
     fixed = TRUE
   )
   expect_match(text, "for `p5` (0.07), `p1` (0.06); its", fixed = TRUE)
@@ -438,7 +445,7 @@ test_that("lists name at most three parameters, worst first, with values where t
   d$nmad <- rep(0.2, 5)
   expect_match(
     warning_text(d, o),
-    "for `p1` (0.20), `b{1}` (0.20), `p3` (0.20) and 2 others.",
+    "for `p1` (0.20), `b{1}` (0.20), `p3` (0.20) and 2 others:",
     fixed = TRUE
   )
 })
@@ -457,7 +464,7 @@ test_that("every problem at once gives one warning, in INLAvaan's order", {
   bullets <- problems(d, o)
   expect_identical(
     names(bullets),
-    c("x", "i", "i", "x", "i", "x", "x", "x", "x", "x")
+    c("x", "i", "i", "x", "i", "x", "i", "x", "x", "x", "x", "i")
   )
   text <- warning_text(d, o)
   lines <- strsplit(text, "\n")[[1]]
@@ -465,16 +472,18 @@ test_that("every problem at once gives one warning, in INLAvaan's order", {
   # each line shows its own value, in INLAvaan's order, with the VB check of
   # inlavanilla's own after the mode, the other half of converged
   patterns <- c(
-    "^x The gradient at the posterior mode .* by 0.5 SD",
+    "^x The optimiser may have stopped short of the posterior mode: .* by 0.5 SD",
     "^i `nlminb\\(\\)` says",
     "^i Try other starting values",
-    "^x The VB correction did not settle: .* `b` by 0.4 SD",
+    "^x The VB correction of the posterior mean did not converge: .* `b` by 0.4 SD",
     "^i The skew-normal marginals do not depend on it",
-    "^x The fitted marginal deviates .* `a` \\(0.20\\)",
+    "^x The skew-normal follows the scanned marginal posterior poorly .* `a` \\(0.20\\)",
+    "^i Compare with MCMC if these limits matter",
     "^x The fitted marginal puts .* `a` \\(0.30\\)",
     "^x Heavy tails for `a`",
     "^x The VB correction shifted `a` by 2 SD",
-    "^x The Hessian at the mode is near-singular \\(condition number = 1e\\+09\\)",
+    "^x The curvature of the posterior at the mode \\(the Hessian\\) is nearly singular \\(condition number = 1e\\+09\\)",
+    "^i Check that the data or the prior identify every parameter",
     "^i Inspect with `diagnostics\\(fit\\)` and `diagnostics\\(fit, type = \"param\"\\)`; `vignette\\(\"diagnostics\", package = \"inlavanilla\"\\)` explains each check\\.$"
   )
   for (pattern in patterns) {
@@ -482,7 +491,7 @@ test_that("every problem at once gives one warning, in INLAvaan's order", {
   }
   expect_identical(
     vapply(patterns, function(p) grep(p, lines)[1], 1L, USE.NAMES = FALSE),
-    2:12
+    2:14
   )
 })
 
@@ -574,7 +583,10 @@ test_that("a heavy-tailed posterior warns once at the end of the fit", {
   expect_s3_class(w, "inlavanilla_warning")
   text <- cli::ansi_strip(conditionMessage(w))
   expect_match(text, "Heavy tails for `theta`")
-  expect_match(text, "deviates from the scanned posterior \\(NMAD > 0.1\\)")
+  expect_match(
+    text,
+    "follows the scanned marginal posterior poorly \\(NMAD > 0.1\\)"
+  )
   expect_length(fit$warnings, 1)
   expect_match(fit$warnings, "^Fit diagnostics flagged 2 potential issues:")
 
@@ -602,7 +614,7 @@ test_that("an ill-conditioned Hessian warns, whatever the units", {
     ),
     class = "inlavanilla_diagnostics_warning"
   )
-  expect_match(conditionMessage(w), "The Hessian at the mode is near-singular")
+  expect_match(conditionMessage(w), "the Hessian\\) is nearly singular")
   expect_equal(
     fit$diagnostics$optim$hess_cond_cor,
     2 * 100 * 1e4^2 + 1,

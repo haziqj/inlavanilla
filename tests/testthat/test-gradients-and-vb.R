@@ -1575,7 +1575,7 @@ test_that("the fallback moves to where logpost is finite at every node", {
     max(abs(rule_stationarity(grad, fit$mean_vb, fit$cov))),
     1e-5 # observed 3.0e-6
   )
-  expect_no_match(fit$warnings, "did not settle")
+  expect_no_match(fit$warnings, "did not converge")
 
   # Without a gradient it also lands where every node is finite, so its
   # step there is finite. On this skewed posterior it stops short of
@@ -1586,7 +1586,7 @@ test_that("the fallback moves to where logpost is finite at every node", {
   step <- fit_fd$diagnostics$marginals$vb_step_sigma
   expect_true(all(is.finite(step)))
   expect_identical(
-    any(grepl("did not settle", fit_fd$warnings)),
+    any(grepl("did not converge", fit_fd$warnings)),
     max(step) > warn_levels$vb_step
   )
   sds <- sqrt(diag(fit$cov))

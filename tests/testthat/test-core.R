@@ -848,7 +848,7 @@ test_that("the VB checks apply to the parameters of gaussian_marginals", {
   )
   expect_match(
     text,
-    "The VB correction did not settle: one more step would move `mu`",
+    "The VB correction of the posterior mean did not converge: one more step would move `mu`",
     all = FALSE,
     fixed = TRUE
   )
@@ -957,7 +957,7 @@ test_that("the warning names an unscanned parameter only where VB moved it", {
   text <- bullets(core, unsettled)
   expect_match(
     text,
-    "The VB correction did not settle: one more step would move `ls`",
+    "The VB correction of the posterior mean did not converge: one more step would move `ls`",
     all = FALSE,
     fixed = TRUE
   )

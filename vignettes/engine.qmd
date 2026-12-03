@@ -593,7 +593,8 @@ poisson_advice <- list(
   vb_none = "{.code fit_poisson(vb_correction = \"none\")}",
   mode_limit = "Raise {.code mode_maxit} in {.arg control}.",
   mode_retry = "Check the data: a rate of zero has no finite log.",
-  funnel = "Check that the data are counts."
+  funnel = "Check that the data are counts.",
+  weak_id = "Check that the counts vary enough to identify the rate."
 )
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 ```

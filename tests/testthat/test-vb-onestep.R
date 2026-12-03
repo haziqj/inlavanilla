@@ -1020,7 +1020,7 @@ test_that("diagnostics(), print() and summary() report the check", {
     expect_true(flags[["vb_check"]])
     expect_false(flags[["vb_step"]])
     # No bullet for the step still to go, and the fit counts as converged
-    expect_false(any(grepl("did not settle", short$warnings)))
+    expect_false(any(grepl("did not converge", short$warnings)))
     expect_match(capture_output(print(short)), "Converged in")
     text <- gsub("\\s+", " ", capture_output(print(summary(short))))
     expect_match(

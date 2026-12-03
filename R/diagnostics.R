@@ -17,6 +17,10 @@ inlavanilla_advice <- list(
     "Random effects in {.arg logpost} whose scale can run to zero do this ",
     "(a funnel): integrate them out of {.arg logpost}."
   ),
+  weak_id = paste0(
+    "Check that the data or the prior identify every parameter of ",
+    "{.arg logpost}."
+  ),
   vignette = "{.code vignette(\"diagnostics\", package = \"inlavanilla\")}"
 )
 

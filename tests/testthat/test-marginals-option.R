@@ -246,7 +246,7 @@ test_that("the stage lines have no skew-normal line", {
   msgs <- capture_messages(
     inla_vanilla(lp_reg, init_reg, marginals = "gaussian", verbose = TRUE)
   )
-  expect_match(msgs, "Gaussian marginals .*: no scans", all = FALSE)
+  expect_match(msgs, "Gaussian marginals, so no scans", all = FALSE)
   expect_no_match(msgs, "skew-normal|Shape")
 })
 
