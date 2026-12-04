@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.12.04
 
 * The progress lines of the VB and marginals stages are reworded, to match
   the past tense of the other lines. The VB line reads "Applied VB mean
