@@ -226,12 +226,12 @@ init <- c(
   setNames(rep(0, 36), paste0("atanh_z", rep(2:9, 1:8), sequence(1:8)))
 )
 fit <- inla_vanilla(logpost, init)
-#> ✔ Found the posterior mode in 34 iterations     [1.9s]
-#> ✔ Applied VB mean correction; max |δ| = 0.39σ   [1.9s]
-#> ✔ Fitted 54 skew-normal posterior marginals     [2.4s]
+#> ✔ Found the posterior mode in 34 iterations    [994ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.39σ  [989ms]
+#> ✔ Fitted 54 skew-normal posterior marginals     [1.3s]
 ```
 
-The fit takes about 6 seconds, and `summary(fit)` flags nothing. The
+The fit takes about 3 seconds, and `summary(fit)` flags nothing. The
 parameters are named for the scale they are on, `log_sigma_x1` and
 `atanh_z21`, so the fit reports the standard deviations and the CPCs
 themselves (see the article on [natural-scale
