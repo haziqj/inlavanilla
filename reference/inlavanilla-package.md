@@ -2,7 +2,7 @@
 
 Performs approximate Bayesian inference for the parameters of a model
 from its log-likelihood plus log-prior alone, using the approximation
-pipeline of the 'INLAvaan' package (Jamil & Rue, 2026a)
+pipeline of the 'INLAvaan' package (Jamil & Rue, in press)
 [doi:10.48550/arXiv.2603.25690](https://doi.org/10.48550/arXiv.2603.25690)
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et
 al., 2009)
@@ -11,7 +11,7 @@ al., 2009)
 approximation with a variational Bayes mean correction gives the log
 marginal likelihood, a skew-normal is fitted to each parameter's
 marginal by scanning the log-posterior, and a Gaussian copula couples
-the marginals for posterior draws. See also Jamil and Rue (2026b)
+the marginals for posterior draws. See also Jamil and Rue (2026)
 [doi:10.48550/arXiv.2604.00671](https://doi.org/10.48550/arXiv.2604.00671)
 . Leave-one-out cross-validation and the widely applicable information
 criterion come from a second-order Taylor expansion of the pointwise
@@ -41,7 +41,7 @@ Authors:
 
 Other contributors:
 
-- Håvard Rue ([ORCID](https://orcid.org/0000-0002-0222-1881))
+- H\<U+00E5\>vard Rue ([ORCID](https://orcid.org/0000-0002-0222-1881))
   (Statistical and computational methodology) \[contributor\]
 
 - Thomas Luu (Skew-normal quantile approximation (Apache License 2.0))

@@ -61,8 +61,8 @@ and
 [`diagnostics()`](https://haziqj.ml/inlavanilla/reference/diagnostics.md)
 returns them under the same names, two of them under the names INLAvaan
 will use from its version 0.4.0 (`hess_cond_cor`, and `unscanned_mass`
-for its `scan_end_mass`). Jamil and Rue (2026) use the VB shift and NMAD
-as fit diagnostics (Sections 3.1 and 4.4), and the gap between the
+for its `scan_end_mass`). Jamil and Rue (in press) use the VB shift and
+NMAD as fit diagnostics (Sections 3.1 and 4.4), and the gap between the
 skew-normal and VB means as an internal check (Section 5.1). The mode
 shift, the Hessian condition number and the unscanned mass come from
 INLAvaan's
@@ -108,7 +108,7 @@ diagnostics, with the level at which each is flagged where it is, are:
   `logpost`). The VB correction is the shift of the Laplace Gaussian
   that minimises its Kullback-Leibler divergence from the posterior, and
   a large shift is a sign of a posterior far from that Gaussian (Jamil &
-  Rue, 2026, Section 3.1). It is flagged above 1 SD. `kld`, the
+  Rue, in press, Section 3.1). It is flagged above 1 SD. `kld`, the
   Kullback-Leibler divergence between each Laplace Gaussian marginal and
   its VB-shifted copy, is `vb_shift_sigma^2 / 2`, as in INLAvaan; it is
   not flagged. When the fixed-point iteration hands over to the fallback
@@ -131,8 +131,8 @@ diagnostics, with the level at which each is flagged where it is, are:
   solve stopped, which is not flagged.
 
 - **Skew-normal fits.** `nmad`, the largest gap between the fitted and
-  the scanned density, relative to its peak (Jamil & Rue, 2026, Section
-  4.4), flagged above 0.1. `alpha` is the shape of the fitted
+  the scanned density, relative to its peak (Jamil & Rue, in press,
+  Section 4.4), flagged above 0.1. `alpha` is the shape of the fitted
   skew-normal marginal, on the unconstrained scale: zero is a Gaussian
   marginal, and the sign gives the direction of the skew. It describes
   the marginal rather than checking it, so it is not in the printed
@@ -142,9 +142,9 @@ diagnostics, with the level at which each is flagged where it is, are:
 
 - **Volume correction.** `gamma1`, the slope added to the scanned
   log-heights, per posterior SD along the scan, for the changing volume
-  of the other parameters (Jamil & Rue, 2026, Corollary 3.3). It is in
-  `summary(fit)$diagnostics` and in the verbose output of the fit, not
-  in the printed table, and it is not flagged.
+  of the other parameters (Jamil & Rue, in press, Corollary 3.3). It is
+  in `summary(fit)$diagnostics` and in the verbose output of the fit,
+  not in the printed table, and it is not flagged.
 
 - **Unscanned mass.** `unscanned_mass`, the mass each fitted skew-normal
   puts outside the scanned window (4 posterior SDs either side of the
@@ -159,21 +159,21 @@ diagnostics, with the level at which each is flagged where it is, are:
   understates a heavy tail there, and the skew-normal extrapolates it.
 
 - **Ridge bend.** Each parameter is scanned along the conditional mode
-  path (CMP) of the Laplace Gaussian (Jamil & Rue, 2026, Lemma 3.1), a
-  straight line that is a first-order approximation to a possibly curved
-  ridge of high posterior density (Section 3.2.1). `ridge_bend` is the
-  log-density, in nats, that the straight scan misses at \\\pm 2\\
-  posterior SDs: the gain from one Newton step towards the conditional
-  mode of the other parameters. A large value means the ridge bends away
-  from the CMP, as it does for a regression coefficient when the noise
-  scale is poorly determined at small n, and the marginal comes out too
-  narrow. For a normal mean with an unknown SD, a ridge bend \\b\\ makes
-  the marginal SD too small by \\1 - \sqrt{1 - 3b/4}\\, about \\3b/8\\.
-  In other models this is a rough guide: on test models it was mostly
-  within a factor of 1.5 of the true shortfall, above it in logistic and
-  Poisson regressions and below it in a nonlinear regression.
-  `ridge_bend` is flagged above 0.25, a shortfall of 10% by that formula
-  (see the Accuracy section of
+  path (CMP) of the Laplace Gaussian (Jamil & Rue, in press, Lemma 3.1),
+  a straight line that is a first-order approximation to a possibly
+  curved ridge of high posterior density (Section 3.2.1). `ridge_bend`
+  is the log-density, in nats, that the straight scan misses at \\\pm
+  2\\ posterior SDs: the gain from one Newton step towards the
+  conditional mode of the other parameters. A large value means the
+  ridge bends away from the CMP, as it does for a regression coefficient
+  when the noise scale is poorly determined at small n, and the marginal
+  comes out too narrow. For a normal mean with an unknown SD, a ridge
+  bend \\b\\ makes the marginal SD too small by \\1 - \sqrt{1 - 3b/4}\\,
+  about \\3b/8\\. In other models this is a rough guide: on test models
+  it was mostly within a factor of 1.5 of the true shortfall, above it
+  in logistic and Poisson regressions and below it in a nonlinear
+  regression. `ridge_bend` is flagged above 0.25, a shortfall of 10% by
+  that formula (see the Accuracy section of
   [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)).
   Without `grad`, a value below 0.1 is the gain along the direction in
   which the ridge bends, not the full one, so it can be a little low.
@@ -181,11 +181,11 @@ diagnostics, with the level at which each is flagged where it is, are:
 - **Mean gap.** `mean_gap`, the gap between the skew-normal mean and the
   VB-corrected mean, in posterior SDs. Both recover the leading,
   \\O(n^{-1})\\ shift from the mode to the posterior mean, so they agree
-  to \\O(n^{-2})\\ (Jamil & Rue, 2026, Proposition 3.4). A gap signals
-  that the higher-order terms of that expansion about the mode matter,
-  or numerical error (Section 5.1). A gap above 0.1 SDs is flagged: the
-  posterior is far from Gaussian along that parameter, and either
-  approximation may be off.
+  to \\O(n^{-2})\\ (Jamil & Rue, in press, Proposition 3.4). A gap
+  signals that the higher-order terms of that expansion about the mode
+  matter, or numerical error (Section 5.1). A gap above 0.1 SDs is
+  flagged: the posterior is far from Gaussian along that parameter, and
+  either approximation may be off.
 
 Every check flagged here but the ridge bend and the mean gap also raises
 one warning at the end of the fit, of class
@@ -196,9 +196,9 @@ heavy-tails checks are inlavanilla's own, as are the ridge bend and mean
 gap flags. Every level is a package default, chosen so that a healthy
 fit stays silent, and not a calibrated cut-off: a tripped check is a
 prompt to look again, and silence is not a certificate of accuracy. In
-the simulations of Jamil and Rue (2026, Section 4.4) the VB shift and
-NMAD track the loss of accuracy, and the paper reports a calibration of
-the expected error against them in its Supplementary Material.
+the simulations of Jamil and Rue (in press, Section 4.4) the VB shift
+and NMAD track the loss of accuracy, and the paper reports a calibration
+of the expected error against them in its Supplementary Material.
 
 The table gives each value to two significant figures, as a tibble
 prints numbers, with the flagged values in red where the console shows
@@ -234,9 +234,9 @@ leaves them, and are left out of the table. With
 
 ## References
 
-Jamil, H., & Rue, H. (2026). *Approximate Bayesian inference for
+Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
 structural equation models using integrated nested Laplace
-approximations* (arXiv:2603.25690 \[stat.ME\]). arXiv.
+approximations. *Psychometrika*.
 <https://doi.org/10.48550/arXiv.2603.25690>
 
 ## See also

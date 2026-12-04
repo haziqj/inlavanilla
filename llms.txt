@@ -71,13 +71,13 @@ logpost <- function(theta) {
 }
 
 fit <- inla_vanilla(logpost, init = c(logit_p = 0))
-#> ✔ Found the posterior mode in 6 iterations [3ms]
+#> ✔ Found the posterior mode in 6 iterations [4ms]
 #> ✔ VB mean correction, max shift 0.17σ [32ms]
 #> ✔ Fitted 1 skew-normal marginal [4ms]
 fit
-#> ── INLAvanilla v26.11.25 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.03.9000 ───────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -3.05 · Converged in 6 iterations (67ms)
+#> Log marginal likelihood: -3.05 · Converged in 6 iterations (66ms)
 #> 
 #>        Mean      SD    2.5%     50%   97.5%    Mode
 #> 1 p  0.1819  0.0804  0.0549  0.1723  0.3632  0.1510
@@ -132,15 +132,15 @@ quantities and model comparison.
 
 ## References
 
-Jamil, H., & Rue, H. (2026a). *Approximate Bayesian inference for
-structural equation models using integrated nested Laplace
-approximations* (arXiv:2603.25690 \[stat.ME\]). arXiv.
-<https://doi.org/10.48550/arXiv.2603.25690>
-
-Jamil, H., & Rue, H. (2026b). *Implementation and workflows for
+Jamil, H., & Rue, H. (2026). *Implementation and workflows for
 INLA-based approximate Bayesian structural equation modelling*
 (arXiv:2604.00671 \[stat.CO\]). arXiv.
 <https://doi.org/10.48550/arXiv.2604.00671>
+
+Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
+structural equation models using integrated nested Laplace
+approximations. *Psychometrika*.
+<https://doi.org/10.48550/arXiv.2603.25690>
 
 # Package index
 

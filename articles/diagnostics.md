@@ -49,9 +49,10 @@ under the same names. Two have new names, which INLAvaan will use from
 its version 0.4.0: `hess_cond_cor` is INLAvaan’s `hess_cond` taken on
 the correlation scale, free of units (`hess_cond` is now the raw one, as
 in INLAvaan), and `unscanned_mass` is its `scan_end_mass`. Jamil and Rue
-(2026) use the VB shift and NMAD as fit diagnostics, and the gap between
-the skew-normal and VB means as an internal check; the mode shift, the
-Hessian condition number and the unscanned mass come from INLAvaan’s
+(in press) use the VB shift and NMAD as fit diagnostics, and the gap
+between the skew-normal and VB means as an internal check; the mode
+shift, the Hessian condition number and the unscanned mass come from
+INLAvaan’s
 [`diagnostics()`](https://haziqj.ml/inlavanilla/reference/diagnostics.md),
 not from the paper. The levels of those five checks are INLAvaan’s, and
 the fit-time warning uses its words. The VB settling, VB one-step and
@@ -61,7 +62,7 @@ gap checks, which only
 a package default, chosen so that a healthy fit stays silent, and not a
 calibrated cut-off: a tripped check is a prompt to look again, and
 silence is not a certificate of accuracy. In the simulations of Jamil
-and Rue (2026, Section 4.4), the VB shift and NMAD track the loss of
+and Rue (in press, Section 4.4), the VB shift and NMAD track the loss of
 accuracy, and the paper reports a calibration of the expected error
 against them in its Supplementary Material. \## A healthy fit
 
@@ -82,9 +83,9 @@ fit_pois <- inla_vanilla(logpost_pois, c(log_rate = 0), silent = TRUE)
 summary(fit_pois)
 #> ── INLAvanilla v26.12.03.9000 summary ───────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.354 · Converged in 7 iterations (19ms)
+#> Log marginal likelihood: -12.354 · Converged in 7 iterations (21ms)
 #> Laplace -12.362 + VB term 0.0085
-#> 72 logpost calls: mode 6ms, VB 2ms, marginals 5ms
+#> 72 logpost calls: mode 6ms, VB 2ms, marginals 7ms
 #> 
 #> ── Posterior marginals ──
 #> 
@@ -151,7 +152,7 @@ allows posterior SDs from \\10^{-6}\\ to \\10^4\\, so the check uses
 `hess_cond_cor`.
 
 The VB correction recentres the Gaussian at the shift that minimises its
-Kullback-Leibler divergence from the posterior (Jamil & Rue, 2026,
+Kullback-Leibler divergence from the posterior (Jamil & Rue, in press,
 Section 3.1). `vb_shift_sigma` is how far it moved each mean from the
 mode, in posterior SDs. `vb_shift` is the same shift on the scale of
 `logpost`, and `kld`, half the square of `vb_shift_sigma`, is the
@@ -266,8 +267,8 @@ cannot settle any closer.
 
 The skew-normal mean and the VB mean both estimate the posterior mean,
 by different routes. Both recover the leading, \\O(n^{-1})\\ shift from
-the mode to the mean, so they agree to \\O(n^{-2})\\ (Jamil & Rue, 2026,
-Proposition 3.4). `mean_gap` is their gap in posterior SDs. A gap
+the mode to the mean, so they agree to \\O(n^{-2})\\ (Jamil & Rue, in
+press, Proposition 3.4). `mean_gap` is their gap in posterior SDs. A gap
 signals that the higher-order terms of that expansion about the mode
 matter, or numerical error (Section 5.1), and a gap above 0.1 is
 flagged.
@@ -276,8 +277,8 @@ flagged.
 
 `nmad` is the largest gap between the fitted skew-normal and the scanned
 log-posterior, on the density scale and relative to the peak (Jamil &
-Rue, 2026, Section 4.4). A skew-normal has one mode and one direction of
-skew, so it cannot follow a marginal with two bumps:
+Rue, in press, Section 4.4). A skew-normal has one mode and one
+direction of skew, so it cannot follow a marginal with two bumps:
 
 ``` r
 
@@ -285,7 +286,7 @@ logpost_mix <- function(theta) {
   log(0.7 * dnorm(theta[[1]], 0, 1) + 0.3 * dnorm(theta[[1]], 3, 1))
 }
 fit_mix <- inla_vanilla(logpost_mix, c(theta = -0.2))
-#> ✔ Found the posterior mode in 4 iterations [4ms]
+#> ✔ Found the posterior mode in 4 iterations [5ms]
 #> ✔ VB mean correction, max shift 0.19σ [14ms]
 #> ✔ Fitted 1 skew-normal marginal [6ms]
 #> Warning: Fit diagnostics flagged 3 potential issues:
@@ -389,8 +390,8 @@ neither.](diagnostics_files/figure-html/mixture-plot-1.png)
 
 Each marginal is scanned along a straight line through the mode, the
 conditional mode path (CMP) on which the Laplace Gaussian puts the other
-parameters at their conditional mode given this one (Jamil & Rue, 2026,
-Lemma 3.1). The straight line is a first-order approximation to a
+parameters at their conditional mode given this one (Jamil & Rue, in
+press, Lemma 3.1). The straight line is a first-order approximation to a
 possibly curved ridge of high posterior density (Section 3.2.1). When
 the ridge bends away from the CMP, the scan misses log-density, and the
 marginal comes out too narrow. The ridge bend, `ridge_bend`,
@@ -515,14 +516,14 @@ beyond the window.
 
 The third case is the known limit of a skew-normal at a boundary: no
 check that reads only the scanned window can see a tail that starts
-beyond it. Jamil and Rue (2026, Section 4.4) find the same miss in the
-lower tail of a variance near zero, the boundary pile-up that a unimodal
-skew-normal cannot capture. In the structural equation model of the
-[Rcpp article](https://haziqj.ml/inlavanilla/articles/rcpp.md), two log
-residual variances behave like this, more strongly. Their skew-normal
-marginals are too narrow on the log scale, although on the variance
-scale the error is much smaller. INLAvaan gives the same marginals
-there.
+beyond it. Jamil and Rue (in press, Section 4.4) find the same miss in
+the lower tail of a variance near zero, the boundary pile-up that a
+unimodal skew-normal cannot capture. In the structural equation model of
+the [Rcpp article](https://haziqj.ml/inlavanilla/articles/rcpp.md), two
+log residual variances behave like this, more strongly. Their
+skew-normal marginals are too narrow on the log scale, although on the
+variance scale the error is much smaller. INLAvaan gives the same
+marginals there.
 
 ## The warning
 
@@ -569,7 +570,7 @@ fit <- withCallingHandlers(
 )
 #> ✔ Found the posterior mode in 4 iterations [1ms]
 #> ✔ VB mean correction, max shift 0.19σ [1ms]
-#> ✔ Fitted 1 skew-normal marginal [3ms]
+#> ✔ Fitted 1 skew-normal marginal [4ms]
 #> Check this fit.
 ```
 
@@ -592,7 +593,7 @@ stops the fit at the mode, and the error says so.
 
 ## References
 
-Jamil, H., & Rue, H. (2026). *Approximate Bayesian inference for
+Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
 structural equation models using integrated nested Laplace
-approximations* (arXiv:2603.25690 \[stat.ME\]). arXiv.
+approximations. *Psychometrika*.
 <https://doi.org/10.48550/arXiv.2603.25690>

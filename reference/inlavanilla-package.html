@@ -6,14 +6,14 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="inlavanilla: INLA-Style Skew-Normal Marginals for Any Log-Posterior — inlavanilla-package"><meta name="description" content="
-Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp;amp; Rue, 2026a) doi:10.48550/arXiv.2603.25690
+Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp;amp; Rue, in press) doi:10.48550/arXiv.2603.25690
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) doi:10.1111/j.1467-9868.2008.00700.x
-, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026b) doi:10.48550/arXiv.2604.00671
+, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) doi:10.48550/arXiv.2604.00671
 . Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) doi:10.48550/arXiv.2609.00670
 ."><meta property="og:description" content="
-Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp;amp; Rue, 2026a) doi:10.48550/arXiv.2603.25690
+Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp;amp; Rue, in press) doi:10.48550/arXiv.2603.25690
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) doi:10.1111/j.1467-9868.2008.00700.x
-, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026b) doi:10.48550/arXiv.2604.00671
+, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) doi:10.48550/arXiv.2604.00671
 . Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) doi:10.48550/arXiv.2609.00670
 ."><meta property="og:image" content="https://haziqj.ml/inlavanilla/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -71,9 +71,9 @@ Performs approximate Bayesian inference for the parameters of a model from its l
 
     <div class="ref-description section level2">
     <p></p>
-<p>Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp; Rue, 2026a) <a href="https://doi.org/10.48550/arXiv.2603.25690" class="external-link">doi:10.48550/arXiv.2603.25690</a>
+<p>Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp; Rue, in press) <a href="https://doi.org/10.48550/arXiv.2603.25690" class="external-link">doi:10.48550/arXiv.2603.25690</a>
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) <a href="https://doi.org/10.1111/j.1467-9868.2008.00700.x" class="external-link">doi:10.1111/j.1467-9868.2008.00700.x</a>
-, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026b) <a href="https://doi.org/10.48550/arXiv.2604.00671" class="external-link">doi:10.48550/arXiv.2604.00671</a>
+, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) <a href="https://doi.org/10.48550/arXiv.2604.00671" class="external-link">doi:10.48550/arXiv.2604.00671</a>
 . Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link">doi:10.48550/arXiv.2609.00670</a>
 .</p>
     </div>
@@ -90,7 +90,7 @@ Performs approximate Bayesian inference for the parameters of a model from its l
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p><strong>Maintainer</strong>: Haziq Jamil <a href="mailto:haziq.jamil@gmail.com">haziq.jamil@gmail.com</a> (<a href="https://orcid.org/0000-0003-3298-1010" class="external-link">ORCID</a>) [copyright holder]</p>
 <p>Authors:</p><ul><li><p>Haziq Jamil <a href="mailto:haziq.jamil@gmail.com">haziq.jamil@gmail.com</a> (<a href="https://orcid.org/0000-0003-3298-1010" class="external-link">ORCID</a>) [copyright holder]</p></li>
-</ul><p>Other contributors:</p><ul><li><p>Håvard Rue (<a href="https://orcid.org/0000-0002-0222-1881" class="external-link">ORCID</a>) (Statistical and computational methodology) [contributor]</p></li>
+</ul><p>Other contributors:</p><ul><li><p>H&lt;U+00E5&gt;vard Rue (<a href="https://orcid.org/0000-0002-0222-1881" class="external-link">ORCID</a>) (Statistical and computational methodology) [contributor]</p></li>
 <li><p>Thomas Luu (Skew-normal quantile approximation (Apache License 2.0)) [copyright holder]</p></li>
 </ul></div>
 
