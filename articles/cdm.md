@@ -111,9 +111,9 @@ init <- c(
   setNames(rep(0, 7), paste0("pi", classes[-1]))
 )
 fit <- inla_vanilla(logpost, init, vb_correction = "full")
-#> ✔ Found the posterior mode in 191 iterations   [24.2s]
-#> ✔ Applied VB mean correction; max |δ| = 0.51σ  [22.4s]
-#> ✔ Fitted 63 skew-normal posterior marginals    [8.3s]
+#> ✔ Found the posterior mode in 191 iterations   [19.0s]
+#> ✔ Applied VB mean correction; max |δ| = 0.51σ  [17.3s]
+#> ✔ Fitted 63 skew-normal posterior marginals    [6.5s]
 ```
 
 Draws give the parameters on the probability scale, and the share of
