@@ -38,6 +38,8 @@ scrub_output <- function(x) {
   # The version, and the rule after it, whose length depends on the version's
   x <- gsub("(INLAvanilla) v[0-9.-]+( summary)? -+", "\\1 <version>\\2 --", x)
   x <- gsub("[0-9.]+(ms|s)\\b", "<time>", x)
+  # The padding before the time follows the time's width
+  x <- gsub(" +\\[<time>\\]", " [<time>]", x)
   x <- gsub("[0-9]+ (logpost|grad)\\b", "<n> \\1", x)
   x <- gsub("[0-9]+ iterations?\\b", "<n> iteration(s)", x)
   x <- gsub("Newton step [-+0-9.e]+ SD", "Newton step <g> SD", x)
