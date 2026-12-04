@@ -97,13 +97,13 @@ init <- c(
   atanh_rho = 0, log_sigma = log(25)
 )
 fit <- inla_vanilla(make_logpost(ys, xs), init)
-#> ✔ Found the posterior mode in 20 iterations [112ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.31σ [93ms]
-#> ✔ Fitted 6 skew-normal posterior marginals [118ms]
+#> ✔ Found the posterior mode in 20 iterations [91ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.31σ [92ms]
+#> ✔ Fitted 6 skew-normal posterior marginals [98ms]
 fit
-#> ── INLAvanilla v26.12.04.9000 ───────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.04 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -894.66 · Converged in 20 iterations (348ms)
+#> Log marginal likelihood: -894.66 · Converged in 20 iterations (303ms)
 #> 
 #>             Mean     SD     2.5%      50%    97.5%     Mode
 #> 1 b0     251.35   6.84   237.93   251.35   264.75   251.36 
@@ -299,9 +299,9 @@ determined:
 
 keep <- 1:6
 fit_6 <- inla_vanilla(make_logpost(ys[keep], xs[keep]), init)
-#> ✔ Found the posterior mode in 20 iterations [41ms]
+#> ✔ Found the posterior mode in 20 iterations [36ms]
 #> ✔ Applied VB mean correction; max |δ| = 0.42σ [31ms]
-#> ✔ Fitted 6 skew-normal posterior marginals [64ms]
+#> ✔ Fitted 6 skew-normal posterior marginals [60ms]
 set.seed(1)
 draws_6 <- sampling(fit_6, nsamp = 20000)
 round(compare(draws_6, ref$subjects_6), 3)
@@ -325,11 +325,11 @@ ridge bend:
 ``` r
 
 summary(fit_6)
-#> ── INLAvanilla v26.12.04.9000 summary ───────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.04 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -322.686 · Converged in 20 iterations (144ms)
+#> Log marginal likelihood: -322.686 · Converged in 20 iterations (139ms)
 #> Laplace -322.994 + VB term 0.31
-#> 743 logpost calls: mode 42ms, VB 31ms, marginals 65ms
+#> 743 logpost calls: mode 37ms, VB 31ms, marginals 60ms
 #> 
 #> ── Posterior marginals ──
 #> 

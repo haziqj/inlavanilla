@@ -41,7 +41,7 @@ Authors:
 
 Other contributors:
 
-- H\<U+00E5\>vard Rue ([ORCID](https://orcid.org/0000-0002-0222-1881))
+- Håvard Rue ([ORCID](https://orcid.org/0000-0002-0222-1881))
   (Statistical and computational methodology) \[contributor\]
 
 - Thomas Luu (Skew-normal quantile approximation (Apache License 2.0))
