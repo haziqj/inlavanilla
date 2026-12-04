@@ -2489,7 +2489,12 @@ test_that("print() points to the fit's warnings and to flagged checks", {
   expect_identical(n_counted(fit_reg_novb), 0L)
   expect_identical(n_flag_lines(fit_reg_novb), 0L)
   # Gaussian marginals have no scans, so nothing to flag here
-  fit_n <- inla_vanilla(lp_reg, init_reg, marginal_method = "gaussian", silent = TRUE)
+  fit_n <- inla_vanilla(
+    lp_reg,
+    init_reg,
+    marginal_method = "gaussian",
+    silent = TRUE
+  )
   expect_identical(n_counted(fit_n), 0L)
   expect_identical(n_flag_lines(fit_n), 0L)
 
@@ -2732,7 +2737,12 @@ test_that("coef() gives the posterior means of summary()", {
   expect_identical(names(coef(fit_reg)), names(init_reg))
 
   # Gaussian marginals are centred at the VB mean, or at the mode without VB
-  fit_g <- inla_vanilla(lp_reg, init_reg, marginal_method = "gaussian", silent = TRUE)
+  fit_g <- inla_vanilla(
+    lp_reg,
+    init_reg,
+    marginal_method = "gaussian",
+    silent = TRUE
+  )
   expect_equal(coef(fit_g), fit_g$mean_vb)
   fit_g_novb <- inla_vanilla(
     lp_reg,

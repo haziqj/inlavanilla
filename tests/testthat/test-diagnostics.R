@@ -804,7 +804,12 @@ test_that("diagnostics() returns INLAvaan's diagnostics, in its order", {
   expect_identical(dg_of(d2)$global[["n_heavy_tails"]], 2)
 
   # Gaussian marginals have no scans, so their diagnostics are NA
-  fit_n <- inla_vanilla(lp_reg, init_reg, marginal_method = "gaussian", silent = TRUE)
+  fit_n <- inla_vanilla(
+    lp_reg,
+    init_reg,
+    marginal_method = "gaussian",
+    silent = TRUE
+  )
   g_n <- diagnostics(fit_n)
   for (nm in c(
     "nmad_max",

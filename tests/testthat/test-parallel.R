@@ -114,7 +114,12 @@ test_that("marginal_laplace_fallback gives the same rescans on workers", {
   }
   init <- c(mu = mean(y), ls = log(sd(y)))
   ref <- inla_vanilla(lp, init, marginal_laplace_fallback = TRUE, silent = TRUE)
-  fit <- on_forks(inla_vanilla(lp, init, marginal_laplace_fallback = TRUE, silent = TRUE))
+  fit <- on_forks(inla_vanilla(
+    lp,
+    init,
+    marginal_laplace_fallback = TRUE,
+    silent = TRUE
+  ))
   expect_identical(fit$workers, 2L)
   expect_identical(fit$fallback, ref$fallback)
   expect_same_fit(fit, ref)
