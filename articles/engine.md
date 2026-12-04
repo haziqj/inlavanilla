@@ -384,9 +384,9 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations [8ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ [10ms]
-#> ✔ Fitted 2 skew-normal posterior marginals [6ms]
+#> ✔ Found the posterior mode in 8 iterations [9ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ [12ms]
+#> ✔ Fitted 2 skew-normal posterior marginals [8ms]
 ```
 
 ### What it returns
@@ -408,7 +408,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0 0.009 0.01 0.006 0.001 ...
+#>  $ timing       : Named num [1:6] 0.001 0.012 0.012 0.008 0.001 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -453,9 +453,10 @@ round(core$sn, 3)
 
 ### What it prints and signals
 
-The core prints a line as each stage ends, as messages. `silent = TRUE`
-prints nothing, and `verbose = TRUE` adds the details of each stage. Its
-colours come from a theme of five roles (see
+The core prints a line as each stage ends, as messages, written where
+cli writes its own (stdout in an interactive session, stderr otherwise).
+`silent = TRUE` prints nothing, and `verbose = TRUE` adds the details of
+each stage. Its colours come from a theme of five roles (see
 [`?vanilla_theme`](https://haziqj.ml/inlavanilla/reference/vanilla_theme.md)).
 Your users change them with an option named after your package, such as
 `options(mypkg.theme = c(accent = "steelblue"))`, and you can give your
@@ -665,7 +666,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x5f819eba2598>
+#> <environment: 0x5fe71efc1680>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

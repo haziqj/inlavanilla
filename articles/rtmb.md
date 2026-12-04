@@ -374,16 +374,16 @@ us <- rbind(
 )
 round(us, 1)
 #>             R   RTMB C++
-#> logpost  54.7   48.6 6.4
-#> gradient   NA   96.3 6.2
-#> hessian    NA 3110.0  NA
+#> logpost  72.5   57.4 6.1
+#> gradient   NA  119.3 6.3
+#> hessian    NA 3230.0  NA
 ```
 
-Replaying the tape takes 0.9 times as long as a call of `logpost_r()`,
-and RTMB’s gradient costs as much as 2 calls of its log-posterior. C++
-is 9 times faster than R, and the hand-written gradient costs as much as
-1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 32
-gradients, about one for each of the 39 parameters, and `obj$he` 51. The
+Replaying the tape takes 0.8 times as long as a call of `logpost_r()`,
+and RTMB’s gradient costs as much as 2.1 calls of its log-posterior. C++
+is 12 times faster than R, and the hand-written gradient costs as much
+as 1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 27
+gradients, about one for each of the 39 parameters, and `obj$he` 55. The
 five fits, with the Hessian tape in the third:
 
 ``` r
@@ -409,11 +409,11 @@ fits <- list(
 seconds <- vapply(fits, function(f) f$timing[["total"]], 0)
 cbind(t(sapply(fits, function(f) f$counts)), seconds = round(seconds, 2))
 #>                  logpost grad hess seconds
-#> R                  15225    0    0    0.97
-#> RTMB                1133  564    0    0.21
-#> RTMB and Hessian     873  409   12    0.21
-#> C++                15309    0    0    0.26
-#> C++ and gradient    1127  559    0    0.11
+#> R                  15225    0    0    1.14
+#> RTMB                1133  564    0    0.25
+#> RTMB and Hessian     873  409   12    0.23
+#> C++                15309    0    0    0.27
+#> C++ and gradient    1127  559    0    0.12
 ```
 
 Without a gradient the fit calls `logpost` 15,225 times. With one it
@@ -488,16 +488,16 @@ would cost far more. The time each stage took, in seconds:
 rtmb_fits <- fits[c("RTMB", "RTMB and Hessian")]
 t(sapply(rtmb_fits, function(f) round(f$timing, 2)))
 #>                  init laplace   vb marginals diagnostics total
-#> RTMB             0.00    0.03 0.02      0.15           0  0.21
-#> RTMB and Hessian 0.01    0.04 0.02      0.14           0  0.21
+#> RTMB                0    0.04 0.02      0.18           0  0.25
+#> RTMB and Hessian    0    0.04 0.03      0.16           0  0.23
 ```
 
 The marginals and the VB correction take the same time with and without
 it. The mode stage takes a little longer, because a Hessian costs about
-as much as m gradients, and the whole fit takes 1 times as long. The gap
-is smaller where the Hessian is sparse, as when each of many parameters
-enters only a few terms of the log-posterior: a Hessian tape then costs
-far fewer than m gradients.
+as much as m gradients, and the whole fit takes 0.94 times as long. The
+gap is smaller where the Hessian is sparse, as when each of many
+parameters enters only a few terms of the log-posterior: a Hessian tape
+then costs far fewer than m gradients.
 
 The Hessian also finds the mode more precisely.
 [`nlminb()`](https://rdrr.io/r/stats/nlminb.html) stops when its steps

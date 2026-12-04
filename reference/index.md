@@ -34,4 +34,4 @@
 - [`vanilla_status()`](https://haziqj.ml/inlavanilla/reference/vanilla_status.md)
   : Check a copy of the engine of inlavanilla
 - [`vanilla_theme()`](https://haziqj.ml/inlavanilla/reference/vanilla_theme.md)
-  : Colours of the console output
+  : Colours and styles of the console output
