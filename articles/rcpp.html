@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -290,11 +290,11 @@
 <span>  meanstructure <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 81 iterations    [389ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.54σ  [183ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 39 skew-normal posterior marginals    [645ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 81 iterations    [387ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.54σ  [180ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 39 skew-normal posterior marginals    [643ms]</span></span>
 <span><span class="co">#&gt; ⠙ Drawing from the posterior and summarising.</span></span>
-<span><span class="co">#&gt; ✔ Summarised 1000 draws from the posterior     [512ms]</span></span>
+<span><span class="co">#&gt; ✔ Summarised 1000 draws from the posterior     [501ms]</span></span>
 <span><span class="co">#&gt; ℹ Computed posterior fit measures: PPP, DIC.</span></span>
 <span><span class="va">int</span> <span class="op">&lt;-</span> <span class="fu">INLAvaan</span><span class="fu">::</span><span class="fu"><a href="https://inlavaan.haziqj.ml/reference/get_inlavaan_internal.html" class="external-link">get_inlavaan_internal</a></span><span class="op">(</span><span class="va">fit_inlavaan</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -340,14 +340,14 @@
 <span><span class="op">}</span></span>
 <span><span class="va">us_r</span> <span class="op">&lt;-</span> <span class="fu">time_per_call</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu">logpost_r</span><span class="op">(</span><span class="va">init</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="va">us_r</span></span>
-<span><span class="co">#&gt; [1] 107</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 108</span></span></code></pre></div>
 </div>
 <p>With <code>vb_correction = "none"</code>, <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> skips the VB correction and runs only the mode search and the skew-normal marginals:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_r</span>, <span class="va">init</span>, vb_correction <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 83 iterations    [893ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 39 skew-normal posterior marginals    [684ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 83 iterations    [869ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 39 skew-normal posterior marginals    [671ms]</span></span>
 <span><span class="va">fit_r</span><span class="op">$</span><span class="va">counts</span></span>
 <span><span class="co">#&gt; logpost    grad    hess </span></span>
 <span><span class="co">#&gt;   11784       0       0</span></span></code></pre></div>
@@ -560,7 +560,7 @@ G = \tfrac{1}{2} \left( \Omega D^\top D \, \Omega - n \Omega \right)
 <span><span class="va">us_grad</span> <span class="op">&lt;-</span> <span class="fu">time_per_call</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu">grad_cpp</span><span class="op">(</span><span class="va">init</span>, <span class="va">Y</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>R <span class="op">=</span> <span class="va">us_r</span>, `C++` <span class="op">=</span> <span class="va">us_cpp</span>, `C++ gradient` <span class="op">=</span> <span class="va">us_grad</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            R          C++ C++ gradient </span></span>
-<span><span class="co">#&gt;        107.0          9.1          9.4</span></span></code></pre></div>
+<span><span class="co">#&gt;        108.0          8.9          9.5</span></span></code></pre></div>
 </div>
 <p>The C++ log-posterior is about 12 times faster than the R one, and the analytic gradient costs about the same as one log-posterior, where finite differences need 40.</p>
 <p>Now the full fit, with the VB correction, first without a gradient. The C++ functions take the data as an argument, so <code>lp_cpp()</code> reads <code>Y</code> from the workspace, as <code>logpost_r()</code> does, and passes it to <code>logpost_cpp()</code>:</p>
@@ -568,11 +568,11 @@ G = \tfrac{1}{2} \left( \Omega D^\top D \, \Omega - n \Omega \right)
 <div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lp_cpp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">theta</span><span class="op">)</span> <span class="fu">logpost_cpp</span><span class="op">(</span><span class="va">theta</span>, <span class="va">Y</span><span class="op">)</span></span>
 <span><span class="va">fit_cpp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">lp_cpp</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 79 iterations    [109ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.61σ  [91ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 39 skew-normal posterior marginals    [184ms]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 79 iterations    [104ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.61σ  [92ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 39 skew-normal posterior marginals    [174ms]</span></span></code></pre></div>
 </div>
-<p>It took 14,995 calls. In R, at 107 microseconds a call, these would take about 1.6 seconds. With the gradient, through <code>gr_cpp()</code>, which does the same for <code>grad_cpp()</code>:</p>
+<p>It took 14,995 calls. In R, at 108 microseconds a call, these would take about 1.6 seconds. With the gradient, through <code>gr_cpp()</code>, which does the same for <code>grad_cpp()</code>:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gr_cpp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">theta</span><span class="op">)</span> <span class="fu">grad_cpp</span><span class="op">(</span><span class="va">theta</span>, <span class="va">Y</span><span class="op">)</span></span>
@@ -587,13 +587,13 @@ G = \tfrac{1}{2} \left( \Omega D^\top D \, \Omega - n \Omega \right)
 <code class="sourceCode R"><span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>`R, no VB` <span class="op">=</span> <span class="va">fit_r</span>, `C++` <span class="op">=</span> <span class="va">fit_cpp</span>, `C++ and gradient` <span class="op">=</span> <span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">counts</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">timing</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                  logpost grad hess init laplace   vb marginals diagnostics</span></span>
-<span><span class="co">#&gt; R, no VB           11784    0    0    0    0.90 0.00      0.68           0</span></span>
-<span><span class="co">#&gt; C++                14995    0    0    0    0.11 0.09      0.19           0</span></span>
+<span><span class="co">#&gt; R, no VB           11784    0    0    0    0.87 0.00      0.67           0</span></span>
+<span><span class="co">#&gt; C++                14995    0    0    0    0.11 0.09      0.18           0</span></span>
 <span><span class="co">#&gt; C++ and gradient    1131  562    0    0    0.01 0.01      0.14           0</span></span>
 <span><span class="co">#&gt;                  total</span></span>
-<span><span class="co">#&gt; R, no VB          1.59</span></span>
-<span><span class="co">#&gt; C++               0.39</span></span>
-<span><span class="co">#&gt; C++ and gradient  0.17</span></span></code></pre></div>
+<span><span class="co">#&gt; R, no VB          1.55</span></span>
+<span><span class="co">#&gt; C++               0.38</span></span>
+<span><span class="co">#&gt; C++ and gradient  0.16</span></span></code></pre></div>
 </div>
 <p>With a gradient, the VB correction takes it at <span class="math inline">\(2m + 1 = 79\)</span> points, about as many as one numerical Hessian. Without one, it takes <code>logpost</code> at <span class="math inline">\((m + 1)(m + 2) = 1{,}640\)</span> points.</p>
 <p>The three fits agree. The skew-normal marginals do not depend on the VB correction, so even <code>fit_r</code> gives the same table. The largest difference in a posterior mean or quantile, in posterior SDs:</p>
@@ -638,11 +638,11 @@ G = \tfrac{1}{2} \left( \Omega D^\top D \, \Omega - n \Omega \right)
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.04.9000 summary ───────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.04 summary ────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Log marginal likelihood: -1686.790 · Converged in 89 iterations (165ms)</span></span>
 <span><span class="co">#&gt; Laplace -1687.471 + VB term 0.68</span></span>
-<span><span class="co">#&gt; 1131 logpost and 562 grad calls: mode 13ms, VB 7ms, marginals 142ms</span></span>
+<span><span class="co">#&gt; 1131 logpost and 562 grad calls: mode 13ms, VB 6ms, marginals 142ms</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Posterior marginals ──</span></span>
 <span><span class="co">#&gt; </span></span>
