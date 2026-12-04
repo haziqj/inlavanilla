@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.03.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,8 +59,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="inlavanilla-development-version">inlavanilla (development version)<a class="anchor" aria-label="anchor" href="#inlavanilla-development-version"></a></h2>
-</div>
+<h2 class="pkg-version" data-toc-text="26.12.04" id="inlavanilla-261204">inlavanilla 26.12.04<a class="anchor" aria-label="anchor" href="#inlavanilla-261204"></a></h2>
+<ul><li>The progress lines of the VB and marginals stages are reworded, to match the past tense of the other lines. The VB line reads “Applied VB mean correction; max |δ| = 0.33σ” (with “|shift|” and ” SD” where the output cannot show UTF-8), and the marginals line reads “Fitted 30 skew-normal posterior marginals”. Their running lines read “Applying VB mean correction” and “Fitting 12/30 skew-normal posterior marginals”.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.03" id="inlavanilla-261203">inlavanilla 26.12.03<a class="anchor" aria-label="anchor" href="#inlavanilla-261203"></a></h2>
 <ul><li>The bullets of the diagnostics warning are worded for a reader who does not know the engine (from a review of INLAvaan’s messages for a first-time user). The mode check says that the optimiser may have stopped short of the mode, the VB step check says “did not converge” in place of “did not settle”, the NMAD check says that the skew-normal follows the marginal poorly and its credible limits may be off (with “Compare with MCMC if these limits matter”), the tails check says where the scan ends, and the Hessian check speaks of the curvature of the posterior at the mode. The progress line of the VB correction says “did not converge”, and “one-step check flagged, so solved instead”; the line of Gaussian marginals no longer names the argument <code>marginals</code>.</li>

@@ -1,6 +1,14 @@
 # Changelog
 
-## inlavanilla (development version)
+## inlavanilla 26.12.04
+
+- The progress lines of the VB and marginals stages are reworded, to
+  match the past tense of the other lines. The VB line reads “Applied VB
+  mean correction; max \|δ\| = 0.33σ” (with “\|shift\|” and ” SD” where
+  the output cannot show UTF-8), and the marginals line reads “Fitted 30
+  skew-normal posterior marginals”. Their running lines read “Applying
+  VB mean correction” and “Fitting 12/30 skew-normal posterior
+  marginals”.
 
 ## inlavanilla 26.12.03
 

@@ -340,7 +340,7 @@ c(
   gradient = max(vapply(points, grad_error, 0))
 )
 #>        value     gradient 
-#> 1.364242e-12 1.136868e-13
+#> 1.364242e-12 9.947598e-14
 ```
 
 ## Speed
@@ -373,16 +373,16 @@ us <- rbind(
   hessian = c(R = NA, RTMB = time_per_call(hess_tape, reps = 1), `C++` = NA)
 )
 round(us, 1)
-#>              R    RTMB C++
-#> logpost  107.9   150.0 8.8
-#> gradient    NA   251.5 9.1
-#> hessian     NA 16800.0  NA
+#>             R    RTMB C++
+#> logpost  72.3   126.2 6.8
+#> gradient   NA   200.4 7.1
+#> hessian    NA 15455.0  NA
 ```
 
-Replaying the tape takes 1.4 times as long as a call of `logpost_r()`,
-and RTMB’s gradient costs as much as 1.7 calls of its log-posterior. C++
-is 12 times faster than R, and the hand-written gradient costs as much
-as 1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 67
+Replaying the tape takes 1.7 times as long as a call of `logpost_r()`,
+and RTMB’s gradient costs as much as 1.6 calls of its log-posterior. C++
+is 11 times faster than R, and the hand-written gradient costs as much
+as 1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 77
 gradients, about one for each of the 39 parameters, and `obj$he` 39. The
 five fits, with the Hessian tape in the third:
 
@@ -409,19 +409,19 @@ fits <- list(
 seconds <- vapply(fits, function(f) f$timing[["total"]], 0)
 cbind(t(sapply(fits, function(f) f$counts)), seconds = round(seconds, 2))
 #>                  logpost grad hess seconds
-#> R                  15376    0    0    1.96
-#> RTMB                1133  562    0    0.46
-#> RTMB and Hessian     873  409   12    0.57
-#> C++                15227    0    0    0.38
-#> C++ and gradient    1132  563    0    0.16
+#> R                  15225    0    0    1.28
+#> RTMB                1133  564    0    0.36
+#> RTMB and Hessian     873  409   12    0.46
+#> C++                15309    0    0    0.29
+#> C++ and gradient    1127  559    0    0.12
 ```
 
-Without a gradient the fit calls `logpost` 15,376 times. With one it
-calls `logpost` 1,133 times and the gradient 562 times. Without a
+Without a gradient the fit calls `logpost` 15,225 times. With one it
+calls `logpost` 1,133 times and the gradient 564 times. Without a
 gradient the count grows with the square of the number of parameters,
 and with one in proportion to it. Here a gradient saves time when it
 costs less than 25 calls of `logpost`. RTMB’s costs far less than that,
-and its fit is 4.2 times as fast as R’s. A hand-written gradient in C++
+and its fit is 3.5 times as fast as R’s. A hand-written gradient in C++
 is the fastest of all.
 
 ## Accuracy
@@ -445,10 +445,10 @@ signif(
   2
 )
 #>                  marginals vb_mean   logml
-#> R                  2.3e-03 0.07000 8.4e-02
-#> RTMB               9.9e-05 0.00016 6.3e-05
-#> RTMB and Hessian   2.0e-04 0.00032 1.3e-04
-#> C++                2.4e-03 0.07000 8.4e-02
+#> R                  2.5e-03 0.07000 8.3e-02
+#> RTMB               4.7e-05 0.00010 4.6e-05
+#> RTMB and Hessian   7.4e-05 0.00015 6.1e-05
+#> C++                2.6e-03 0.07000 8.3e-02
 #> C++ and gradient   0.0e+00 0.00000 0.0e+00
 ```
 
@@ -488,13 +488,13 @@ would cost far more. The time each stage took, in seconds:
 rtmb_fits <- fits[c("RTMB", "RTMB and Hessian")]
 t(sapply(rtmb_fits, function(f) round(f$timing, 2)))
 #>                  init laplace   vb marginals diagnostics total
-#> RTMB             0.00    0.09 0.05      0.32           0  0.46
-#> RTMB and Hessian 0.02    0.19 0.05      0.30           0  0.57
+#> RTMB             0.00    0.07 0.04      0.26           0  0.36
+#> RTMB and Hessian 0.02    0.17 0.04      0.24           0  0.46
 ```
 
 The marginals and the VB correction take the same time with and without
 it. The mode stage takes a little longer, because a Hessian costs about
-as much as m gradients, and the whole fit takes 1.22 times as long. The
+as much as m gradients, and the whole fit takes 1.26 times as long. The
 gap is smaller where the Hessian is sparse, as when each of many
 parameters enters only a few terms of the log-posterior: a Hessian tape
 then costs far fewer than m gradients.
@@ -508,7 +508,7 @@ about how far it was from the mode, in posterior SDs:
 
 signif(sapply(fits, function(f) f$diagnostics$optim$grad_mode), 1)
 #>                R             RTMB RTMB and Hessian              C++ 
-#>            1e-04            8e-05            4e-07            1e-04 
+#>            2e-04            8e-05            4e-07            1e-04 
 #> C++ and gradient 
 #>            2e-04
 ```
@@ -592,7 +592,7 @@ In order of the work they take, with the first two about equal:
 | Rcpp and a gradient | `logpost` and its gradient in C++ | ✓ | ✓ |
 
 Start with R. If RTMB has the functions your log-posterior needs, it
-gives the gradient’s accuracy for the same work, and the fit is 4.2
+gives the gradient’s accuracy for the same work, and the fit is 3.5
 times as fast as R’s. A Hessian finds the mode more precisely for a
 little more time, so it is worth passing when it comes free, as from
 RTMB, but seldom worth deriving by hand. C++ buys speed, which matters
