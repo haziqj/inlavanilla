@@ -23,12 +23,12 @@
 #' Stages 2 and 3 are optional and independent of each other.
 #' `vb_correction = "none"` skips the VB correction, which leaves the marginals
 #' unchanged (they are scanned around the mode) but gives the Laplace log
-#' marginal likelihood. `marginals = "gaussian"` skips the scans and uses the
+#' marginal likelihood. `marginal_method = "gaussian"` skips the scans and uses the
 #' Gaussian's own marginals \eqn{N(\tilde\vartheta_j, \Omega_{jj})}, centred at
 #' the VB mean (or at the mode when `vb_correction = "none"`); [sampling()] then
 #' draws from the joint Gaussian. So
-#' `vb_correction = "none", marginals = "gaussian"` is the Laplace approximation
-#' alone, and `marginals = "gaussian"` alone is the Laplace approximation with
+#' `vb_correction = "none", marginal_method = "gaussian"` is the Laplace approximation
+#' alone, and `marginal_method = "gaussian"` alone is the Laplace approximation with
 #' the VB correction.
 #'
 #' @section Writing `logpost`:
@@ -122,7 +122,7 @@
 #' `ridge_bend` diagnostic of [summary.inla_vanilla()] flags this narrowing
 #' where it predicts about 10% or more. By default
 #' (`marginal_scan = "linear"`) this is the scan of INLAvaan;
-#' `marginal_scan = "laplace"`, or `tk_fallback = TRUE` for the flagged
+#' `marginal_scan = "laplace"`, or `marginal_laplace_fallback = TRUE` for the flagged
 #' parameters only, removes the narrowing at a higher cost (see the section on
 #' the scans).
 #'
@@ -169,7 +169,7 @@
 #'   [summary.inla_vanilla()] predicts.
 #'
 #' The skew-normal is fitted to the corrected heights in the same way for
-#' all four, on the same grid. `tk_fallback = TRUE` keeps the cheap scan
+#' all four, on the same grid. `marginal_laplace_fallback = TRUE` keeps the cheap scan
 #' for every parameter but those whose ridge bend is flagged, and rescans
 #' those with `"laplace"`. In `fit$diagnostics$marginals`, `marginal_scan`
 #' gives the scan each parameter used and `gamma1` the slope of its width term
@@ -207,7 +207,7 @@
 #' the marginals are the slowest stage, along with the VB correction under
 #' `vb_correction = "full"`. `vb_correction = "none"` skips the VB correction
 #' (and its term in the log marginal likelihood), and the skew-normal marginals
-#' do not depend on it; `marginals = "gaussian"` saves the calls of the scans.
+#' do not depend on it; `marginal_method = "gaussian"` saves the calls of the scans.
 #'
 #' `hess` is optional too, and needs `grad`, as in [stats::nlminb()]. With
 #' it, [stats::nlminb()] takes Newton steps to the mode, and the Hessian at
@@ -442,9 +442,10 @@
 #'   `grad`. When `NULL` (the default), finite differences of `grad` are used.
 #' @param ... Further arguments passed to `logpost`, `grad` and `hess`, such as
 #'   the data. As in [stats::nlminb()], they come after the gradient and the
-#'   Hessian, and the arguments after them (`vb_correction`, `marginals`,
-#'   `marginal_scan`, `tk_fallback`, `transform`, `cores`, `verbose`, `silent`,
-#'   `control`, and the deprecated `vb` and `width`) must be given by their full
+#'   Hessian, and the arguments after them (`vb_correction`,
+#'   `marginal_method`, `marginal_scan`, `marginal_laplace_fallback`,
+#'   `transform`, `cores`, `verbose`, `silent`, `control`, and the deprecated
+#'   `vb`, `width`, `marginals` and `tk_fallback`) must be given by their full
 #'   names, so data arguments cannot partially match them. A data argument
 #'   cannot take one of those names. The arguments before them can be matched,
 #'   as in `nlminb()`: a data argument named `g` or `gr` would be taken as
@@ -455,7 +456,7 @@
 #'   section on the VB correction. The correction enters the log marginal
 #'   likelihood, and the skew-normal means are checked against it (see
 #'   [summary.inla_vanilla()]).
-#' @param marginals The marginal of each parameter: `"skewnorm"` (the
+#' @param marginal_method The marginal of each parameter: `"skewnorm"` (the
 #'   default) fits a skew-normal to a scan of the log-posterior; `"gaussian"`
 #'   uses the Gaussian marginal of the Laplace approximation, centred at the
 #'   VB mean unless `vb_correction = "none"`, with no scans. `"skewnormal"` is
@@ -487,7 +488,7 @@
 #'   With one parameter there is no width term, and the four are the same scan
 #'   (`"plain"` leaves out the volume correction's rounding error).
 #'   Abbreviations work. Ignored for Gaussian marginals.
-#' @param tk_fallback Logical. Rescan with `marginal_scan = "laplace"` every
+#' @param marginal_laplace_fallback Logical. Rescan with `marginal_scan = "laplace"` every
 #'   parameter whose `ridge_bend` is flagged (above 0.25, see
 #'   [summary.inla_vanilla()])? Default `FALSE`, so that a fit costs what
 #'   `marginal_scan` says and gives the same marginals whatever its
@@ -516,6 +517,10 @@
 #' @param width Deprecated: the name of `marginal_scan` before inlavanilla
 #'   26.11.24, with the values `"trace"` (now `"linear"`), `"cmp"` (now
 #'   `"exact"`) and `"tk"` (now `"laplace"`). It still works, with a warning.
+#' @param marginals Deprecated: the name of `marginal_method` up to
+#'   inlavanilla 26.12.04, as in INLAvaan. It still works, with a warning.
+#' @param tk_fallback Deprecated: the name of `marginal_laplace_fallback` up to
+#'   inlavanilla 26.12.04. It still works, with a warning.
 #'
 #' @returns An object of class `inla_vanilla`, with methods for [print()],
 #'   [summary()], [coef()], [plot()], [sampling()], [diagnostics()] and
@@ -533,10 +538,10 @@
 #'     `vb_correction = "none"`).
 #'   * `sn`: the skew-normal parameters `xi`, `omega` and `alpha` per
 #'     parameter (with `alpha = 0` for Gaussian marginals).
-#'   * `vb_correction`, `marginals`, `marginal_scan`, `tk_fallback`, `cores`,
-#'     `verbose`, `silent`: the settings the fit used (`marginal_scan` is `NA`
-#'     for Gaussian marginals).
-#'   * `fallback`: the parameters that `tk_fallback` rescanned with
+#'   * `vb_correction`, `marginal_method`, `marginal_scan`,
+#'     `marginal_laplace_fallback`, `cores`, `verbose`, `silent`: the settings
+#'     the fit used (`marginal_scan` is `NA` for Gaussian marginals).
+#'   * `fallback`: the parameters that `marginal_laplace_fallback` rescanned with
 #'     `marginal_scan = "laplace"` (empty when there were none).
 #'   * `logml`: the log marginal likelihood, and `logml_laplace` its Laplace
 #'     part.
@@ -638,16 +643,18 @@ inla_vanilla <- function(
   hess = NULL,
   ...,
   vb_correction = c("onestep", "full", "none"),
-  marginals = c("skewnorm", "gaussian"),
+  marginal_method = c("skewnorm", "gaussian"),
   marginal_scan = c("linear", "exact", "laplace", "plain"),
-  tk_fallback = FALSE,
+  marginal_laplace_fallback = FALSE,
   transform = TRUE,
   cores = NULL,
   verbose = FALSE,
   silent = FALSE,
   control = list(),
   vb = NULL,
-  width = NULL
+  width = NULL,
+  marginals = NULL,
+  tk_fallback = NULL
 ) {
   t_start <- elapsed()
   call <- match.call()
@@ -676,7 +683,16 @@ inla_vanilla <- function(
     vb_correction <- old_vb(vb)
   }
   vb_correction <- check_vb(vb_correction)
-  marginals <- check_marginals(marginals)
+  if (!is.null(marginals)) {
+    if (!missing(marginal_method)) {
+      abort(c(
+        "Give {.arg marginal_method} alone.",
+        "i" = "{.arg marginals} is its old name."
+      ))
+    }
+    marginal_method <- marginals
+  }
+  marginal_method <- check_marginals(marginal_method, "marginal_method")
   if (!is.null(width)) {
     if (!missing(marginal_scan)) {
       abort(c(
@@ -691,7 +707,16 @@ inla_vanilla <- function(
     c("linear", "exact", "laplace", "plain"),
     "marginal_scan"
   )
-  check_flag(tk_fallback, "tk_fallback")
+  if (!is.null(tk_fallback)) {
+    if (!missing(marginal_laplace_fallback)) {
+      abort(c(
+        "Give {.arg marginal_laplace_fallback} alone.",
+        "i" = "{.arg tk_fallback} is its old name."
+      ))
+    }
+    marginal_laplace_fallback <- tk_fallback
+  }
+  check_flag(marginal_laplace_fallback, "marginal_laplace_fallback")
   check_flag(transform, "transform")
   cores <- check_cores(cores)
   check_flag(verbose, "verbose")
@@ -751,6 +776,23 @@ inla_vanilla <- function(
           silent
         )
       }
+      if (!is.null(marginals)) {
+        warn_renamed(
+          "marginals",
+          "marginal_method",
+          "It now has the name it has in INLAvaan.",
+          silent,
+          since = "after inlavanilla 26.12.04"
+        )
+      }
+      if (!is.null(tk_fallback)) {
+        warn_renamed(
+          "tk_fallback",
+          "marginal_laplace_fallback",
+          silent = silent,
+          since = "after inlavanilla 26.12.04"
+        )
+      }
       # Which parameters are reported on the natural scale, read from their
       # names. Only the methods use it: the fit works on the scale of logpost.
       transform <- detect_transforms(names(init), transform)
@@ -761,9 +803,9 @@ inla_vanilla <- function(
         init,
         hess = hess_x,
         vb_correction = vb_correction,
-        marginals = marginals,
+        marginals = marginal_method,
         marginal_scan = marginal_scan,
-        tk_fallback = tk_fallback,
+        tk_fallback = marginal_laplace_fallback,
         cores = cores,
         control = ctrl,
         verbose = verbose,
@@ -813,9 +855,9 @@ inla_vanilla <- function(
         workers = core$workers,
         timing = timing,
         vb_correction = core$vb_correction,
-        marginals = core$marginals,
+        marginal_method = core$marginals,
         marginal_scan = core$marginal_scan,
-        tk_fallback = core$tk_fallback,
+        marginal_laplace_fallback = core$tk_fallback,
         fallback = core$fallback,
         transform = transform,
         has_grad = core$has_grad,
@@ -844,12 +886,18 @@ inla_vanilla <- function(
   )
 }
 
-# Arguments renamed in 26.11.24 keep working, with a warning once per session
+# Renamed arguments keep working, with a warning once per session
 # for each. A silent fit records the warning, which the handler of
 # inla_vanilla() muffles, and leaves the next fit to show it.
 renamed <- new.env(parent = emptyenv())
 
-warn_renamed <- function(old, new, details = NULL, silent = FALSE) {
+warn_renamed <- function(
+  old,
+  new,
+  details = NULL,
+  silent = FALSE,
+  since = "in inlavanilla 26.11.24"
+) {
   if (isTRUE(renamed[[old]])) {
     return(invisible(FALSE))
   }
@@ -863,7 +911,9 @@ warn_renamed <- function(old, new, details = NULL, silent = FALSE) {
         old,
         "} is deprecated: it was renamed {.arg ",
         new,
-        "} in inlavanilla 26.11.24."
+        "} ",
+        since,
+        "."
       ),
       "i" = details
     ),
@@ -886,9 +936,9 @@ new_inla_vanilla <- function(
   workers,
   timing,
   vb_correction,
-  marginals,
+  marginal_method,
   marginal_scan,
-  tk_fallback,
+  marginal_laplace_fallback,
   fallback,
   transform,
   has_grad,
@@ -913,9 +963,9 @@ new_inla_vanilla <- function(
       workers = workers,
       timing = timing,
       vb_correction = vb_correction,
-      marginals = marginals,
+      marginal_method = marginal_method,
       marginal_scan = marginal_scan,
-      tk_fallback = tk_fallback,
+      marginal_laplace_fallback = marginal_laplace_fallback,
       fallback = fallback,
       transform = transform,
       has_grad = has_grad,

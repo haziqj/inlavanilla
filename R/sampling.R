@@ -6,7 +6,7 @@
 #' \eqn{z \sim N(0, R)}, maps it to uniforms \eqn{u_j = \Phi(z_j)} and then to
 #' each parameter's skew-normal quantile, \eqn{\vartheta_j = Q_j(u_j)}.
 #'
-#' For a fit with `marginals = "gaussian"` this is a draw from the joint
+#' For a fit with `marginal_method = "gaussian"` this is a draw from the joint
 #' Gaussian \eqn{N(\tilde\vartheta, \Omega)}, centred at the VB mean (or at
 #' the mode when `vb_correction = "none"`).
 #'

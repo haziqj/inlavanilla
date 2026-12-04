@@ -42,7 +42,7 @@ skew-normal marginals of the fit are coupled through the correlation matrix
 each parameter's skew-normal quantile, \eqn{\vartheta_j = Q_j(u_j)}.
 }
 \details{
-For a fit with \code{marginals = "gaussian"} this is a draw from the joint
+For a fit with \code{marginal_method = "gaussian"} this is a draw from the joint
 Gaussian \eqn{N(\tilde\vartheta, \Omega)}, centred at the VB mean (or at
 the mode when \code{vb_correction = "none"}).
 

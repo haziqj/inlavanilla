@@ -1606,7 +1606,7 @@ test_that("an oversized step is cut, and a fallback that stops short is rerun", 
         lp,
         c(a = 2),
         grad = gr,
-        marginals = "gaussian",
+        marginal_method = "gaussian",
         verbose = TRUE
       )
     ),
@@ -1628,7 +1628,7 @@ test_that("an oversized step is cut, and a fallback that stops short is rerun", 
         lp,
         c(a = 2),
         grad = gr,
-        marginals = "gaussian",
+        marginal_method = "gaussian",
         verbose = TRUE,
         control = list(vb_maxit = 1)
       )
@@ -1649,7 +1649,7 @@ test_that("an oversized step is cut, and a fallback that stops short is rerun", 
       fit <- inla_vanilla(
         lp,
         c(a = 2),
-        marginals = "gaussian",
+        marginal_method = "gaussian",
         verbose = TRUE,
         control = list(vb_maxit = 1)
       )
@@ -1718,7 +1718,7 @@ test_that("fits with a Hessian agree with fits from the gradient alone", {
       mod$init,
       grad = mod$grad,
       vb_correction = "none",
-      marginals = "gaussian",
+      marginal_method = "gaussian",
       silent = TRUE
     )
     fit_hess <- inla_vanilla(
@@ -1727,7 +1727,7 @@ test_that("fits with a Hessian agree with fits from the gradient alone", {
       grad = mod$grad,
       hess = mod$hessian,
       vb_correction = "none",
-      marginals = "gaussian",
+      marginal_method = "gaussian",
       silent = TRUE
     )
     sds <- sqrt(diag(fit_grad$cov))

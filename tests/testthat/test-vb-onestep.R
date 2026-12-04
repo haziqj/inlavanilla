@@ -354,8 +354,8 @@ test_that("one step is the first step of the rule, with no iteration", {
 
 test_that("with a gradient one step costs 4m + 2 gradient calls", {
   mod <- logistic_model(80, 6, 1)
-  on <- fit_model(mod, marginals = "gaussian")
-  off <- fit_model(mod, vb_correction = "none", marginals = "gaussian")
+  on <- fit_model(mod, marginal_method = "gaussian")
+  off <- fit_model(mod, vb_correction = "none", marginal_method = "gaussian")
   # The sweep of the step and the sweep of its check, and no calls of logpost
   expect_identical(on$counts[["grad"]] - off$counts[["grad"]], 26L)
   expect_identical(on$counts[["logpost"]], off$counts[["logpost"]])
@@ -363,8 +363,8 @@ test_that("with a gradient one step costs 4m + 2 gradient calls", {
 
 test_that("without a gradient one step costs two Stein passes and 8m calls", {
   mod <- logistic_model(80, 4, 2)
-  on <- fit_no_grad(mod, marginals = "gaussian")
-  off <- fit_no_grad(mod, vb_correction = "none", marginals = "gaussian")
+  on <- fit_no_grad(mod, marginal_method = "gaussian")
+  off <- fit_no_grad(mod, vb_correction = "none", marginal_method = "gaussian")
   n_nodes <- nrow(vb_nodes(on$cov)$nodes) - 1L
   # The pass of the step, the pass of its check, and four values per axis
   # for the slope along the step at each end
@@ -691,9 +691,9 @@ test_that("vb_budget sets the cap of a whole fit", {
   mod <- mixed_gamma_model(c(20, 0.3, 5))
   m <- length(mod$init)
   fit_at <- function(b) {
-    fit_model(mod, marginals = "gaussian", control = list(vb_budget = b))
+    fit_model(mod, marginal_method = "gaussian", control = list(vb_budget = b))
   }
-  off <- fit_model(mod, vb_correction = "none", marginals = "gaussian")
+  off <- fit_model(mod, vb_correction = "none", marginal_method = "gaussian")
   budget <- off$counts[["logpost"]] + off$counts[["grad"]]
   sweeps <- function(fit) {
     (fit$counts[["grad"]] - off$counts[["grad"]]) / (2 * m + 1)
@@ -705,7 +705,7 @@ test_that("vb_budget sets the cap of a whole fit", {
   expect_lt(diagnostics(free)[["vb_step_max"]], 1e-3)
   # The default is 2
   expect_identical(
-    fit_model(mod, marginals = "gaussian")$mean_vb,
+    fit_model(mod, marginal_method = "gaussian")$mean_vb,
     fit_at(2)$mean_vb
   )
   for (b in c(0, 0.5, 1, 2)) {
@@ -793,8 +793,8 @@ test_that("with hess as well, a Hessian at the mode counts as one call", {
 
 test_that("a whole fit keeps the VB stage within twice the mode and Hessian", {
   mod <- mixed_gamma_model(c(20, 0.3, 5))
-  on <- fit_model(mod, marginals = "gaussian")
-  off <- fit_model(mod, vb_correction = "none", marginals = "gaussian")
+  on <- fit_model(mod, marginal_method = "gaussian")
+  off <- fit_model(mod, vb_correction = "none", marginal_method = "gaussian")
   expect_true(on$diagnostics$vb$solve)
   expect_identical(on$counts[["logpost"]], off$counts[["logpost"]])
   expect_lte(
@@ -807,9 +807,9 @@ test_that("a fit with no gradient at all is checked, solved and capped", {
   # The mode and the Hessian are found without a gradient too
   mod <- mixed_gamma_model(c(20, 0.3, 5))
   m <- length(mod$init)
-  on <- fit_no_grad(mod, marginals = "gaussian")
-  off <- fit_no_grad(mod, vb_correction = "none", marginals = "gaussian")
-  with <- fit_model(mod, marginals = "gaussian")
+  on <- fit_no_grad(mod, marginal_method = "gaussian")
+  off <- fit_no_grad(mod, vb_correction = "none", marginal_method = "gaussian")
+  with <- fit_model(mod, marginal_method = "gaussian")
   expect_identical(on$counts[["grad"]], 0L)
   expect_true(on$diagnostics$vb$solve)
   # The same verdict as with a gradient, from slopes that agree. Observed

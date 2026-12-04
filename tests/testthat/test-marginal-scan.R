@@ -1,4 +1,4 @@
-# The `marginal_scan` and `tk_fallback` arguments: four levels of each
+# The `marginal_scan` and `marginal_laplace_fallback` arguments: four levels of each
 # skew-normal scan and its width term, gamma_j(t) = -1/2 log|H_{-j}|.
 #
 # "linear" (the default) is the linear term gamma_j' t, "plain" has no width
@@ -6,7 +6,7 @@
 # "laplace" the Laplace marginal of Tierney and Kadane, with the other
 # parameters at their conditional mode. On a Gaussian posterior the four are
 # the same. On a skewed one "exact" stays close to "linear" near the mode, and
-# "laplace" is the closest to the exact marginal. tk_fallback rescans with
+# "laplace" is the closest to the exact marginal. marginal_laplace_fallback rescans with
 # "laplace" only the parameters whose ridge bend is flagged.
 
 ## ----- A Gaussian posterior --------------------------------------------------
@@ -122,7 +122,7 @@ test_that("marginal_scan takes one of four values, or an abbreviation", {
     )
   }
   expect_error(
-    inla_vanilla(lp_nm, init_nm, tk_fallback = NA, silent = TRUE),
+    inla_vanilla(lp_nm, init_nm, marginal_laplace_fallback = NA, silent = TRUE),
     class = "inlavanilla_error"
   )
 })
@@ -168,7 +168,7 @@ test_that("the default is the linear scan, and unchanged", {
   fit <- inla_vanilla(lp_nm, init_nm, gr_nm, silent = TRUE)
   expect_identical(fit$summary, fits_nm$linear$summary)
   expect_identical(fit$marginal_scan, "linear")
-  expect_false(fit$tk_fallback)
+  expect_false(fit$marginal_laplace_fallback)
   expect_identical(fit$fallback, character())
   expect_identical(
     fit$diagnostics$marginals$marginal_scan,
@@ -361,8 +361,14 @@ test_that("with one parameter the four scans are the same", {
   expect_equal(fits[[4]]$summary, fits[[1]]$summary, tolerance = 1e-6)
 })
 
-test_that("tk_fallback rescans the flagged parameters with laplace", {
-  fit <- inla_vanilla(lp_nm, init_nm, gr_nm, tk_fallback = TRUE, silent = TRUE)
+test_that("marginal_laplace_fallback rescans the flagged parameters with laplace", {
+  fit <- inla_vanilla(
+    lp_nm,
+    init_nm,
+    gr_nm,
+    marginal_laplace_fallback = TRUE,
+    silent = TRUE
+  )
   d <- fit$diagnostics$marginals
   # mu has a flagged ridge bend, log sigma does not
   expect_gt(d["mu", "ridge_bend"], summary_levels$ridge_bend)
@@ -370,7 +376,7 @@ test_that("tk_fallback rescans the flagged parameters with laplace", {
   expect_identical(fit$fallback, "mu")
   expect_identical(d$marginal_scan, c("laplace", "linear"))
   expect_identical(fit$marginal_scan, "linear")
-  expect_true(fit$tk_fallback)
+  expect_true(fit$marginal_laplace_fallback)
   # Each marginal is that of its own scan
   expect_identical(fit$summary["mu", ], fits_nm$laplace$summary["mu", ])
   expect_identical(fit$summary["ls", ], fits_nm$linear$summary["ls", ])
@@ -387,20 +393,25 @@ test_that("tk_fallback rescans the flagged parameters with laplace", {
   expect_false(any(grepl("TK fallback|Scans:", out)))
 })
 
-test_that("tk_fallback leaves a fit with no flagged ridge bend unchanged", {
-  fit <- inla_vanilla(lp_gauss, init_gauss, tk_fallback = TRUE, silent = TRUE)
+test_that("marginal_laplace_fallback leaves a fit with no flagged ridge bend unchanged", {
+  fit <- inla_vanilla(
+    lp_gauss,
+    init_gauss,
+    marginal_laplace_fallback = TRUE,
+    silent = TRUE
+  )
   ref <- inla_vanilla(lp_gauss, init_gauss, silent = TRUE)
   expect_identical(fit$fallback, character())
   expect_identical(fit$summary, ref$summary)
   expect_identical(fit$counts, ref$counts)
 })
 
-test_that("tk_fallback works without a gradient and with exact", {
+test_that("marginal_laplace_fallback works without a gradient and with exact", {
   fit <- inla_vanilla(
     lp_nm,
     init_nm,
     marginal_scan = "exact",
-    tk_fallback = TRUE,
+    marginal_laplace_fallback = TRUE,
     silent = TRUE
   )
   expect_identical(fit$fallback, "mu")
@@ -415,12 +426,17 @@ test_that("the scan is ignored for Gaussian marginals", {
   fit <- inla_vanilla(
     lp_nm,
     init_nm,
-    marginals = "gaussian",
+    marginal_method = "gaussian",
     marginal_scan = "laplace",
-    tk_fallback = TRUE,
+    marginal_laplace_fallback = TRUE,
     silent = TRUE
   )
-  ref <- inla_vanilla(lp_nm, init_nm, marginals = "gaussian", silent = TRUE)
+  ref <- inla_vanilla(
+    lp_nm,
+    init_nm,
+    marginal_method = "gaussian",
+    silent = TRUE
+  )
   expect_identical(fit$summary, ref$summary)
   expect_identical(fit$marginal_scan, NA_character_)
   expect_identical(fit$fallback, character())
@@ -440,7 +456,13 @@ test_that("summary(), verbose output and plots show the scan", {
   ))
   expect_true(any(grepl("Scans by marginal_scan = \"exact\"", msgs)))
   msgs <- cli::ansi_strip(capture_messages(
-    inla_vanilla(lp_nm, init_nm, gr_nm, tk_fallback = TRUE, verbose = TRUE)
+    inla_vanilla(
+      lp_nm,
+      init_nm,
+      gr_nm,
+      marginal_laplace_fallback = TRUE,
+      verbose = TRUE
+    )
   ))
   expect_true(any(grepl("TK fallback", msgs)))
   grDevices::pdf(NULL)
@@ -448,4 +470,36 @@ test_that("summary(), verbose output and plots show the scan", {
   expect_invisible(plot(fits_nm$laplace, type = "sn_fit"))
   expect_invisible(plot(fits_nm$exact, type = "sn_fit_log"))
   expect_invisible(plot(fits_nm$plain, type = "sn_fit"))
+})
+
+test_that("tk_fallback, the old name of marginal_laplace_fallback, still works", {
+  rm(list = ls(renamed), envir = renamed)
+  expect_warning(
+    fit <- suppressMessages(
+      inla_vanilla(lp_nm, init_nm, gr_nm, tk_fallback = TRUE)
+    ),
+    "`tk_fallback` is deprecated",
+    class = "inlavanilla_deprecated"
+  )
+  ref <- inla_vanilla(
+    lp_nm,
+    init_nm,
+    gr_nm,
+    marginal_laplace_fallback = TRUE,
+    silent = TRUE
+  )
+  expect_true(fit$marginal_laplace_fallback)
+  expect_identical(fit$summary, ref$summary)
+  expect_error(
+    inla_vanilla(
+      lp_nm,
+      init_nm,
+      tk_fallback = TRUE,
+      marginal_laplace_fallback = TRUE,
+      silent = TRUE
+    ),
+    "Give `marginal_laplace_fallback` alone",
+    class = "inlavanilla_error"
+  )
+  rm(list = ls(renamed), envir = renamed)
 })

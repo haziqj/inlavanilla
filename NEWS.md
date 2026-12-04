@@ -1,5 +1,12 @@
 # inlavanilla (development version)
 
+* Two arguments of `inla_vanilla()` are renamed, so that they have the names
+  they have in INLAvaan: `marginals` is now `marginal_method`, and
+  `tk_fallback` is now `marginal_laplace_fallback`. The settings of the fit
+  follow, as `fit$marginal_method` and `fit$marginal_laplace_fallback`. The
+  old names still work, with a warning, and a fit made with them still prints.
+  `vanilla_core()`, the engine that packages copy, keeps its argument names.
+
 # inlavanilla 26.12.04
 
 * The colours of the output come from a theme, which users can change. The

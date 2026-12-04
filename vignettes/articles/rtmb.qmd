@@ -495,7 +495,7 @@ move the VB mean by up to `r signif(vb_gap, 1)` posterior SDs and the log
 marginal likelihood by `r signif(logml_gap, 1)`. That is small, but it
 carries over to everything built on the VB mean: the log marginal
 likelihood, `loo()` and `waic()`, and the Gaussian marginals of
-`marginals = "gaussian"`.
+`marginal_method = "gaussian"`.
 
 ## The Hessian
 

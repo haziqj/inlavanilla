@@ -163,7 +163,7 @@ The VB mean is then off, and with it the VB term of the log marginal likelihood
 and the expansions of `loo()` and `waic()`. The skew-normal marginals do not
 depend on it, since they are scanned around the mode, and
 `vb_correction = "none"` leaves it out. Gaussian marginals
-(`marginals = "gaussian"`) are centred on it, and `vb_correction = "none"`
+(`marginal_method = "gaussian"`) are centred on it, and `vb_correction = "none"`
 centres them at the mode instead. Without a gradient, the usual cause is not the
 solver but the VB mean itself: from `logpost` values alone it is exact only for
 a log-posterior of degree four, and on a strongly skewed posterior it can be

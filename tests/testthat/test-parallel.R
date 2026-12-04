@@ -85,7 +85,7 @@ test_that("a short scan stays serial, whatever the plan", {
 test_that("Gaussian marginals have no scans to send anywhere", {
   force_workers()
   on_forks({
-    fit <- fit_reg(marginals = "gaussian")
+    fit <- fit_reg(marginal_method = "gaussian")
     expect_identical(fit$workers, 1L)
   })
 })
@@ -105,7 +105,7 @@ test_that("a fit on workers is the same as a serial fit", {
   }
 })
 
-test_that("tk_fallback gives the same rescans on workers", {
+test_that("marginal_laplace_fallback gives the same rescans on workers", {
   force_workers()
   set.seed(4)
   y <- rnorm(12, 10, 2)
@@ -113,8 +113,8 @@ test_that("tk_fallback gives the same rescans on workers", {
     sum(dnorm(y, theta[["mu"]], exp(theta[["ls"]]), log = TRUE))
   }
   init <- c(mu = mean(y), ls = log(sd(y)))
-  ref <- inla_vanilla(lp, init, tk_fallback = TRUE, silent = TRUE)
-  fit <- on_forks(inla_vanilla(lp, init, tk_fallback = TRUE, silent = TRUE))
+  ref <- inla_vanilla(lp, init, marginal_laplace_fallback = TRUE, silent = TRUE)
+  fit <- on_forks(inla_vanilla(lp, init, marginal_laplace_fallback = TRUE, silent = TRUE))
   expect_identical(fit$workers, 2L)
   expect_identical(fit$fallback, ref$fallback)
   expect_same_fit(fit, ref)

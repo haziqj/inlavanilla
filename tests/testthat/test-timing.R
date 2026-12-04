@@ -24,7 +24,7 @@ test_that("timing(what = \"all\") gives every segment, which add up to the total
     lp_timing,
     c(a = 0, b = 0),
     vb_correction = "none",
-    marginals = "gaussian",
+    marginal_method = "gaussian",
     silent = TRUE
   )
   tt <- timing(fit, what = "all")

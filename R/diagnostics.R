@@ -75,7 +75,7 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #' \eqn{s_j = \sqrt{\Sigma_{jj}}}{s_j = sqrt(Sigma_jj)}, as in INLAvaan; it
 #' is not the SD column of the summary table, which is the skew-normal's.
 #' Values that a fit did not compute are `NA`: the VB quantities with
-#' `vb_correction = "none"`, the scan quantities with `marginals = "gaussian"`,
+#' `vb_correction = "none"`, the scan quantities with `marginal_method = "gaussian"`,
 #' and `grad_gap` without `grad`.
 #'
 #' **Global diagnostics** (`type = "global"`), a named numeric vector:

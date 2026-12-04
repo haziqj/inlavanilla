@@ -217,7 +217,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #'
 #' With `vb_correction = "none"` there is no VB mean: the VB columns of
 #' `summary(fit)$diagnostics` are `NA`, as INLAvaan's `diagnostics()` leaves
-#' them, and are left out of the table. With `marginals = "gaussian"` there
+#' them, and are left out of the table. With `marginal_method = "gaussian"` there
 #' are no scans, so the scan columns are `NA` and only the VB shift is shown.
 #'
 #' @param object An object of class `inla_vanilla`.
@@ -270,7 +270,7 @@ summary.inla_vanilla <- function(
       version = object$version,
       counts = object$counts,
       timing = object$timing,
-      marginals = object$marginals,
+      marginal_method = method_setting(object),
       marginal_scan = scan_setting(object),
       fallback = object$fallback
     ),
@@ -585,7 +585,7 @@ cat_scan <- function(x, diag, env) {
 #' (`log_sigma`) is on its natural scale, under its natural name (`sigma`),
 #' unless the fit was made with `transform = FALSE`; the others are on the
 #' scale of `logpost`. These are the estimates INLAvaan's `coef()` gives. For
-#' a fit with `marginals = "gaussian"` and no transformed parameters they are
+#' a fit with `marginal_method = "gaussian"` and no transformed parameters they are
 #' the VB-corrected means, or, with `vb_correction = "none"`, the mode. The
 #' joint posterior mode is `fit$mode`, and the VB-corrected mean `fit$mean_vb`,
 #' both on the scale of `logpost`.
@@ -608,7 +608,7 @@ coef.inla_vanilla <- function(object, ...) {
 #' for its scale (`log_sigma`) is drawn on its natural scale, as `sigma`:
 #' both densities are carried there by the change of variables, so the
 #' Laplace curve is the density that a Gaussian `log_sigma` gives `sigma`.
-#' For a fit with `marginals = "gaussian"` the marginals are Gaussian on the
+#' For a fit with `marginal_method = "gaussian"` the marginals are Gaussian on the
 #' scale of `logpost`: centred at the VB mean, or, with
 #' `vb_correction = "none"`, the Laplace marginals themselves, drawn without a
 #' second copy.
@@ -683,9 +683,9 @@ plot.inla_vanilla <- function(
     if (is.null(x$scan)) {
       abort(c(
         "There are no scans to plot: the marginals are Gaussian
-         ({.code marginals = \"gaussian\"}).",
+         ({.code marginal_method = \"gaussian\"}).",
         "i" = "Use {.code type = \"marg_pdf\"}, or fit with
-               {.code marginals = \"skewnorm\"}."
+               {.code marginal_method = \"skewnorm\"}."
       ))
     }
     plot_scans(x, idx, log = type == "sn_fit_log", ...)
@@ -1171,9 +1171,20 @@ cat_wrap <- function(text, exdent = 0) {
   cli::cat_line(cli::ansi_strwrap(text, width = out_width(), exdent = exdent))
 }
 
-# Whether a fit has Gaussian marginals (marginals = "gaussian").
+# Whether a fit has Gaussian marginals (marginal_method = "gaussian").
 is_gaussian <- function(x) {
-  identical(x$marginals, "gaussian")
+  identical(method_setting(x), "gaussian")
+}
+
+# The marginal method of a fit or its summary, "skewnorm" or "gaussian". A fit
+# made up to 26.12.04 has it as `marginals`. The names are matched exactly:
+# `$` would take `marginals` for a partial name.
+method_setting <- function(x) {
+  if (is.null(x[["marginal_method"]])) {
+    x[["marginals"]]
+  } else {
+    x[["marginal_method"]]
+  }
 }
 
 # The left of the headers of print() and summary(): the package, the version

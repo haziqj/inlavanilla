@@ -1,6 +1,6 @@
-# The `marginals` argument and its independence from `vb_correction`.
+# The `marginal_method` argument and its independence from `vb_correction`.
 #
-# marginals = "gaussian" skips the skew-normal scans and uses the Gaussian
+# marginal_method = "gaussian" skips the skew-normal scans and uses the Gaussian
 # marginals N(mean_vb_j, Sigma_jj), centred at the VB mean with the VB
 # correction and at the mode when vb_correction = "none". Every other stage must
 # be unchanged: the mode, the covariance, the VB correction and the log marginal
@@ -23,14 +23,14 @@ fit_sn <- inla_vanilla(lp_reg, init_reg, vb_correction = "none", silent = TRUE)
 fit_g_vb <- inla_vanilla(
   lp_reg,
   init_reg,
-  marginals = "gaussian",
+  marginal_method = "gaussian",
   silent = TRUE
 )
 fit_g <- inla_vanilla(
   lp_reg,
   init_reg,
   vb_correction = "none",
-  marginals = "gaussian",
+  marginal_method = "gaussian",
   silent = TRUE
 )
 
@@ -46,9 +46,9 @@ scrub_output <- function(x) {
   x
 }
 
-test_that("marginals takes one of two values, or an abbreviation", {
-  expect_identical(fit_sn_vb$marginals, "skewnorm")
-  expect_identical(fit_g_vb$marginals, "gaussian")
+test_that("marginal_method takes one of two values, or an abbreviation", {
+  expect_identical(fit_sn_vb$marginal_method, "skewnorm")
+  expect_identical(fit_g_vb$marginal_method, "gaussian")
   # Unambiguous abbreviations, in any case, as with match.arg()
   # and "skewnormal", the name before 26.11.24, kept as an alias
   for (ok in c("skew", "s", "SKEW", "skewnorm", "Skewnormal", "skewnormal")) {
@@ -57,11 +57,21 @@ test_that("marginals takes one of two values, or an abbreviation", {
   for (ok in c("gaus", "gauss", "g", "Gaussian")) {
     expect_identical(check_marginals(ok), "gaussian")
   }
-  fit <- inla_vanilla(lp_reg, init_reg, marginals = "skewnormal", silent = TRUE)
-  expect_identical(fit$marginals, "skewnorm")
+  fit <- inla_vanilla(
+    lp_reg,
+    init_reg,
+    marginal_method = "skewnormal",
+    silent = TRUE
+  )
+  expect_identical(fit$marginal_method, "skewnorm")
   expect_identical(fit$summary, fit_sn_vb$summary)
-  fit <- inla_vanilla(lp_reg, init_reg, marginals = "gauss", silent = TRUE)
-  expect_identical(fit$marginals, "gaussian")
+  fit <- inla_vanilla(
+    lp_reg,
+    init_reg,
+    marginal_method = "gauss",
+    silent = TRUE
+  )
+  expect_identical(fit$marginal_method, "gaussian")
   expect_identical(fit$summary, fit_g_vb$summary)
   for (bad in list(
     "laplace",
@@ -74,8 +84,8 @@ test_that("marginals takes one of two values, or an abbreviation", {
     NULL
   )) {
     expect_error(
-      inla_vanilla(lp_reg, init_reg, marginals = bad, silent = TRUE),
-      "`marginals` must be one of \"skewnorm\" or \"gaussian\"",
+      inla_vanilla(lp_reg, init_reg, marginal_method = bad, silent = TRUE),
+      "`marginal_method` must be one of \"skewnorm\" or \"gaussian\"",
       class = "inlavanilla_error"
     )
   }
@@ -84,14 +94,14 @@ test_that("marginals takes one of two values, or an abbreviation", {
     inla_vanilla(
       lp_reg,
       init_reg,
-      marginals = c("gaussian", "skewnorm"),
+      marginal_method = c("gaussian", "skewnorm"),
       silent = TRUE
     ),
     class = "inlavanilla_error"
   )
   expect_snapshot(
     error = TRUE,
-    inla_vanilla(lp_reg, init_reg, marginals = "laplace", silent = TRUE)
+    inla_vanilla(lp_reg, init_reg, marginal_method = "laplace", silent = TRUE)
   )
 })
 
@@ -100,7 +110,7 @@ test_that("a data argument named like marginals reaches logpost", {
   lp <- function(theta, marg) dnorm(theta[[1]], marg, 1, log = TRUE)
   fit <- inla_vanilla(lp, c(a = 0), marg = 3, silent = TRUE)
   expect_equal(fit$mode[["a"]], 3, tolerance = 1e-6)
-  expect_identical(fit$marginals, "skewnorm")
+  expect_identical(fit$marginal_method, "skewnorm")
 })
 
 test_that("the choice of marginals leaves the other stages unchanged", {
@@ -165,7 +175,7 @@ test_that("an exactly Gaussian posterior is recovered exactly", {
       lp,
       c(a = 0, b = 0),
       vb_correction = vb,
-      marginals = "gaussian",
+      marginal_method = "gaussian",
       silent = TRUE
     )
     expect_equal(unname(fit$summary[, "Mean"]), mu, tolerance = 1e-6)
@@ -187,10 +197,10 @@ test_that("Gaussian marginals skip the scans", {
     n
   }
   for (vb in c("onestep", "none")) {
-    n_g21 <- count(vb_correction = vb, marginals = "gaussian")
+    n_g21 <- count(vb_correction = vb, marginal_method = "gaussian")
     n_g41 <- count(
       vb_correction = vb,
-      marginals = "gaussian",
+      marginal_method = "gaussian",
       control = list(n_grid = 41)
     )
     n_sn21 <- count(vb_correction = vb)
@@ -228,7 +238,7 @@ test_that("sampling() draws from the joint Gaussian", {
 
 test_that("the stage lines have no skew-normal line", {
   msgs <- capture_messages(
-    inla_vanilla(lp_reg, init_reg, marginals = "gaussian")
+    inla_vanilla(lp_reg, init_reg, marginal_method = "gaussian")
   )
   expect_length(msgs, 2)
   expect_match(msgs[1], "Found the posterior mode")
@@ -238,7 +248,7 @@ test_that("the stage lines have no skew-normal line", {
       lp_reg,
       init_reg,
       vb_correction = "none",
-      marginals = "gaussian"
+      marginal_method = "gaussian"
     )
   )
   expect_length(msgs, 1)
@@ -246,7 +256,7 @@ test_that("the stage lines have no skew-normal line", {
 
   # verbose = TRUE says that no scans ran
   msgs <- capture_messages(
-    inla_vanilla(lp_reg, init_reg, marginals = "gaussian", verbose = TRUE)
+    inla_vanilla(lp_reg, init_reg, marginal_method = "gaussian", verbose = TRUE)
   )
   expect_match(msgs, "Gaussian marginals, so no scans", all = FALSE)
   expect_no_match(msgs, "skew-normal|Shape")
@@ -308,4 +318,41 @@ test_that("plot() labels the curves by the marginals", {
   strs <- record_strings(plot(fit_g))
   expect_false(any(c("Skew-normal", "VB Gaussian", "Laplace") %in% strs))
   expect_true(all(c("intercept", "slope") %in% strs))
+})
+
+test_that("marginals, the old name of marginal_method, still works, with a warning", {
+  rm(list = ls(renamed), envir = renamed)
+  expect_warning(
+    fit <- suppressMessages(inla_vanilla(
+      lp_reg,
+      init_reg,
+      marginals = "gauss"
+    )),
+    "`marginals` is deprecated",
+    class = "inlavanilla_deprecated"
+  )
+  expect_identical(fit$marginal_method, "gaussian")
+  expect_identical(fit$summary, fit_g_vb$summary)
+  expect_error(
+    inla_vanilla(
+      lp_reg,
+      init_reg,
+      marginals = "gaussian",
+      marginal_method = "gaussian",
+      silent = TRUE
+    ),
+    "Give `marginal_method` alone",
+    class = "inlavanilla_error"
+  )
+  rm(list = ls(renamed), envir = renamed)
+})
+
+test_that("a fit that records its method as `marginals` still prints", {
+  old <- fit_g_vb
+  names(old)[names(old) == "marginal_method"] <- "marginals"
+  expect_true(is_gaussian(old))
+  expect_identical(
+    cli::ansi_strip(capture.output(print(old))),
+    cli::ansi_strip(capture.output(print(fit_g_vb)))
+  )
 })

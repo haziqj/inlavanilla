@@ -9,7 +9,7 @@
 #' * `laplace`: the posterior mode and the Hessian there.
 #' * `vb`: the VB mean correction, close to zero with `vb_correction = "none"`.
 #' * `marginals`: the scans and the skew-normal fits, close to zero with
-#'   `marginals = "gaussian"`.
+#'   `marginal_method = "gaussian"`.
 #' * `diagnostics`: the diagnostics of the fit and its warning.
 #' * `total`: the whole fit.
 #'

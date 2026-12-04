@@ -38,7 +38,7 @@ and \code{hess} at \code{init}.
 \item \code{laplace}: the posterior mode and the Hessian there.
 \item \code{vb}: the VB mean correction, close to zero with \code{vb_correction = "none"}.
 \item \code{marginals}: the scans and the skew-normal fits, close to zero with
-\code{marginals = "gaussian"}.
+\code{marginal_method = "gaussian"}.
 \item \code{diagnostics}: the diagnostics of the fit and its warning.
 \item \code{total}: the whole fit.
 }

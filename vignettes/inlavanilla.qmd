@@ -272,7 +272,7 @@ catches most slips in hand-derived gradients.
 
 The VB correction and the skew-normal marginals are optional, and independent
 of each other. `vb_correction = "none"` skips the VB correction, and
-`marginals = "gaussian"` skips the scans and keeps the Gaussian marginals. With
+`marginal_method = "gaussian"` skips the scans and keeps the Gaussian marginals. With
 both, the fit is the Laplace approximation alone. The default correction,
 `vb_correction = "onestep"`, takes one Newton step from the mode.
 `vb_correction = "full"` iterates to the VB solution, at a higher cost and to
@@ -288,8 +288,8 @@ fits <- list(
   `Skew-normal + one-step VB` = fit,
   `Skew-normal + full VB` = fit_fast(vb_correction = "full"),
   `Skew-normal` = fit_fast(vb_correction = "none"),
-  `Laplace + one-step VB` = fit_fast(marginals = "gaussian"),
-  Laplace = fit_fast(vb_correction = "none", marginals = "gaussian")
+  `Laplace + one-step VB` = fit_fast(marginal_method = "gaussian"),
+  Laplace = fit_fast(vb_correction = "none", marginal_method = "gaussian")
 )
 round(t(sapply(fits, function(f) {
   c(

@@ -11,16 +11,18 @@ inla_vanilla(
   hess = NULL,
   ...,
   vb_correction = c("onestep", "full", "none"),
-  marginals = c("skewnorm", "gaussian"),
+  marginal_method = c("skewnorm", "gaussian"),
   marginal_scan = c("linear", "exact", "laplace", "plain"),
-  tk_fallback = FALSE,
+  marginal_laplace_fallback = FALSE,
   transform = TRUE,
   cores = NULL,
   verbose = FALSE,
   silent = FALSE,
   control = list(),
   vb = NULL,
-  width = NULL
+  width = NULL,
+  marginals = NULL,
+  tk_fallback = NULL
 )
 }
 \arguments{
@@ -44,9 +46,10 @@ from the Matrix package, and a number when m = 1, work too). It needs
 
 \item{...}{Further arguments passed to \code{logpost}, \code{grad} and \code{hess}, such as
 the data. As in \code{\link[stats:nlminb]{stats::nlminb()}}, they come after the gradient and the
-Hessian, and the arguments after them (\code{vb_correction}, \code{marginals},
-\code{marginal_scan}, \code{tk_fallback}, \code{transform}, \code{cores}, \code{verbose}, \code{silent},
-\code{control}, and the deprecated \code{vb} and \code{width}) must be given by their full
+Hessian, and the arguments after them (\code{vb_correction},
+\code{marginal_method}, \code{marginal_scan}, \code{marginal_laplace_fallback},
+\code{transform}, \code{cores}, \code{verbose}, \code{silent}, \code{control}, and the deprecated
+\code{vb}, \code{width}, \code{marginals} and \code{tk_fallback}) must be given by their full
 names, so data arguments cannot partially match them. A data argument
 cannot take one of those names. The arguments before them can be matched,
 as in \code{nlminb()}: a data argument named \code{g} or \code{gr} would be taken as
@@ -59,7 +62,7 @@ section on the VB correction. The correction enters the log marginal
 likelihood, and the skew-normal means are checked against it (see
 \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}}).}
 
-\item{marginals}{The marginal of each parameter: \code{"skewnorm"} (the
+\item{marginal_method}{The marginal of each parameter: \code{"skewnorm"} (the
 default) fits a skew-normal to a scan of the log-posterior; \code{"gaussian"}
 uses the Gaussian marginal of the Laplace approximation, centred at the
 VB mean unless \code{vb_correction = "none"}, with no scans. \code{"skewnormal"} is
@@ -95,7 +98,7 @@ With one parameter there is no width term, and the four are the same scan
 (\code{"plain"} leaves out the volume correction's rounding error).
 Abbreviations work. Ignored for Gaussian marginals.}
 
-\item{tk_fallback}{Logical. Rescan with \code{marginal_scan = "laplace"} every
+\item{marginal_laplace_fallback}{Logical. Rescan with \code{marginal_scan = "laplace"} every
 parameter whose \code{ridge_bend} is flagged (above 0.25, see
 \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}})? Default \code{FALSE}, so that a fit costs what
 \code{marginal_scan} says and gives the same marginals whatever its
@@ -131,6 +134,12 @@ of its entries.}
 \item{width}{Deprecated: the name of \code{marginal_scan} before inlavanilla
 26.11.24, with the values \code{"trace"} (now \code{"linear"}), \code{"cmp"} (now
 \code{"exact"}) and \code{"tk"} (now \code{"laplace"}). It still works, with a warning.}
+
+\item{marginals}{Deprecated: the name of \code{marginal_method} up to
+inlavanilla 26.12.04, as in INLAvaan. It still works, with a warning.}
+
+\item{tk_fallback}{Deprecated: the name of \code{marginal_laplace_fallback} up to
+inlavanilla 26.12.04. It still works, with a warning.}
 }
 \value{
 An object of class \code{inla_vanilla}, with methods for \code{\link[=print]{print()}},
@@ -150,10 +159,10 @@ for none).
 \code{vb_correction = "none"}).
 \item \code{sn}: the skew-normal parameters \code{xi}, \code{omega} and \code{alpha} per
 parameter (with \code{alpha = 0} for Gaussian marginals).
-\item \code{vb_correction}, \code{marginals}, \code{marginal_scan}, \code{tk_fallback}, \code{cores},
-\code{verbose}, \code{silent}: the settings the fit used (\code{marginal_scan} is \code{NA}
-for Gaussian marginals).
-\item \code{fallback}: the parameters that \code{tk_fallback} rescanned with
+\item \code{vb_correction}, \code{marginal_method}, \code{marginal_scan},
+\code{marginal_laplace_fallback}, \code{cores}, \code{verbose}, \code{silent}: the settings
+the fit used (\code{marginal_scan} is \code{NA} for Gaussian marginals).
+\item \code{fallback}: the parameters that \code{marginal_laplace_fallback} rescanned with
 \code{marginal_scan = "laplace"} (empty when there were none).
 \item \code{logml}: the log marginal likelihood, and \code{logml_laplace} its Laplace
 part.
@@ -220,12 +229,12 @@ through the correlations of \eqn{\Omega}.
 Stages 2 and 3 are optional and independent of each other.
 \code{vb_correction = "none"} skips the VB correction, which leaves the marginals
 unchanged (they are scanned around the mode) but gives the Laplace log
-marginal likelihood. \code{marginals = "gaussian"} skips the scans and uses the
+marginal likelihood. \code{marginal_method = "gaussian"} skips the scans and uses the
 Gaussian's own marginals \eqn{N(\tilde\vartheta_j, \Omega_{jj})}, centred at
 the VB mean (or at the mode when \code{vb_correction = "none"}); \code{\link[=sampling]{sampling()}} then
 draws from the joint Gaussian. So
-\verb{vb_correction = "none", marginals = "gaussian"} is the Laplace approximation
-alone, and \code{marginals = "gaussian"} alone is the Laplace approximation with
+\verb{vb_correction = "none", marginal_method = "gaussian"} is the Laplace approximation
+alone, and \code{marginal_method = "gaussian"} alone is the Laplace approximation with
 the VB correction.
 }
 \section{Writing \code{logpost}}{
@@ -324,7 +333,7 @@ too small at n = 12, 3\% at n = 50, and under 1\% at n = 200. The
 \code{ridge_bend} diagnostic of \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} flags this narrowing
 where it predicts about 10\% or more. By default
 (\code{marginal_scan = "linear"}) this is the scan of INLAvaan;
-\code{marginal_scan = "laplace"}, or \code{tk_fallback = TRUE} for the flagged
+\code{marginal_scan = "laplace"}, or \code{marginal_laplace_fallback = TRUE} for the flagged
 parameters only, removes the narrowing at a higher cost (see the section on
 the scans).
 
@@ -375,7 +384,7 @@ straight path, which the \code{ridge_bend} diagnostic of
 }
 
 The skew-normal is fitted to the corrected heights in the same way for
-all four, on the same grid. \code{tk_fallback = TRUE} keeps the cheap scan
+all four, on the same grid. \code{marginal_laplace_fallback = TRUE} keeps the cheap scan
 for every parameter but those whose ridge bend is flagged, and rescans
 those with \code{"laplace"}. In \code{fit$diagnostics$marginals}, \code{marginal_scan}
 gives the scan each parameter used and \code{gamma1} the slope of its width term
@@ -415,7 +424,7 @@ one numerical Hessian, and \code{vb_correction = "full"} takes at most (m + 1)(m
 the marginals are the slowest stage, along with the VB correction under
 \code{vb_correction = "full"}. \code{vb_correction = "none"} skips the VB correction
 (and its term in the log marginal likelihood), and the skew-normal marginals
-do not depend on it; \code{marginals = "gaussian"} saves the calls of the scans.
+do not depend on it; \code{marginal_method = "gaussian"} saves the calls of the scans.
 
 \code{hess} is optional too, and needs \code{grad}, as in \code{\link[stats:nlminb]{stats::nlminb()}}. With
 it, \code{\link[stats:nlminb]{stats::nlminb()}} takes Newton steps to the mode, and the Hessian at

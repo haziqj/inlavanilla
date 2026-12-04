@@ -1,10 +1,10 @@
-# marginals takes one of two values, or an abbreviation
+# marginal_method takes one of two values, or an abbreviation
 
     Code
-      inla_vanilla(lp_reg, init_reg, marginals = "laplace", silent = TRUE)
+      inla_vanilla(lp_reg, init_reg, marginal_method = "laplace", silent = TRUE)
     Condition
       Error:
-      ! `marginals` must be one of "skewnorm" or "gaussian".
+      ! `marginal_method` must be one of "skewnorm" or "gaussian".
 
 # print() and summary() describe Gaussian marginals
 

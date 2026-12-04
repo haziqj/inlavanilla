@@ -141,7 +141,7 @@ test_that("with no finite direction the ridge bend takes the full route", {
 
 ## ----- Other routes through the check ----------------------------------------
 
-test_that("tk_fallback rescans a flagged parameter without a gradient", {
+test_that("marginal_laplace_fallback rescans a flagged parameter without a gradient", {
   set.seed(4)
   y <- rnorm(12, 10, 2)
   logpost <- function(theta) {
@@ -150,7 +150,7 @@ test_that("tk_fallback rescans a flagged parameter without a gradient", {
   fit <- inla_vanilla(
     logpost,
     c(mu = mean(y), ls = log(sd(y))),
-    tk_fallback = TRUE,
+    marginal_laplace_fallback = TRUE,
     silent = TRUE
   )
   # 4 / n, above the level of 0.25

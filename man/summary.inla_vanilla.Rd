@@ -194,7 +194,7 @@ with examples.
 
 With \code{vb_correction = "none"} there is no VB mean: the VB columns of
 \code{summary(fit)$diagnostics} are \code{NA}, as INLAvaan's \code{diagnostics()} leaves
-them, and are left out of the table. With \code{marginals = "gaussian"} there
+them, and are left out of the table. With \code{marginal_method = "gaussian"} there
 are no scans, so the scan columns are \code{NA} and only the VB shift is shown.
 }
 \references{
