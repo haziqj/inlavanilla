@@ -229,8 +229,8 @@ With `vb_correction = "none"` there is no VB mean: the VB columns of
 `summary(fit)$diagnostics` are `NA`, as INLAvaan's
 [`diagnostics()`](https://haziqj.ml/inlavanilla/reference/diagnostics.md)
 leaves them, and are left out of the table. With
-`marginals = "gaussian"` there are no scans, so the scan columns are
-`NA` and only the VB shift is shown.
+`marginal_method = "gaussian"` there are no scans, so the scan columns
+are `NA` and only the VB shift is shown.
 
 ## References
 

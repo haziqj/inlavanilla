@@ -1,9 +1,21 @@
 # Changelog
 
-## inlavanilla (development version)
-
 ## inlavanilla 26.12.04
 
+- Two arguments of
+  [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
+  are renamed, so that they have the names they have in INLAvaan:
+  `marginals` is now `marginal_method`, and `tk_fallback` is now
+  `marginal_laplace_fallback`. The settings of the fit follow, as
+  `fit$marginal_method` and `fit$marginal_laplace_fallback`. The old
+  names still work, with a warning, and a fit made with them still
+  prints. `vanilla_core()`, the engine that packages copy, keeps its
+  argument names.
+- When the one-step check of the VB correction fails and the VB equation
+  is solved instead, the fit says so on a line of its own under the
+  stage line, “One-step check flagged, so the VB equation was solved
+  instead”. It used to be added to the end of the stage line, which then
+  ran past the width of the console.
 - The colours of the output come from a theme, which users can change.
   The new
   [`vanilla_theme()`](https://haziqj.ml/inlavanilla/reference/vanilla_theme.md)

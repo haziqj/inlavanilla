@@ -41,7 +41,7 @@ and ridge_bend are inlavanilla's own."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -146,7 +146,7 @@ INLAvaan's formats.</p>
 \(s_j = \sqrt{\Sigma_{jj}}\), as in INLAvaan; it
 is not the SD column of the summary table, which is the skew-normal's.
 Values that a fit did not compute are <code>NA</code>: the VB quantities with
-<code>vb_correction = "none"</code>, the scan quantities with <code>marginals = "gaussian"</code>,
+<code>vb_correction = "none"</code>, the scan quantities with <code>marginal_method = "gaussian"</code>,
 and <code>grad_gap</code> without <code>grad</code>.</p>
 <p><strong>Global diagnostics</strong> (<code>type = "global"</code>), a named numeric vector:</p><ul><li><p><code>npar</code>: the number of parameters.</p></li>
 <li><p><code>converged</code>: 1 if <code><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">stats::nlminb()</a></code> reported convergence (return code

@@ -6,7 +6,7 @@ comparison. The vertical line marks the posterior mean. A parameter
 named for its scale (`log_sigma`) is drawn on its natural scale, as
 `sigma`: both densities are carried there by the change of variables, so
 the Laplace curve is the density that a Gaussian `log_sigma` gives
-`sigma`. For a fit with `marginals = "gaussian"` the marginals are
+`sigma`. For a fit with `marginal_method = "gaussian"` the marginals are
 Gaussian on the scale of `logpost`: centred at the VB mean, or, with
 `vb_correction = "none"`, the Laplace marginals themselves, drawn
 without a second copy.

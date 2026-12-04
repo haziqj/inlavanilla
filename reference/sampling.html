@@ -21,7 +21,7 @@ each parameter's skew-normal quantile, \(\vartheta_j = Q_j(u_j)\)."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -124,7 +124,7 @@ transformed ones on their natural scale, or the values of <code>fun</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For a fit with <code>marginals = "gaussian"</code> this is a draw from the joint
+    <p>For a fit with <code>marginal_method = "gaussian"</code> this is a draw from the joint
 Gaussian \(N(\tilde\vartheta, \Omega)\), centred at the VB mean (or at
 the mode when <code>vb_correction = "none"</code>).</p>
 <p>Draws never call the log-posterior, so they are cheap: large <code>nsamp</code> costs

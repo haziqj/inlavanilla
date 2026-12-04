@@ -60,8 +60,8 @@ A posterior SD here is the Laplace SD at the mode, \\s_j =
 \sqrt{\Sigma\_{jj}}\\, as in INLAvaan; it is not the SD column of the
 summary table, which is the skew-normal's. Values that a fit did not
 compute are `NA`: the VB quantities with `vb_correction = "none"`, the
-scan quantities with `marginals = "gaussian"`, and `grad_gap` without
-`grad`.
+scan quantities with `marginal_method = "gaussian"`, and `grad_gap`
+without `grad`.
 
 **Global diagnostics** (`type = "global"`), a named numeric vector:
 

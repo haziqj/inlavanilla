@@ -52,7 +52,7 @@ The segments are:
   `vb_correction = "none"`.
 
 - `marginals`: the scans and the skew-normal fits, close to zero with
-  `marginals = "gaussian"`.
+  `marginal_method = "gaussian"`.
 
 - `diagnostics`: the diagnostics of the fit and its warning.
 
@@ -91,15 +91,15 @@ fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)
 # The whole fit
 timing(fit)
 #> total 
-#>   7ms 
+#>   8ms 
 
 # Every stage
 timing(fit, what = "all")
 #>        init     laplace          vb   marginals diagnostics       total 
-#>         1ms         1ms         0ms         4ms         1ms         7ms 
+#>         1ms         0ms         1ms         4ms         2ms         8ms 
 
 # Some stages
 timing(fit, what = c("vb", "marginals"))
 #>        vb marginals 
-#>       0ms       4ms 
+#>       1ms       4ms 
 ```

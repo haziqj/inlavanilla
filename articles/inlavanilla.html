@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,13 +140,13 @@
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">init</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b0 <span class="op">=</span> <span class="fl">0</span>, b_wt <span class="op">=</span> <span class="fl">0</span>, b_hp <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 10 iterations    [6ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.48σ  [10ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 3 skew-normal posterior marginals     [7ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 10 iterations    [7ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.48σ  [11ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 3 skew-normal posterior marginals     [9ms]</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.04.9000 ───────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.04 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -11.60 · Converged in 10 iterations (31ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -11.60 · Converged in 10 iterations (35ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;           Mean     SD    2.5%     50%   97.5%    Mode</span></span>
 <span><span class="co">#&gt; 1 b0    -1.104  0.615  -2.398  -1.072   0.017  -1.008</span></span>
@@ -158,11 +158,11 @@
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.04.9000 summary ───────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.04 summary ────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -11.595 · Converged in 10 iterations (31ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -11.595 · Converged in 10 iterations (35ms)</span></span>
 <span><span class="co">#&gt; Laplace -11.709 + VB term 0.11</span></span>
-<span><span class="co">#&gt; 257 logpost calls: mode 8ms, VB 11ms, marginals 8ms</span></span>
+<span><span class="co">#&gt; 257 logpost calls: mode 9ms, VB 12ms, marginals 9ms</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Posterior marginals ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -309,7 +309,7 @@
 <p>The two fits agree to several decimal places, and the gradient version calls <code>logpost</code> less often. <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> compares a supplied gradient with <code>logpost</code> at the mode, at no extra cost, and warns if they disagree, which catches most slips in hand-derived gradients.</p>
 </section><section class="level2"><h2 id="cheaper-approximations">Cheaper approximations<a class="anchor" aria-label="anchor" href="#cheaper-approximations"></a>
 </h2>
-<p>The VB correction and the skew-normal marginals are optional, and independent of each other. <code>vb_correction = "none"</code> skips the VB correction, and <code>marginals = "gaussian"</code> skips the scans and keeps the Gaussian marginals. With both, the fit is the Laplace approximation alone. The default correction, <code>vb_correction = "onestep"</code>, takes one Newton step from the mode. <code>vb_correction = "full"</code> iterates to the VB solution, at a higher cost and to much the same answer.</p>
+<p>The VB correction and the skew-normal marginals are optional, and independent of each other. <code>vb_correction = "none"</code> skips the VB correction, and <code>marginal_method = "gaussian"</code> skips the scans and keeps the Gaussian marginals. With both, the fit is the Laplace approximation alone. The default correction, <code>vb_correction = "onestep"</code>, takes one Newton step from the mode. <code>vb_correction = "full"</code> iterates to the VB solution, at a higher cost and to much the same answer.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_fast</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
@@ -320,8 +320,8 @@
 <span>  `Skew-normal + one-step VB` <span class="op">=</span> <span class="va">fit</span>,</span>
 <span>  `Skew-normal + full VB` <span class="op">=</span> <span class="fu">fit_fast</span><span class="op">(</span>vb_correction <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span>,</span>
 <span>  `Skew-normal` <span class="op">=</span> <span class="fu">fit_fast</span><span class="op">(</span>vb_correction <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span>,</span>
-<span>  `Laplace + one-step VB` <span class="op">=</span> <span class="fu">fit_fast</span><span class="op">(</span>marginals <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span>,</span>
-<span>  Laplace <span class="op">=</span> <span class="fu">fit_fast</span><span class="op">(</span>vb_correction <span class="op">=</span> <span class="st">"none"</span>, marginals <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span></span>
+<span>  `Laplace + one-step VB` <span class="op">=</span> <span class="fu">fit_fast</span><span class="op">(</span>marginal_method <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span>,</span>
+<span>  Laplace <span class="op">=</span> <span class="fu">fit_fast</span><span class="op">(</span>vb_correction <span class="op">=</span> <span class="st">"none"</span>, marginal_method <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -428,9 +428,9 @@
 <span><span class="op">}</span></span>
 <span><span class="va">fit_p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_p</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>logit_p <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, silent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">fit_p</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.04.9000 ───────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.04 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -23.17 · Converged in 4 iterations (9ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -23.17 · Converged in 4 iterations (11ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;        Mean      SD    2.5%     50%   97.5%    Mode</span></span>
 <span><span class="co">#&gt; 1 p  0.4118  0.0832  0.2550  0.4101  0.5782  0.4063</span></span>

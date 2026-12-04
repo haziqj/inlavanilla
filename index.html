@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@
 <li>
 <strong>Gaussian copula draws</strong> for any function of the parameters.</li>
 </ol>
-<p>Stages 2 and 3 are optional and independent: <code>vb_correction = "none"</code> skips the VB correction, and <code>marginals = "gaussian"</code> keeps the Gaussian marginals instead of scanning for skew-normal ones. With both, you get the Laplace approximation alone.</p>
+<p>Stages 2 and 3 are optional and independent: <code>vb_correction = "none"</code> skips the VB correction, and <code>marginal_method = "gaussian"</code> keeps the Gaussian marginals instead of scanning for skew-normal ones. With both, you get the Laplace approximation alone.</p>
 <p>Give <code><a href="reference/loo.html">loo()</a></code> or <code><a href="reference/loo.html">waic()</a></code> the log-likelihood as one term per observation, and they estimate the model’s predictive accuracy from the fit alone, with no refits and no draws.</p>
 <p>The package is pure R and small. Its only dependency outside base R is <a href="https://cli.r-lib.org/" class="external-link">cli</a>.</p>
 <div class="section level2">

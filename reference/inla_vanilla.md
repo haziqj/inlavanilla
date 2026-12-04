@@ -27,15 +27,15 @@ pipeline has four stages:
 Stages 2 and 3 are optional and independent of each other.
 `vb_correction = "none"` skips the VB correction, which leaves the
 marginals unchanged (they are scanned around the mode) but gives the
-Laplace log marginal likelihood. `marginals = "gaussian"` skips the
-scans and uses the Gaussian's own marginals \\N(\tilde\vartheta_j,
+Laplace log marginal likelihood. `marginal_method = "gaussian"` skips
+the scans and uses the Gaussian's own marginals \\N(\tilde\vartheta_j,
 \Omega\_{jj})\\, centred at the VB mean (or at the mode when
 `vb_correction = "none"`);
 [`sampling()`](https://haziqj.ml/inlavanilla/reference/sampling.md) then
 draws from the joint Gaussian. So
-`vb_correction = "none", marginals = "gaussian"` is the Laplace
-approximation alone, and `marginals = "gaussian"` alone is the Laplace
-approximation with the VB correction.
+`vb_correction = "none", marginal_method = "gaussian"` is the Laplace
+approximation alone, and `marginal_method = "gaussian"` alone is the
+Laplace approximation with the VB correction.
 
 ## Usage
 
@@ -47,16 +47,18 @@ inla_vanilla(
   hess = NULL,
   ...,
   vb_correction = c("onestep", "full", "none"),
-  marginals = c("skewnorm", "gaussian"),
+  marginal_method = c("skewnorm", "gaussian"),
   marginal_scan = c("linear", "exact", "laplace", "plain"),
-  tk_fallback = FALSE,
+  marginal_laplace_fallback = FALSE,
   transform = TRUE,
   cores = NULL,
   verbose = FALSE,
   silent = FALSE,
   control = list(),
   vb = NULL,
-  width = NULL
+  width = NULL,
+  marginals = NULL,
+  tk_fallback = NULL
 )
 ```
 
@@ -94,12 +96,13 @@ inla_vanilla(
   Further arguments passed to `logpost`, `grad` and `hess`, such as the
   data. As in [`stats::nlminb()`](https://rdrr.io/r/stats/nlminb.html),
   they come after the gradient and the Hessian, and the arguments after
-  them (`vb_correction`, `marginals`, `marginal_scan`, `tk_fallback`,
-  `transform`, `cores`, `verbose`, `silent`, `control`, and the
-  deprecated `vb` and `width`) must be given by their full names, so
-  data arguments cannot partially match them. A data argument cannot
-  take one of those names. The arguments before them can be matched, as
-  in [`nlminb()`](https://rdrr.io/r/stats/nlminb.html): a data argument
+  them (`vb_correction`, `marginal_method`, `marginal_scan`,
+  `marginal_laplace_fallback`, `transform`, `cores`, `verbose`,
+  `silent`, `control`, and the deprecated `vb`, `width`, `marginals` and
+  `tk_fallback`) must be given by their full names, so data arguments
+  cannot partially match them. A data argument cannot take one of those
+  names. The arguments before them can be matched, as in
+  [`nlminb()`](https://rdrr.io/r/stats/nlminb.html): a data argument
   named `g` or `gr` would be taken as `grad`, and one named `h` or `he`
   as `hess`, so give it a longer name.
 
@@ -112,7 +115,7 @@ inla_vanilla(
   likelihood, and the skew-normal means are checked against it (see
   [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)).
 
-- marginals:
+- marginal_method:
 
   The marginal of each parameter: `"skewnorm"` (the default) fits a
   skew-normal to a scan of the log-posterior; `"gaussian"` uses the
@@ -154,7 +157,7 @@ inla_vanilla(
   scan (`"plain"` leaves out the volume correction's rounding error).
   Abbreviations work. Ignored for Gaussian marginals.
 
-- tk_fallback:
+- marginal_laplace_fallback:
 
   Logical. Rescan with `marginal_scan = "laplace"` every parameter whose
   `ridge_bend` is flagged (above 0.25, see
@@ -211,6 +214,16 @@ inla_vanilla(
   with the values `"trace"` (now `"linear"`), `"cmp"` (now `"exact"`)
   and `"tk"` (now `"laplace"`). It still works, with a warning.
 
+- marginals:
+
+  Deprecated: the name of `marginal_method` up to inlavanilla 26.12.04,
+  as in INLAvaan. It still works, with a warning.
+
+- tk_fallback:
+
+  Deprecated: the name of `marginal_laplace_fallback` up to inlavanilla
+  26.12.04. It still works, with a warning.
+
 ## Value
 
 An object of class `inla_vanilla`, with methods for
@@ -240,12 +253,13 @@ is a list holding, among other things:
 - `sn`: the skew-normal parameters `xi`, `omega` and `alpha` per
   parameter (with `alpha = 0` for Gaussian marginals).
 
-- `vb_correction`, `marginals`, `marginal_scan`, `tk_fallback`, `cores`,
-  `verbose`, `silent`: the settings the fit used (`marginal_scan` is
-  `NA` for Gaussian marginals).
+- `vb_correction`, `marginal_method`, `marginal_scan`,
+  `marginal_laplace_fallback`, `cores`, `verbose`, `silent`: the
+  settings the fit used (`marginal_scan` is `NA` for Gaussian
+  marginals).
 
-- `fallback`: the parameters that `tk_fallback` rescanned with
-  `marginal_scan = "laplace"` (empty when there were none).
+- `fallback`: the parameters that `marginal_laplace_fallback` rescanned
+  with `marginal_scan = "laplace"` (empty when there were none).
 
 - `logml`: the log marginal likelihood, and `logml_laplace` its Laplace
   part.
@@ -403,9 +417,9 @@ under 1% at n = 200. The `ridge_bend` diagnostic of
 [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)
 flags this narrowing where it predicts about 10% or more. By default
 (`marginal_scan = "linear"`) this is the scan of INLAvaan;
-`marginal_scan = "laplace"`, or `tk_fallback = TRUE` for the flagged
-parameters only, removes the narrowing at a higher cost (see the section
-on the scans).
+`marginal_scan = "laplace"`, or `marginal_laplace_fallback = TRUE` for
+the flagged parameters only, removes the narrowing at a higher cost (see
+the section on the scans).
 
 A skew-normal also cannot follow a tail heavier than a Gaussian's. In a
 structural equation model with 39 parameters and n = 75, the data could
@@ -457,13 +471,14 @@ four levels that each remove one error:
   predicts.
 
 The skew-normal is fitted to the corrected heights in the same way for
-all four, on the same grid. `tk_fallback = TRUE` keeps the cheap scan
-for every parameter but those whose ridge bend is flagged, and rescans
-those with `"laplace"`. In `fit$diagnostics$marginals`, `marginal_scan`
-gives the scan each parameter used and `gamma1` the slope of its width
-term at the mode (for `"exact"` and `"laplace"`, a central difference
-across the mode, and `NA` for `"plain"`). The ridge bend of a parameter
-scanned with `"laplace"` is still reported, but not flagged.
+all four, on the same grid. `marginal_laplace_fallback = TRUE` keeps the
+cheap scan for every parameter but those whose ridge bend is flagged,
+and rescans those with `"laplace"`. In `fit$diagnostics$marginals`,
+`marginal_scan` gives the scan each parameter used and `gamma1` the
+slope of its width term at the mode (for `"exact"` and `"laplace"`, a
+central difference across the mode, and `NA` for `"plain"`). The ridge
+bend of a parameter scanned with `"laplace"` is still reported, but not
+flagged.
 
 ## Gradients and Hessians
 
@@ -499,7 +514,7 @@ handful of parameters the marginals are the slowest stage, along with
 the VB correction under `vb_correction = "full"`.
 `vb_correction = "none"` skips the VB correction (and its term in the
 log marginal likelihood), and the skew-normal marginals do not depend on
-it; `marginals = "gaussian"` saves the calls of the scans.
+it; `marginal_method = "gaussian"` saves the calls of the scans.
 
 `hess` is optional too, and needs `grad`, as in
 [`stats::nlminb()`](https://rdrr.io/r/stats/nlminb.html). With it,
@@ -797,11 +812,11 @@ logpost <- function(theta) {
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0))
 #> ✔ Found the posterior mode in 10 iterations    [2ms]
 #> ✔ Applied VB mean correction; max |δ| = 0.25σ  [1ms]
-#> ✔ Fitted 2 skew-normal posterior marginals     [4ms]
+#> ✔ Fitted 2 skew-normal posterior marginals     [5ms]
 fit
-#> ── INLAvanilla v26.12.04.9000 ───────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.04 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -66.38 · Converged in 10 iterations (11ms)
+#> Log marginal likelihood: -66.38 · Converged in 10 iterations (12ms)
 #> 
 #>           Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 mu     5.159  0.327  4.517  5.159  5.800  5.159
@@ -828,7 +843,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #> ℹ 2 parameters: mu and log_sigma
 #>   Derivatives by finite differences of logpost
 #>   logpost at init -481.47
-#> ✔ Found the posterior mode in 10 iterations    [1ms]
+#> ✔ Found the posterior mode in 10 iterations    [2ms]
 #>   nlminb: relative convergence (4), after 10 iterations (14 function and 26
 #>     gradient evaluations)
 #>   logpost at the mode -65.06, whitened gradient 9e-08σ, Newton step 9e-08σ
@@ -855,7 +870,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   ! marks what summary() flags: NMAD > 0.1, ridge bend > 0.25, heavy tails,
 #>     unscanned mass > 0.05
 #>   68 logpost calls
-#> ℹ Done: 159 logpost calls in 24ms
+#> ℹ Done: 159 logpost calls in 25ms
 
 # Nothing printed, as in a simulation; any warnings are kept in the fit
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), silent = TRUE)
