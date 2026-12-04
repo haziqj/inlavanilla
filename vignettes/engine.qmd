@@ -428,7 +428,9 @@ round(core$sn, 3)
 
 ### What it prints and signals
 
-The core prints a line as each stage ends, as messages. `silent = TRUE` prints
+The core prints a line as each stage ends, as messages, written where cli
+writes its own (stdout in an interactive session, stderr otherwise).
+`silent = TRUE` prints
 nothing, and `verbose = TRUE` adds the details of each stage. Its colours come
 from a theme of five roles (see `?vanilla_theme`). Your users change them with
 an option named after your package, such as `options(mypkg.theme = c(accent =

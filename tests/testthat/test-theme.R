@@ -2,7 +2,8 @@ test_that("vanilla_theme() gives the default theme and changes roles", {
   old <- options(inlavanilla.theme = NULL)
   on.exit(options(old), add = TRUE)
   theme <- vanilla_theme()
-  expect_named(theme, c("accent", "muted", "ok", "warn", "fail"))
+  expect_named(theme, c("accent", "muted", "ok", "warn", "fail", "stage"))
+  expect_equal(theme[["stage"]], "bold")
   expect_equal(theme[["accent"]], "#B5772E")
   expect_equal(theme[["muted"]], "grey")
   blue <- vanilla_theme(accent = "steelblue")
@@ -67,4 +68,41 @@ test_that("the option inlavanilla.theme colours the progress lines", {
     paste0(open_of("#B5772E"), "2"),
     fixed = TRUE
   )
+})
+
+test_that("stage lines are bold by default, and messages that can be muffled", {
+  old <- options(
+    cli.num_colors = 256,
+    cli.progress_show_after = Inf,
+    inlavanilla.theme = NULL
+  )
+  on.exit(options(old), add = TRUE)
+  lp <- function(theta) sum(stats::dnorm(theta, c(1, 2), 1, log = TRUE))
+  expect_silent(suppressMessages(inla_vanilla(lp, c(0, 0))))
+  msgs <- character()
+  withCallingHandlers(
+    inla_vanilla(lp, c(0, 0)),
+    message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    }
+  )
+  bold <- sub("x.*", "", cli::style_bold("x"))
+  expect_match(
+    msgs,
+    paste0(bold, "Found the posterior mode"),
+    fixed = TRUE,
+    all = FALSE
+  )
+
+  options(inlavanilla.theme = c(stage = "none"))
+  msgs <- character()
+  withCallingHandlers(
+    inla_vanilla(lp, c(0, 0)),
+    message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_no_match(paste(msgs, collapse = ""), bold, fixed = TRUE)
 })

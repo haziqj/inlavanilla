@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme.R
 \name{vanilla_theme}
 \alias{vanilla_theme}
-\title{Colours of the console output}
+\title{Colours and styles of the console output}
 \usage{
 vanilla_theme(...)
 }
@@ -13,8 +13,8 @@ vanilla_theme(...)
 A named character vector with the colour of each role.
 }
 \description{
-The progress lines, \code{print()}, \code{summary()} and the diagnostics of a fit use
-five colours, one for each role:
+The progress lines, \code{print()}, \code{summary()} and the diagnostics of a fit
+take their colours and styles from a theme, one for each role:
 \itemize{
 \item \code{accent}: the rules, the values to read first (such as the number of
 iterations and the log marginal likelihood), and the i symbol.
@@ -22,14 +22,16 @@ iterations and the log marginal likelihood), and the i symbol.
 and the leading zeros of tables.
 \item \code{ok}, \code{warn} and \code{fail}: the tick, the ! and the cross, flagged cells,
 and a fit that did not converge.
+\item \code{stage}: the text of the line that ends each stage of a fit.
 }
 
 The default theme is vanilla: an amber accent, the amber of a cured
-vanilla pod, with cli's grey, green, yellow and red. To change colours, set
-the option \code{inlavanilla.theme} to the roles to change. The others keep
-their default. Each colour is a colour name, a hex code or anything else
-that \code{\link[cli:make_ansi_style]{cli::make_ansi_style()}} takes, and the console shows the nearest
-colour it has.
+vanilla pod, with cli's grey, green, yellow and red, and the stage lines in
+bold. To change the theme, set the option \code{inlavanilla.theme} to the roles
+to change. The others keep their default. Each value is a colour name, a hex
+code, a style such as \code{"bold"} or \code{"italic"}, or anything else that
+\code{\link[cli:make_ansi_style]{cli::make_ansi_style()}} takes, and \code{"none"} leaves the text as it is. The
+console shows the nearest colour it has.
 
 \code{vanilla_theme()} returns the theme in use, with the changes given in \code{...}
 on top. Use it to see the colours, or to build a value for the option.
