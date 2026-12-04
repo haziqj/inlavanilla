@@ -33,7 +33,7 @@ model-specific:
 4.  **Gaussian copula draws** for any function of the parameters.
 
 Stages 2 and 3 are optional and independent: `vb_correction = "none"`
-skips the VB correction, and `marginals = "gaussian"` keeps the Gaussian
+skips the VB correction, and `marginal_method = "gaussian"` keeps the Gaussian
 marginals instead of scanning for skew-normal ones. With both, you get
 the Laplace approximation alone.
 
