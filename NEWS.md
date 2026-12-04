@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.12.04
 
 * Two arguments of `inla_vanilla()` are renamed, so that they have the names
   they have in INLAvaan: `marginals` is now `marginal_method`, and
@@ -11,9 +11,6 @@
   "One-step check flagged, so the VB equation was solved instead". It used to
   be added to the end of the stage line, which then ran past the width of the
   console.
-
-# inlavanilla 26.12.04
-
 * The colours of the output come from a theme, which users can change. The
   new `vanilla_theme()` shows its six roles (`accent`, `muted`, `ok`, `warn`,
   `fail`, and `stage`, the style of the stage lines), and the option
