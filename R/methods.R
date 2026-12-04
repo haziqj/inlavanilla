@@ -3,8 +3,8 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
   cli::cat_rule(
     width = out_width(),
     left = header_title(x$version),
-    right = cli::col_grey(method_label(is_gaussian(x), vb_setting(x))),
-    line_col = vanilla_hex
+    right = col_muted(method_label(is_gaussian(x), vb_setting(x))),
+    line_col = theme_colour("accent")
   )
   cli::cat_line()
   dg <- diagnostics_internal(
@@ -283,8 +283,8 @@ print.summary.inla_vanilla <- function(x, digits = 3, ...) {
   cli::cat_rule(
     width = out_width(),
     left = header_title(x$version, "summary"),
-    right = cli::col_grey(method_label(is_gaussian(x), x$vb_method)),
-    line_col = vanilla_hex
+    right = col_muted(method_label(is_gaussian(x), x$vb_method)),
+    line_col = theme_colour("accent")
   )
   cli::cat_line()
   # The fit, then its parameters, then how far to trust them. The fit is the
@@ -300,14 +300,14 @@ print.summary.inla_vanilla <- function(x, digits = 3, ...) {
   tm <- x$timing
   cat_headline(x$logml, 3, flags, opt$iterations, tm[["total"]])
   if (has_vb) {
-    cat_wrap(cli::col_grey(
+    cat_wrap(col_muted(
       "Laplace ",
       format(round(x$logml_laplace, 3), nsmall = 3),
       " + VB term ",
       format(signif(x$logml - x$logml_laplace, 2))
     ))
   }
-  cat_wrap(cli::col_grey(
+  cat_wrap(col_muted(
     format_calls(
       x$counts[["logpost"]],
       x$counts[["grad"]],
@@ -931,7 +931,7 @@ cat_table <- function(
     styled[, j] <- col$styled
   }
   if (!is.null(flag)) {
-    styled[flag] <- cli::col_red(cells[flag])
+    styled[flag] <- col_fail(cells[flag])
   }
   heads <- colnames(tab)
   widths <- pmax(nchar(heads), apply(nchar(cells), 2, max))
@@ -944,7 +944,7 @@ cat_table <- function(
   if (rowid) {
     ids <- formatC(seq_len(nrow(tab)), width = nchar(nrow(tab)))
     rn <- paste(ids, rn)
-    rn_styled <- paste(cli::col_grey(ids), rn_styled)
+    rn_styled <- paste(col_muted(ids), rn_styled)
   }
   rw <- max(nchar(rn))
   pad <- function(s, w) {
@@ -1091,7 +1091,7 @@ align_digits <- function(neg, lhs, rhs, n_plain) {
   pad_l <- strrep(" ", max(nchar(int)) - nchar(int))
   pad_r <- strrep(" ", max(nchar(rhs)) - nchar(rhs))
   plain <- paste0(pad_l, int, rhs, pad_r)
-  grey <- cli::col_grey
+  grey <- col_muted
   styled <- character(n)
   for (k in seq_len(n)) {
     if (lhs[k] == "0" && grepl("[1-9]", rhs[k])) {
@@ -1125,13 +1125,13 @@ align_digits <- function(neg, lhs, rhs, n_plain) {
 cat_headline <- function(logml, digits, flags, iterations, secs) {
   value <- paste0(
     cli::style_bold("Log marginal likelihood: "),
-    col_vanilla(format(round(logml, digits), nsmall = digits))
+    col_accent(format(round(logml, digits), nsmall = digits))
   )
   its <- plural(iterations, "iteration")
   conv <- if (flags[["mode"]]) {
-    cli::col_yellow(paste("Not converged after", its))
+    col_warn(paste("Not converged after", its))
   } else if (flags[["vb_step"]]) {
-    cli::col_yellow("Not converged: VB did not settle")
+    col_warn("Not converged: VB did not settle")
   } else {
     paste("Converged in", its)
   }
@@ -1149,7 +1149,7 @@ cat_headline <- function(logml, digits, flags, iterations, secs) {
 # A section heading, as cli's level-two headings look ("-- Title --", drawn
 # with box-drawing lines), and a blank line under it.
 cat_heading <- function(title) {
-  line <- col_vanilla(strrep(cli::symbol$line, 2))
+  line <- col_accent(strrep(cli::symbol$line, 2))
   cli::cat_line(line, " ", cli::style_bold(title), " ", line)
   cli::cat_line()
 }
@@ -1157,10 +1157,10 @@ cat_heading <- function(title) {
 cat_status <- function(type, msg, .envir = parent.frame()) {
   sym <- switch(
     type,
-    ok = cli::col_green(cli::symbol$tick),
-    warn = cli::col_yellow("!"),
-    fail = cli::col_red(cli::symbol$cross),
-    info = col_vanilla(cli::symbol$info)
+    ok = col_ok(cli::symbol$tick),
+    warn = col_warn("!"),
+    fail = col_fail(cli::symbol$cross),
+    info = col_accent(cli::symbol$info)
   )
   cat_wrap(paste(sym, cli::format_inline(msg, .envir = .envir)), exdent = 2)
 }

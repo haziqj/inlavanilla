@@ -429,7 +429,13 @@ round(core$sn, 3)
 ### What it prints and signals
 
 The core prints a line as each stage ends, as messages. `silent = TRUE` prints
-nothing, and `verbose = TRUE` adds the details of each stage. Its errors and
+nothing, and `verbose = TRUE` adds the details of each stage. Its colours come
+from a theme of five roles (see `?vanilla_theme`). Your users change them with
+an option named after your package, such as `options(mypkg.theme = c(accent =
+"steelblue"))`, and you can give your package its own default by setting that
+option in `.onLoad()` when it is not set. Style your own output with
+`col_accent()`, `col_muted()`, `col_ok()`, `col_warn()` and `col_fail()` to
+follow the same theme. Its errors and
 warnings have the classes `inlavanilla_error` and `inlavanilla_warning`, and
 `warning_text(w)` gives the text of a warning without colours or line breaks.
 The engine raises them with

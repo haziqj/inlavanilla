@@ -1,0 +1,70 @@
+test_that("vanilla_theme() gives the default theme and changes roles", {
+  old <- options(inlavanilla.theme = NULL)
+  on.exit(options(old), add = TRUE)
+  theme <- vanilla_theme()
+  expect_named(theme, c("accent", "muted", "ok", "warn", "fail"))
+  expect_equal(theme[["accent"]], "#B5772E")
+  expect_equal(theme[["muted"]], "grey")
+  blue <- vanilla_theme(accent = "steelblue")
+  expect_equal(blue[["accent"]], "steelblue")
+  expect_equal(blue[names(blue) != "accent"], theme[names(theme) != "accent"])
+})
+
+test_that("vanilla_theme() refuses unknown roles and unnamed colours", {
+  expect_error(
+    vanilla_theme(foo = "red"),
+    "not a role",
+    class = "inlavanilla_error"
+  )
+  expect_error(
+    vanilla_theme("red"),
+    "named by its role",
+    class = "inlavanilla_error"
+  )
+  expect_error(
+    vanilla_theme(accent = 1),
+    "named by its role",
+    class = "inlavanilla_error"
+  )
+})
+
+test_that("the option inlavanilla.theme colours the progress lines", {
+  old <- options(
+    cli.num_colors = 256,
+    cli.progress_show_after = Inf,
+    inlavanilla.theme = NULL
+  )
+  on.exit(options(old), add = TRUE)
+  lp <- function(theta) sum(stats::dnorm(theta, c(1, 2), 1, log = TRUE))
+  lines_of <- function() {
+    msgs <- character()
+    withCallingHandlers(
+      inla_vanilla(lp, c(0, 0)),
+      message = function(m) {
+        msgs <<- c(msgs, conditionMessage(m))
+        invokeRestart("muffleMessage")
+      }
+    )
+    msgs
+  }
+  open_of <- function(colour) sub("x.*", "", cli::make_ansi_style(colour)("x"))
+
+  out <- lines_of()
+  expect_match(out, paste0(open_of("grey"), "["), fixed = TRUE, all = FALSE)
+  expect_match(out, paste0(open_of("#B5772E"), "2"), fixed = TRUE, all = FALSE)
+
+  options(inlavanilla.theme = c(accent = "steelblue", muted = "#666666"))
+  out <- lines_of()
+  expect_match(out, paste0(open_of("#666666"), "["), fixed = TRUE, all = FALSE)
+  expect_match(
+    out,
+    paste0(open_of("steelblue"), "2"),
+    fixed = TRUE,
+    all = FALSE
+  )
+  expect_no_match(
+    paste(out, collapse = ""),
+    paste0(open_of("#B5772E"), "2"),
+    fixed = TRUE
+  )
+})

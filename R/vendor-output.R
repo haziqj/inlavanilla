@@ -1,6 +1,6 @@
 # The output of use_vanilla() and vanilla_status(): cli messages, as usethis
 # prints them, so that suppressMessages() silences them. They are wrapped to
-# out_width(), and the i symbol has the package's colour, vanilla_hex.
+# out_width(), and the i symbol has the accent colour of the theme.
 
 # The cli theme: the i symbol in vanilla, a checkbox for the "_" bullets (the
 # list of what is still to do), a plain bullet for "*", and level-two
@@ -8,7 +8,7 @@
 vendor_theme <- function() {
   list(
     ".bullets .bullet-i" = list(
-      before = function(x) paste0(col_vanilla(cli::symbol$info), " ")
+      before = function(x) paste0(col_accent(cli::symbol$info), " ")
     ),
     ".bullets .bullet-_" = list(
       "text-exdent" = 2,
@@ -19,7 +19,7 @@ vendor_theme <- function() {
     ),
     h2 = list(
       fmt = function(x) {
-        line <- col_vanilla(strrep(cli::symbol$line, 2))
+        line <- col_accent(strrep(cli::symbol$line, 2))
         paste0(line, " ", cli::style_bold(x), " ", line)
       },
       "margin-top" = 1,

@@ -241,8 +241,8 @@ cat_transform_note <- function(tr, n = 4L, each = 5L) {
   }
   cat_wrap(
     paste0(
-      col_vanilla(cli::symbol$info),
-      cli::col_grey(" Natural scale: ", paste(items, collapse = sep), ".")
+      col_accent(cli::symbol$info),
+      col_muted(" Natural scale: ", paste(items, collapse = sep), ".")
     ),
     exdent = 2
   )
