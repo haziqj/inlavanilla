@@ -1588,7 +1588,7 @@ test_that("an unreached mode gives a warning, a flag and a yellow stage line", {
   # marked too; that it fell back to nlminb() is only reported
   expect_match(
     msgs,
-    "! VB mean correction, max shift [0-9.]+ SD \\(fallback optimiser\\)",
+    "! Applied VB mean correction; max \\|shift\\| = [0-9.]+ SD \\(fallback optimiser\\)",
     all = FALSE
   )
 })
@@ -1612,10 +1612,10 @@ test_that("a VB fallback with a small shift leaves the stage line unmarked", {
   expect_identical(fit$warnings, character())
   expect_match(
     msgs,
-    "v VB mean correction, max shift [0-9.]+ SD \\(fallback optimiser\\)",
+    "v Applied VB mean correction; max \\|shift\\| = [0-9.]+ SD \\(fallback optimiser\\)",
     all = FALSE
   )
-  expect_no_match(paste(msgs, collapse = ""), "! VB mean correction")
+  expect_no_match(paste(msgs, collapse = ""), "! Applied VB mean correction")
 })
 
 test_that("nlminb's false convergence at an exact mode gives no warning", {
@@ -1639,8 +1639,8 @@ test_that("nlminb's false convergence at an exact mode gives no warning", {
 test_that("by default each stage prints one line, and nothing else", {
   msgs <- capture_messages(fit <- inla_vanilla(lp_reg, init_reg))
   i_mode <- grep("Found the posterior mode in [0-9]+ iterations", msgs)
-  i_vb <- grep("VB mean correction, max shift", msgs)
-  i_sn <- grep("Fitted 2 skew-normal marginals", msgs)
+  i_vb <- grep("Applied VB mean correction; max", msgs)
+  i_sn <- grep("Fitted 2 skew-normal posterior marginals", msgs)
   expect_length(msgs, 3)
   expect_length(i_mode, 1)
   expect_length(i_vb, 1)
@@ -1664,11 +1664,14 @@ test_that("by default each stage prints one line, and nothing else", {
   ))
   expect_false(any(grepl("VB", msgs)))
   expect_length(msgs, 2)
-  expect_length(grep("Found the posterior mode|Fitted 2 skew-normal", msgs), 2)
+  expect_length(
+    grep("Found the posterior mode|Fitted 2 skew-normal posterior", msgs),
+    2
+  )
 
   # One parameter: singular
   msgs <- capture_messages(inla_vanilla(lp_gauss, c(a = 0.3)))
-  expect_match(msgs, "Fitted 1 skew-normal marginal\\b", all = FALSE)
+  expect_match(msgs, "Fitted 1 skew-normal posterior marginal\\b", all = FALSE)
 })
 
 test_that("progress bars follow the user's cli.progress_show_after", {
@@ -1768,8 +1771,8 @@ test_that("a running stage shows its sentence and the time, not a cli bar", {
   expect_length(formats, 4)
   lines <- c(
     paste0("Finding the posterior mode, ", pb_calls),
-    paste0("Applying the VB mean correction, ", pb_calls),
-    paste0("Fitting ", pb_item, " skew-normal marginals"),
+    paste0("Applying VB mean correction, ", pb_calls),
+    paste0("Fitting ", pb_item, " skew-normal posterior marginals"),
     "Differentiating loglik, {cli::pb_current}/{cli::pb_total} calls"
   )
   expect_true(all(mapply(grepl, lines, formats, fixed = TRUE)))
@@ -1998,7 +2001,7 @@ test_that("a VB correction that does not settle is flagged from end to end", {
   # The stage line is marked, and says so
   expect_match(
     msgs,
-    "^! VB mean correction, max shift .*, did not converge",
+    "^! Applied VB mean correction; max .*, did not converge",
     all = FALSE
   )
   expect_match(
@@ -2653,7 +2656,7 @@ test_that("printed output is plain ASCII unless the console shows UTF-8", {
       "-- INLAvanilla v[0-9.-]+ -+ Skew-normal \\+ one-step VB --",
       all = FALSE
     )
-    expect_match(out, "max shift [0-9.e-]+ SD", all = FALSE)
+    expect_match(out, "max \\|shift\\| = [0-9.e-]+ SD", all = FALSE)
     expect_match(out, "Largest shift [0-9.e-]+ SD", all = FALSE)
   })
   local({
@@ -2664,7 +2667,7 @@ test_that("printed output is plain ASCII unless the console shows UTF-8", {
       "\u2500 INLAvanilla v[0-9.-]+ \u2500+ Skew-normal",
       all = FALSE
     )
-    expect_match(out, "max shift [0-9.e-]+\u03c3", all = FALSE)
+    expect_match(out, "max \\|\u03b4\\| = [0-9.e-]+\u03c3", all = FALSE)
     expect_match(out, "Largest shift [0-9.e-]+\u03c3", all = FALSE)
   })
 })

@@ -86,14 +86,14 @@
         Hessian condition number #, in SD units (warning > 1e+08)
         Laplace log marginal likelihood #
         <n> logpost calls
-      v VB mean correction, max shift # SD [<time>]
+      v Applied VB mean correction; max |shift| = # SD [<time>]
         Fixed-point steps, largest over the parameters (SD): <steps>
         One-step check: contraction ratio #, slope along the step # at the mode and # at the step (passes below 1 in size)
         One step, accepted
         Largest shift # SD, for intercept (warning > 1 SD)
         KL term #, giving a log marginal likelihood of #
         <n> logpost calls
-      v Fitted 2 skew-normal marginals [<time>]
+      v Fitted 2 skew-normal posterior marginals [<time>]
                    Shape NMAD Ridge bend Tails Unscanned gamma1
         intercept # # # ok # #
         slope # # # ok # #
@@ -119,14 +119,14 @@
         Hessian condition number #, in SD units (warning > 1e+08)
         Laplace log marginal likelihood #
         <n> logpost and <n> grad calls
-      v VB mean correction, max shift # SD [<time>]
+      v Applied VB mean correction; max |shift| = # SD [<time>]
         Fixed-point steps, largest over the parameters (SD): <steps>
         One-step check: contraction ratio #, slope along the step # at the mode and # at the step (passes below 1 in size)
         One step, accepted
         Largest shift # SD, for intercept (warning > 1 SD)
         KL term #, giving a log marginal likelihood of #
         <n> grad calls
-      v Fitted 2 skew-normal marginals [<time>]
+      v Fitted 2 skew-normal posterior marginals [<time>]
                    Shape NMAD Ridge bend Tails Unscanned gamma1
         intercept # # # ok # #
         slope # # # ok # #
