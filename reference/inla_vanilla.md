@@ -795,13 +795,13 @@ logpost <- function(theta) {
 
 # The parameter named log_sigma is reported as sigma
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0))
-#> ✔ Found the posterior mode in 10 iterations      [2ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ    [0ms]
+#> ✔ Found the posterior mode in 10 iterations      [1ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ    [1ms]
 #> ✔ Fitted 2 skew-normal posterior marginals       [3ms]
 fit
 #> ── INLAvanilla v26.12.04.9000 ───────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -66.38 · Converged in 10 iterations (9ms)
+#> Log marginal likelihood: -66.38 · Converged in 10 iterations (10ms)
 #> 
 #>           Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 mu     5.159  0.327  4.517  5.159  5.800  5.159
@@ -828,7 +828,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #> ℹ 2 parameters: mu and log_sigma
 #>   Derivatives by finite differences of logpost
 #>   logpost at init -481.47
-#> ✔ Found the posterior mode in 10 iterations      [2ms]
+#> ✔ Found the posterior mode in 10 iterations      [1ms]
 #>   nlminb: relative convergence (4), after 10 iterations (14 function and 26
 #>     gradient evaluations)
 #>   logpost at the mode -65.06, whitened gradient 9e-08σ, Newton step 9e-08σ
@@ -840,7 +840,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   Hessian condition number 1, in SD units (warning > 1e+08)
 #>   Laplace log marginal likelihood -66.41
 #>   63 logpost calls
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ    [0ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ    [1ms]
 #>   Fixed-point steps, largest over the parameters (σ): 0.25
 #>   One-step check: contraction ratio 0.032, slope along the step -0.031 at
 #>     the mode and 0.029 at the step (passes below 1 in size)
@@ -855,7 +855,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   ! marks what summary() flags: NMAD > 0.1, ridge bend > 0.25, heavy tails,
 #>     unscanned mass > 0.05
 #>   68 logpost calls
-#> ℹ Done: 159 logpost calls in 20ms
+#> ℹ Done: 159 logpost calls in 21ms
 
 # Nothing printed, as in a simulation; any warnings are kept in the fit
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), silent = TRUE)

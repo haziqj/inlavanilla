@@ -51,7 +51,7 @@ fit <- inla_vanilla(logpost, init = c(log_rate = 0), silent = TRUE)
 fit
 #> ── INLAvanilla v26.12.04.9000 ───────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.35 · Converged in 7 iterations (16ms)
+#> Log marginal likelihood: -12.35 · Converged in 7 iterations (13ms)
 #> 
 #>          Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 rate  1.875  0.485  1.048  1.834  2.940  1.758

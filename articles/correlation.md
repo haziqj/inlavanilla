@@ -226,8 +226,8 @@ init <- c(
   setNames(rep(0, 36), paste0("atanh_z", rep(2:9, 1:8), sequence(1:8)))
 )
 fit <- inla_vanilla(logpost, init)
-#> ✔ Found the posterior mode in 34 iterations    [994ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.39σ  [989ms]
+#> ✔ Found the posterior mode in 34 iterations     [1.0s]
+#> ✔ Applied VB mean correction; max |δ| = 0.39σ   [1.1s]
 #> ✔ Fitted 54 skew-normal posterior marginals     [1.3s]
 ```
 

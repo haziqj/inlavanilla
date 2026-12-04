@@ -222,11 +222,11 @@ fit_inlavaan <- INLAvaan::asem(
   meanstructure = TRUE,
   verbose = FALSE
 )
-#> ✔ Found the posterior mode in 81 iterations [309ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.54σ [106ms]
-#> ✔ Fitted 39 skew-normal posterior marginals [431ms]
+#> ✔ Found the posterior mode in 81 iterations [328ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.54σ [111ms]
+#> ✔ Fitted 39 skew-normal posterior marginals [478ms]
 #> ⠙ Drawing from the posterior and summarising.
-#> ✔ Summarised 1000 draws from the posterior [315ms]
+#> ✔ Summarised 1000 draws from the posterior [318ms]
 #> ℹ Computed posterior fit measures: PPP, DIC.
 int <- INLAvaan::get_inlavaan_internal(fit_inlavaan)
 ```
@@ -291,8 +291,8 @@ skew-normal marginals:
 ``` r
 
 fit_r <- inla_vanilla(logpost_r, init, vb_correction = "none")
-#> ✔ Found the posterior mode in 82 iterations    [410ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [358ms]
+#> ✔ Found the posterior mode in 82 iterations    [424ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [360ms]
 fit_r$counts
 #> logpost    grad    hess 
 #>   11633       0       0
@@ -548,10 +548,10 @@ us_cpp <- time_per_call(function() logpost_cpp(init, Y), n = 10000)
 us_grad <- time_per_call(function() grad_cpp(init, Y), n = 10000)
 c(R = us_r, `C++` = us_cpp, `C++ gradient` = us_grad)
 #>            R          C++ C++ gradient 
-#>         53.0          4.9          5.5
+#>         53.0          5.4          5.6
 ```
 
-The C++ log-posterior is about 11 times faster than the R one, and the
+The C++ log-posterior is about 10 times faster than the R one, and the
 analytic gradient costs about the same as one log-posterior, where
 finite differences need 40.
 
@@ -563,9 +563,9 @@ the workspace, as `logpost_r()` does, and passes it to `logpost_cpp()`:
 
 lp_cpp <- function(theta) logpost_cpp(theta, Y)
 fit_cpp <- inla_vanilla(lp_cpp, init)
-#> ✔ Found the posterior mode in 82 iterations     [58ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.61σ   [44ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [107ms]
+#> ✔ Found the posterior mode in 82 iterations     [61ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.61σ   [47ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [113ms]
 ```
 
 It took 15,309 calls. In R, at 53 microseconds a call, these would take
@@ -576,9 +576,9 @@ same for `grad_cpp()`:
 
 gr_cpp <- function(theta) grad_cpp(theta, Y)
 fit <- inla_vanilla(lp_cpp, init, grad = gr_cpp)
-#> ✔ Found the posterior mode in 87 iterations      [6ms]
+#> ✔ Found the posterior mode in 87 iterations      [7ms]
 #> ✔ Applied VB mean correction; max |δ| = 0.54σ    [3ms]
-#> ✔ Fitted 39 skew-normal posterior marginals     [86ms]
+#> ✔ Fitted 39 skew-normal posterior marginals     [87ms]
 ```
 
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
@@ -591,12 +591,12 @@ Here neither does. The calls and times (in seconds) of the three fits:
 fits <- list(`R, no VB` = fit_r, `C++` = fit_cpp, `C++ and gradient` = fit)
 t(sapply(fits, function(f) c(f$counts, round(f$timing, 2))))
 #>                  logpost grad hess init laplace   vb marginals diagnostics
-#> R, no VB           11633    0    0    0    0.41 0.00      0.36           0
+#> R, no VB           11633    0    0    0    0.43 0.00      0.36           0
 #> C++                15309    0    0    0    0.06 0.05      0.11           0
 #> C++ and gradient    1127  559    0    0    0.01 0.00      0.09           0
 #>                  total
-#> R, no VB          0.77
-#> C++               0.21
+#> R, no VB          0.79
+#> C++               0.23
 #> C++ and gradient  0.10
 ```
 
@@ -666,9 +666,9 @@ load it.
 summary(fit)
 #> ── INLAvanilla v26.12.04.9000 summary ───────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1686.790 · Converged in 87 iterations (100ms)
+#> Log marginal likelihood: -1686.790 · Converged in 87 iterations (102ms)
 #> Laplace -1687.471 + VB term 0.68
-#> 1127 logpost and 559 grad calls: mode 7ms, VB 3ms, marginals 88ms
+#> 1127 logpost and 559 grad calls: mode 8ms, VB 4ms, marginals 88ms
 #> 
 #> ── Posterior marginals ──
 #> 
