@@ -65,9 +65,9 @@ logpost_pois <- function(theta) {
 
 init_pois <- setNames(numeric(ncol(X)), colnames(X))
 fit_pois <- inla_vanilla(logpost_pois, init_pois)
-#> ✔ Found the posterior mode in 29 iterations [21ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.025σ [34ms]
-#> ✔ Fitted 6 skew-normal posterior marginals [36ms]
+#> ✔ Found the posterior mode in 29 iterations     [17ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.025σ  [20ms]
+#> ✔ Fitted 6 skew-normal posterior marginals      [23ms]
 ```
 
 [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) takes the fit
@@ -85,7 +85,7 @@ loo_pois
 #> looic        485.9  30.0
 #> 
 #> ✔ Second-order expansion for every unit. Largest leverage k = 0.11, for
-#>   unit 39.
+#>   unit 45.
 ```
 
 `p_loo` is the effective number of parameters. Here it is about 21, for
@@ -247,7 +247,7 @@ time_loo <- system.time(loo(fit_nb, loglik_nb))
 
 c(refits = time_refit[["elapsed"]], loo = time_loo[["elapsed"]])
 #> refits    loo 
-#>  6.877  0.008
+#>  4.718  0.006
 c(refits = sum(elpd_refit), loo = loo_nb$estimates["elpd_loo", "Estimate"])
 #>    refits       loo 
 #> -202.6061 -202.1444
