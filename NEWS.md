@@ -1,5 +1,3 @@
-# inlavanilla (development version)
-
 # inlavanilla 26.12.04
 
 * The colours of the output come from a theme, which users can change. The
