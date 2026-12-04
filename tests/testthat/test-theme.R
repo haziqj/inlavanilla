@@ -106,3 +106,46 @@ test_that("stage lines are bold by default, and messages that can be muffled", {
   )
   expect_no_match(paste(msgs, collapse = ""), bold, fixed = TRUE)
 })
+
+test_that("the times of a fit's stage lines end in one column", {
+  old <- options(
+    cli.num_colors = 256,
+    cli.progress_show_after = Inf,
+    inlavanilla.theme = NULL,
+    width = 80
+  )
+  on.exit(options(old), add = TRUE)
+  lp <- function(theta) sum(stats::dnorm(theta, c(1, 2, 3), 1, log = TRUE))
+  msgs <- character()
+  withCallingHandlers(
+    inla_vanilla(lp, c(0, 0, 0)),
+    message = function(m) {
+      msgs <<- c(msgs, sub("\n$", "", conditionMessage(m)))
+      invokeRestart("muffleMessage")
+    }
+  )
+  done <- msgs[grepl("\\]$", cli::ansi_strip(msgs))]
+  expect_gte(length(done), 3L)
+  ends <- cli::ansi_nchar(done, type = "width")
+  width <- if (cli::is_utf8_output()) 44L else 50L
+  expect_equal(ends, rep(2L + width + 1L + 7L, length(done)))
+})
+
+test_that("a narrow console gets no padding", {
+  old <- options(
+    cli.num_colors = 1,
+    cli.progress_show_after = Inf,
+    cli.width = 40
+  )
+  on.exit(options(old), add = TRUE)
+  lp <- function(theta) sum(stats::dnorm(theta, c(1, 2), 1, log = TRUE))
+  msgs <- character()
+  withCallingHandlers(
+    inla_vanilla(lp, c(0, 0)),
+    message = function(m) {
+      msgs <<- c(msgs, sub("\n$", "", conditionMessage(m)))
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_match(msgs, "iterations \\[", all = FALSE)
+})
