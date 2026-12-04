@@ -49,7 +49,7 @@ this release there are 13 of them:
 | `vanilla-progress.R` | the progress lines |
 | `vanilla-utils.R` | finite differences, errors and warnings, and the checks of arguments |
 
-The method is that of INLAvaan (Jamil & Rue, 2026a, 2026b), with no latent
+The method is that of INLAvaan (Jamil & Rue, in press, 2026), with no latent
 field and nothing specific to a model. Everything that users of inlavanilla see, such as `inla_vanilla()`, its
 methods and its help pages, is in the other files of `R/`. The engine is
 internal code only: it exports nothing, has no roxygen and no S3 methods, and
@@ -774,11 +774,11 @@ leave-one-cluster-out cross-validation for multilevel Bayesian structural
 equation models* (arXiv:2609.00670 [stat.ME]). arXiv.
 <https://doi.org/10.48550/arXiv.2609.00670>
 
-Jamil, H., & Rue, H. (2026a). *Approximate Bayesian inference for structural
-equation models using integrated nested Laplace approximations*
-(arXiv:2603.25690 [stat.ME]). arXiv.
-<https://doi.org/10.48550/arXiv.2603.25690>
-
-Jamil, H., & Rue, H. (2026b). *Implementation and workflows for INLA-based
+Jamil, H., & Rue, H. (2026). *Implementation and workflows for INLA-based
 approximate Bayesian structural equation modelling* (arXiv:2604.00671
 [stat.CO]). arXiv. <https://doi.org/10.48550/arXiv.2604.00671>
+
+Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for structural
+equation models using integrated nested Laplace approximations.
+*Psychometrika*.
+<https://doi.org/10.48550/arXiv.2603.25690>

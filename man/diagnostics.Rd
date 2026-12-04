@@ -37,7 +37,7 @@ inlavanilla's own. The fit-time warning and the flags of
 \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} explains each check and the level at which it is
 flagged.
 
-Jamil and Rue (2026) use the VB shift and NMAD as fit diagnostics
+Jamil and Rue (in press) use the VB shift and NMAD as fit diagnostics
 (Sections 3.1 and 4.4), and the gap between the skew-normal and VB means
 (\code{mean_gap}) as an internal check (Section 5.1). The mode shift, the
 Hessian condition number and the unscanned mass come from INLAvaan's
@@ -208,9 +208,9 @@ diagnostics(fit)
 diagnostics(fit, type = "param")
 }
 \references{
-Jamil, H., & Rue, H. (2026). \emph{Approximate Bayesian inference for
+Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
 structural equation models using integrated nested Laplace
-approximations} (arXiv:2603.25690 [stat.ME]). arXiv.
+approximations. \emph{Psychometrika}.
 \url{https://doi.org/10.48550/arXiv.2603.25690}
 }
 \seealso{

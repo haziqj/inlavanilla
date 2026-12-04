@@ -71,8 +71,8 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #' Most of the checks are those of INLAvaan's `diagnostics()`, and
 #' [diagnostics()] returns them under the same names, two of them under the
 #' names INLAvaan will use from its version 0.4.0 (`hess_cond_cor`, and
-#' `unscanned_mass` for its `scan_end_mass`). Jamil and Rue (2026) use the VB
-#' shift and NMAD as fit diagnostics (Sections 3.1 and 4.4), and the gap between
+#' `unscanned_mass` for its `scan_end_mass`). Jamil and Rue (in press) use the
+#' VB shift and NMAD as fit diagnostics (Sections 3.1 and 4.4), and the gap between
 #' the skew-normal and VB means as an internal check (Section 5.1). The mode
 #' shift, the Hessian condition number and the unscanned mass come from
 #' INLAvaan's `diagnostics()`, not from the paper. `grad_gap`, `vb_step_sigma`,
@@ -108,7 +108,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #'   `logpost`). The VB correction is the shift of the Laplace Gaussian that
 #'   minimises its Kullback-Leibler divergence from the posterior, and a
 #'   large shift is a sign of a posterior far from that Gaussian (Jamil &
-#'   Rue, 2026, Section 3.1). It is flagged above 1 SD. `kld`, the
+#'   Rue, in press, Section 3.1). It is flagged above 1 SD. `kld`, the
 #'   Kullback-Leibler divergence between each Laplace Gaussian marginal and
 #'   its VB-shifted copy, is `vb_shift_sigma^2 / 2`, as in INLAvaan; it is
 #'   not flagged. When the fixed-point iteration hands over to the fallback
@@ -128,7 +128,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #'   furthest. The line also gives the step still to go where the solve
 #'   stopped, which is not flagged.
 #' * **Skew-normal fits.** `nmad`, the largest gap between the fitted and
-#'   the scanned density, relative to its peak (Jamil & Rue, 2026, Section
+#'   the scanned density, relative to its peak (Jamil & Rue, in press, Section
 #'   4.4), flagged above 0.1. `alpha` is the shape of the fitted skew-normal
 #'   marginal, on the unconstrained scale: zero is a Gaussian marginal, and
 #'   the sign gives the direction of the skew. It describes the marginal
@@ -137,7 +137,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #'   with the other skew-normal parameters.
 #' * **Volume correction.** `gamma1`, the slope added to the scanned
 #'   log-heights, per posterior SD along the scan, for the changing volume of
-#'   the other parameters (Jamil & Rue, 2026, Corollary 3.3). It is in
+#'   the other parameters (Jamil & Rue, in press, Corollary 3.3). It is in
 #'   `summary(fit)$diagnostics` and in the verbose output of the fit, not in
 #'   the printed table, and it is not flagged.
 #' * **Unscanned mass.** `unscanned_mass`, the mass each fitted skew-normal
@@ -150,7 +150,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #'   of the scan is still over 5% of its peak: the Laplace SD badly
 #'   understates a heavy tail there, and the skew-normal extrapolates it.
 #' * **Ridge bend.** Each parameter is scanned along the conditional mode
-#'   path (CMP) of the Laplace Gaussian (Jamil & Rue, 2026, Lemma 3.1), a
+#'   path (CMP) of the Laplace Gaussian (Jamil & Rue, in press, Lemma 3.1), a
 #'   straight line that is a first-order approximation to a possibly curved
 #'   ridge of high posterior density (Section 3.2.1). `ridge_bend` is the
 #'   log-density, in nats, that the straight scan misses at \eqn{\pm 2}
@@ -171,7 +171,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #' * **Mean gap.** `mean_gap`, the gap between the skew-normal mean and the
 #'   VB-corrected mean, in posterior SDs. Both recover the leading,
 #'   \eqn{O(n^{-1})} shift from the mode to the posterior mean, so they
-#'   agree to \eqn{O(n^{-2})} (Jamil & Rue, 2026, Proposition 3.4). A gap
+#'   agree to \eqn{O(n^{-2})} (Jamil & Rue, in press, Proposition 3.4). A gap
 #'   signals that the higher-order terms of that expansion about the mode
 #'   matter, or numerical error (Section 5.1). A gap above 0.1 SDs is
 #'   flagged: the posterior is far from Gaussian along that parameter, and
@@ -186,7 +186,7 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #' flags. Every level is a package default, chosen so that a healthy fit stays
 #' silent, and not a calibrated cut-off: a tripped check is a prompt to look
 #' again, and silence is not a certificate of accuracy. In the simulations of
-#' Jamil and Rue (2026, Section 4.4) the VB shift and NMAD track the loss of
+#' Jamil and Rue (in press, Section 4.4) the VB shift and NMAD track the loss of
 #' accuracy, and the paper reports a calibration of the expected error against
 #' them in its Supplementary Material.
 #'
@@ -235,9 +235,9 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #'   number of calls and the timing.
 #'
 #' @references
-#' Jamil, H., & Rue, H. (2026). *Approximate Bayesian inference for
+#' Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
 #' structural equation models using integrated nested Laplace
-#' approximations* (arXiv:2603.25690 \[stat.ME\]). arXiv.
+#' approximations. *Psychometrika*.
 #' <https://doi.org/10.48550/arXiv.2603.25690>
 #'
 #' @seealso [diagnostics()] for the diagnostics as numbers, under INLAvaan's

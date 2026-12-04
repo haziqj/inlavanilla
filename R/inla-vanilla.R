@@ -2,8 +2,8 @@
 #'
 #' @description
 #' Approximates the posterior of a parameter vector from its log density
-#' alone, using the approximation pipeline of INLAvaan (Jamil & Rue, 2026a,
-#' 2026b) with no latent field and nothing model-specific. The pipeline has
+#' alone, using the approximation pipeline of INLAvaan (Jamil & Rue, in press,
+#' 2026) with no latent field and nothing model-specific. The pipeline has
 #' four stages:
 #'
 #' 1. **Joint Gaussian (Laplace).** The posterior mode \eqn{\vartheta^*} and
@@ -135,7 +135,7 @@
 #' the other 37 were within 7% in SD. On the variance scale, where the tail
 #' near zero is compressed, the two were much closer: means 0.2 posterior SDs
 #' too high and SDs 10 to 15% too small. INLAvaan's marginals of this model
-#' are the same as inlavanilla's: Jamil and Rue (2026a, Section 4.4) find
+#' are the same as inlavanilla's: Jamil and Rue (in press, Section 4.4) find
 #' the same miss in the lower tail of a variance near zero, the boundary
 #' pile-up that a unimodal skew-normal cannot capture. No check is aimed at
 #' this. The `ridge_bend` diagnostic of [summary.inla_vanilla()] flagged one
@@ -157,7 +157,7 @@
 #' * `"plain"` leaves the width term out, and fits the heights alone.
 #' * `"linear"`, the default and INLAvaan's, linearises the width term,
 #'   \eqn{\gamma_j(t) \approx \gamma_j' t}{gamma_j(t) ~ gamma_j' t}, with
-#'   the slope from whitened differences of the gradient (Jamil & Rue, 2026a,
+#'   the slope from whitened differences of the gradient (Jamil & Rue, in press,
 #'   Corollary 3.3). Its difference from `"plain"` is the volume correction.
 #' * `"exact"` takes \eqn{\gamma_j(t)}{gamma_j(t)} exactly along the same
 #'   path. Its difference from `"linear"` is the error of the linearisation.
@@ -579,14 +579,14 @@
 #'     were none). They are recorded whether or not `silent` is `TRUE`.
 #'
 #' @references
-#' Jamil, H., & Rue, H. (2026a). *Approximate Bayesian inference for
-#' structural equation models using integrated nested Laplace
-#' approximations* (arXiv:2603.25690 \[stat.ME\]). arXiv.
-#' <https://doi.org/10.48550/arXiv.2603.25690>
-#'
-#' Jamil, H., & Rue, H. (2026b). *Implementation and workflows for INLA-based
+#' Jamil, H., & Rue, H. (2026). *Implementation and workflows for INLA-based
 #' approximate Bayesian structural equation modelling* (arXiv:2604.00671
 #' \[stat.CO\]). arXiv. <https://doi.org/10.48550/arXiv.2604.00671>
+#'
+#' Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
+#' structural equation models using integrated nested Laplace
+#' approximations. *Psychometrika*.
+#' <https://doi.org/10.48550/arXiv.2603.25690>
 #'
 #' Tierney, L., & Kadane, J. B. (1986). Accurate approximations for posterior
 #' moments and marginal densities. *Journal of the American Statistical
