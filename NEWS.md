@@ -1,5 +1,3 @@
-# inlavanilla (development version)
-
 # inlavanilla 26.12.04
 
 * The colours of the output come from a theme, which users can change. The
@@ -11,11 +9,10 @@
   row numbers is now cli's "grey", the grey of `cli::cli_progress_step()`,
   where it was the console's dark grey, and the text of each stage line is
   bold.
-* The times of the stage lines of a fit end in one column: the text is
-  padded to 44 columns (50 where the output cannot show UTF-8) and the time
-  is right-aligned. A longer line, such as one with a warning, is followed by
-  one space and its time, and a console narrower than the lines gets no
-  padding.
+* The times of the stage lines of a fit start in one column: the text is
+  padded to 44 columns (50 where the output cannot show UTF-8). A longer
+  line, such as one with a warning, is followed by one space and its time,
+  and a console narrower than the lines gets no padding.
 * The progress lines are printed as cli prints its messages: signalled as
   messages, so that `suppressMessages()` still silences them, and written to
   stdout in an interactive session and to stderr otherwise. They used to go
