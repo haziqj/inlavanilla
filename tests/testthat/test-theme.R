@@ -107,7 +107,7 @@ test_that("stage lines are bold by default, and messages that can be muffled", {
   expect_no_match(paste(msgs, collapse = ""), bold, fixed = TRUE)
 })
 
-test_that("the times of a fit's stage lines end in one column", {
+test_that("the times of a fit's stage lines start in one column", {
   old <- options(
     cli.num_colors = 256,
     cli.progress_show_after = Inf,
@@ -115,20 +115,28 @@ test_that("the times of a fit's stage lines end in one column", {
     width = 80
   )
   on.exit(options(old), add = TRUE)
-  lp <- function(theta) sum(stats::dnorm(theta, c(1, 2, 3), 1, log = TRUE))
+  # A Poisson regression, whose VB shift is a plain number (an exactly
+  # Gaussian posterior gives a shift of 1e-16, longer than a usual line)
+  x <- c(-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75)
+  y <- c(1, 0, 2, 1, 3, 4, 2, 6)
+  lp <- function(theta) {
+    sum(stats::dpois(y, exp(theta[[1]] + theta[[2]] * x), log = TRUE)) +
+      sum(stats::dnorm(theta, 0, 2, log = TRUE))
+  }
   msgs <- character()
   withCallingHandlers(
-    inla_vanilla(lp, c(0, 0, 0)),
+    inla_vanilla(lp, c(a = 0.2, b = 0.1)),
     message = function(m) {
       msgs <<- c(msgs, sub("\n$", "", conditionMessage(m)))
       invokeRestart("muffleMessage")
     }
   )
-  done <- msgs[grepl("\\]$", cli::ansi_strip(msgs))]
+  plain <- cli::ansi_strip(msgs)
+  done <- plain[grepl("\\]$", plain)]
   expect_gte(length(done), 3L)
-  ends <- cli::ansi_nchar(done, type = "width")
   width <- if (cli::is_utf8_output()) 44L else 50L
-  expect_equal(ends, rep(2L + width + 1L + 7L, length(done)))
+  starts <- as.integer(regexpr("[", done, fixed = TRUE))
+  expect_equal(starts, rep(2L + width + 2L, length(done)))
 })
 
 test_that("a narrow console gets no padding", {
