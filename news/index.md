@@ -1,5 +1,7 @@
 # Changelog
 
+## inlavanilla (development version)
+
 ## inlavanilla 26.12.04
 
 - The progress lines of the VB and marginals stages are reworded, to
