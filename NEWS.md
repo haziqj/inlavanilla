@@ -1,7 +1,18 @@
-# inlavanilla (development version)
-
 # inlavanilla 26.12.04
 
+* The colours of the output come from a theme, which users can change. The
+  new `vanilla_theme()` shows the colours of its five roles (`accent`,
+  `muted`, `ok`, `warn` and `fail`), and the option `inlavanilla.theme`
+  changes any of them, such as
+  `options(inlavanilla.theme = c(accent = "steelblue"))`. The default theme
+  is vanilla, as before, except that the muted grey of the times, details and
+  row numbers is now cli's "grey", the grey of `cli::cli_progress_step()`,
+  where it was the console's dark grey.
+* The interface for packages that copy the engine changes: the output
+  follows the option named after the host package, such as `INLAvaan.theme`,
+  and the host can style its own output with `col_accent()`, `col_muted()`,
+  `col_ok()`, `col_warn()` and `col_fail()`. `vanilla_hex` and
+  `col_vanilla()` are removed.
 * The progress lines of the VB and marginals stages are reworded, to match
   the past tense of the other lines. The VB line reads "Applied VB mean
   correction; max |δ| = 0.33σ" (with "|shift|" and " SD" where the output
