@@ -91,15 +91,15 @@ fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)
 # The whole fit
 timing(fit)
 #> total 
-#>  13ms 
+#>  23ms 
 
 # Every stage
 timing(fit, what = "all")
 #>        init     laplace          vb   marginals diagnostics       total 
-#>         1ms         1ms         0ms        10ms         1ms        13ms 
+#>         1ms         2ms         1ms        17ms         2ms        23ms 
 
 # Some stages
 timing(fit, what = c("vb", "marginals"))
 #>        vb marginals 
-#>       0ms      10ms 
+#>       1ms      17ms 
 ```
