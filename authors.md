@@ -15,16 +15,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/haziqj/inlavanilla/blob/v26.12.04/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/haziqj/inlavanilla/blob/main/DESCRIPTION)
 
 Jamil H (2026). *inlavanilla: INLA-Style Skew-Normal Marginals for Any
-Log-Posterior*. R package version 26.12.04,
+Log-Posterior*. R package version 26.12.04.9000,
 <https://haziqj.ml/inlavanilla/>.
 
     @Manual{,
       title = {inlavanilla: INLA-Style Skew-Normal Marginals for Any Log-Posterior},
       author = {Haziq Jamil},
       year = {2026},
-      note = {R package version 26.12.04},
+      note = {R package version 26.12.04.9000},
       url = {https://haziqj.ml/inlavanilla/},
     }
