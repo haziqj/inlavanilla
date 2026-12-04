@@ -795,13 +795,13 @@ logpost <- function(theta) {
 
 # The parameter named log_sigma is reported as sigma
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0))
-#> ✔ Found the posterior mode in 10 iterations    [3ms]
+#> ✔ Found the posterior mode in 10 iterations    [2ms]
 #> ✔ Applied VB mean correction; max |δ| = 0.25σ  [1ms]
-#> ✔ Fitted 2 skew-normal posterior marginals     [6ms]
+#> ✔ Fitted 2 skew-normal posterior marginals     [5ms]
 fit
 #> ── INLAvanilla v26.12.04 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -66.38 · Converged in 10 iterations (15ms)
+#> Log marginal likelihood: -66.38 · Converged in 10 iterations (13ms)
 #> 
 #>           Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 mu     5.159  0.327  4.517  5.159  5.800  5.159
@@ -831,8 +831,8 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #> ✔ Found the posterior mode in 10 iterations    [1ms]
 #>   nlminb: relative convergence (4), after 10 iterations (14 function and 26
 #>     gradient evaluations)
-#>   logpost at the mode -65.06, whitened gradient 8.8e-08σ, Newton step
-#>     8.8e-08σ (warning > 0.1σ)
+#>   logpost at the mode -65.06, whitened gradient 9e-08σ, Newton step 9e-08σ
+#>     (warning > 0.1σ)
 #>   Hessian by second differences of logpost: 6 calls, and 12 more to set the
 #>     steps
 #>   Posterior correlation matrix: largest correlation -0.0042 (mu,
@@ -855,7 +855,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   ! marks what summary() flags: NMAD > 0.1, ridge bend > 0.25, heavy tails,
 #>     unscanned mass > 0.05
 #>   68 logpost calls
-#> ℹ Done: 159 logpost calls in 33ms
+#> ℹ Done: 159 logpost calls in 25ms
 
 # Nothing printed, as in a simulation; any warnings are kept in the fit
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), silent = TRUE)
