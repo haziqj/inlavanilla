@@ -222,11 +222,11 @@ fit_inlavaan <- INLAvaan::asem(
   meanstructure = TRUE,
   verbose = FALSE
 )
-#> ✔ Found the posterior mode in 81 iterations [398ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.54σ [144ms]
-#> ✔ Fitted 39 skew-normal posterior marginals [704ms]
+#> ✔ Found the posterior mode in 81 iterations    [389ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.54σ  [183ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [645ms]
 #> ⠙ Drawing from the posterior and summarising.
-#> ✔ Summarised 1000 draws from the posterior [420ms]
+#> ✔ Summarised 1000 draws from the posterior     [512ms]
 #> ℹ Computed posterior fit measures: PPP, DIC.
 int <- INLAvaan::get_inlavaan_internal(fit_inlavaan)
 ```
@@ -280,7 +280,7 @@ time_per_call <- function(f, n) {
 }
 us_r <- time_per_call(function() logpost_r(init), n = 1000)
 us_r
-#> [1] 70
+#> [1] 107
 ```
 
 With `vb_correction = "none"`,
@@ -291,14 +291,14 @@ skew-normal marginals:
 ``` r
 
 fit_r <- inla_vanilla(logpost_r, init, vb_correction = "none")
-#> ✔ Found the posterior mode in 82 iterations    [596ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [489ms]
+#> ✔ Found the posterior mode in 83 iterations    [893ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [684ms]
 fit_r$counts
 #> logpost    grad    hess 
-#>   11633       0       0
+#>   11784       0       0
 ```
 
-These two stages take 11,633 calls. The VB correction would add \\(m +
+These two stages take 11,784 calls. The VB correction would add \\(m +
 1)(m + 2) = 1{,}640\\ calls: without a gradient it takes the expected
 gradient from values of `logpost` alone. We come back to the cost of a
 full fit below.
@@ -505,7 +505,7 @@ points <- c(
   replicate(4, init + rnorm(39, sd = 0.3), simplify = FALSE)
 )
 vapply(points, function(th) logpost_cpp(th, Y) - logpost_r(th), 0)
-#> [1] -6.821210e-13 -2.273737e-13  0.000000e+00  0.000000e+00 -2.273737e-13
+#> [1] -6.821210e-13  2.273737e-13  0.000000e+00  0.000000e+00 -2.273737e-13
 #> [6] -4.547474e-13
 max(abs(loglik_cpp(theta_inlavaan, Y) - loglik_r(theta_inlavaan)))
 #> [1] 7.105427e-15
@@ -534,7 +534,7 @@ vapply(
   },
   0
 )
-#> [1] 1.461419e-08 2.069541e-08 9.214641e-09 7.379459e-09 5.716760e-09
+#> [1] 1.461419e-08 2.478701e-08 9.214641e-09 7.379459e-09 5.716760e-09
 #> [6] 6.734287e-09
 ```
 
@@ -548,10 +548,10 @@ us_cpp <- time_per_call(function() logpost_cpp(init, Y), n = 10000)
 us_grad <- time_per_call(function() grad_cpp(init, Y), n = 10000)
 c(R = us_r, `C++` = us_cpp, `C++ gradient` = us_grad)
 #>            R          C++ C++ gradient 
-#>         70.0          7.3          7.3
+#>        107.0          9.1          9.4
 ```
 
-The C++ log-posterior is about 10 times faster than the R one, and the
+The C++ log-posterior is about 12 times faster than the R one, and the
 analytic gradient costs about the same as one log-posterior, where
 finite differences need 40.
 
@@ -563,22 +563,22 @@ the workspace, as `logpost_r()` does, and passes it to `logpost_cpp()`:
 
 lp_cpp <- function(theta) logpost_cpp(theta, Y)
 fit_cpp <- inla_vanilla(lp_cpp, init)
-#> ✔ Found the posterior mode in 82 iterations     [81ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.61σ   [63ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [139ms]
+#> ✔ Found the posterior mode in 79 iterations    [109ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.61σ  [91ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [184ms]
 ```
 
-It took 15,309 calls. In R, at 70 microseconds a call, these would take
-about 1.1 seconds. With the gradient, through `gr_cpp()`, which does the
+It took 14,995 calls. In R, at 107 microseconds a call, these would take
+about 1.6 seconds. With the gradient, through `gr_cpp()`, which does the
 same for `grad_cpp()`:
 
 ``` r
 
 gr_cpp <- function(theta) grad_cpp(theta, Y)
 fit <- inla_vanilla(lp_cpp, init, grad = gr_cpp)
-#> ✔ Found the posterior mode in 87 iterations      [9ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.54σ    [4ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [108ms]
+#> ✔ Found the posterior mode in 89 iterations    [12ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.54σ  [5ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [141ms]
 ```
 
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
@@ -591,13 +591,13 @@ Here neither does. The calls and times (in seconds) of the three fits:
 fits <- list(`R, no VB` = fit_r, `C++` = fit_cpp, `C++ and gradient` = fit)
 t(sapply(fits, function(f) c(f$counts, round(f$timing, 2))))
 #>                  logpost grad hess init laplace   vb marginals diagnostics
-#> R, no VB           11633    0    0    0    0.60 0.00      0.49           0
-#> C++                15309    0    0    0    0.08 0.06      0.14           0
-#> C++ and gradient    1127  559    0    0    0.01 0.01      0.11           0
+#> R, no VB           11784    0    0    0    0.90 0.00      0.68           0
+#> C++                14995    0    0    0    0.11 0.09      0.19           0
+#> C++ and gradient    1131  562    0    0    0.01 0.01      0.14           0
 #>                  total
-#> R, no VB          1.09
-#> C++               0.29
-#> C++ and gradient  0.13
+#> R, no VB          1.59
+#> C++               0.39
+#> C++ and gradient  0.17
 ```
 
 With a gradient, the VB correction takes it at \\2m + 1 = 79\\ points,
@@ -616,7 +616,7 @@ c(
   `C++` = max(abs(fit_cpp$summary - fit$summary) / sds)
 )
 #>           R         C++ 
-#> 0.002483042 0.002574635
+#> 0.002478759 0.002585759
 ```
 
 ## Using several cores
@@ -666,9 +666,9 @@ load it.
 summary(fit)
 #> ── INLAvanilla v26.12.04.9000 summary ───────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1686.790 · Converged in 87 iterations (127ms)
+#> Log marginal likelihood: -1686.790 · Converged in 89 iterations (165ms)
 #> Laplace -1687.471 + VB term 0.68
-#> 1127 logpost and 559 grad calls: mode 10ms, VB 5ms, marginals 109ms
+#> 1131 logpost and 562 grad calls: mode 13ms, VB 7ms, marginals 142ms
 #> 
 #> ── Posterior marginals ──
 #> 
@@ -715,48 +715,89 @@ summary(fit)
 #> 
 #> ── Diagnostics ──
 #> 
-#>                      VB shift       NMAD  Unscanned  Ridge bend     Mean gap
-#>  1 nu_x1             -0.00013  0.0000041   0.000063       0.054   0.0000074 
-#>  2 nu_x2             -0.00024  0.0000044   0.000063       0.054   0.00000037
-#>  3 nu_x3             -0.00018  0.0000039   0.000063       0.054   0.0000067 
-#>  4 nu_y1             -0.00044  0.0000068   0.000063       0.050   0.0000044 
-#>  5 nu_y2             -0.00053  0.0000047   0.000063       0.042   0.0000087 
-#>  6 nu_y3             -0.00053  0.0000059   0.000063       0.047  -0.0000021 
-#>  7 nu_y4             -0.00059  0.0000065   0.000063       0.047   0.0000042 
-#>  8 nu_y5             -0.00044  0.0000064   0.000063       0.049   0.00000030
-#>  9 nu_y6             -0.00055  0.0000065   0.000063       0.051   0.0000087 
-#> 10 nu_y7             -0.00053  0.0000064   0.000063       0.046  -0.0000048 
-#> 11 nu_y8             -0.00058  0.0000066   0.000063       0.048   0.0000032 
-#> 12 lam_x2             0.33     0.0067      0.0014         0.043   0.052     
-#> 13 lam_x3             0.17     0.0043      0.00032        0.079   0.0036    
-#> 14 a                  0.17     0.0043      0.00048        0.079  -0.00022   
-#> 15 b                  0.12     0.0048      0.00042        0.11    0.0100    
-#> 16 c                  0.22     0.0069      0.00090        0.081   0.012     
-#> 17 beta_dem60_ind60  -0.00026  0.0019      0.000093       0.082  -0.0024    
-#> 18 beta_dem65_ind60  -0.096    0.00038     0.000071       0.075   0.011     
-#> 19 beta_dem65_dem60   0.16     0.0038      0.00024        0.042  -0.020     
-#> 20 logv_ind60        -0.035    0.0030      0.000069       0.038  -0.0048    
-#> 21 logv_dem60        -0.0100   0.0022      0.000078       0.059   0.0049    
-#> 22 logv_dem65        -0.54     0.045       0.0020         0.44    0.30      
-#> 23 logv_x1            0.27     0.0060      0.000072       0.14    0.038     
-#> 24 logv_x2           -0.30     0.033       0.0031         0.11    0.037     
-#> 25 logv_x3            0.31     0.0030      0.00023        0.015   0.022     
-#> 26 logv_y1            0.31     0.0085      0.000081       0.033  -0.0053    
-#> 27 logv_y2            0.27     0.00018     0.00018        0.017   0.0053    
-#> 28 logv_y3            0.33     0.00072     0.00025        0.018  -0.0033    
-#> 29 logv_y4            0.17     0.0074      0.00011        0.041   0.00060   
-#> 30 logv_y5            0.32     0.0050      0.00013        0.028   0.0018    
-#> 31 logv_y6            0.31     0.0014      0.00016        0.024  -0.0048    
-#> 32 logv_y7            0.32     0.0057      0.00013        0.018  -0.012     
-#> 33 logv_y8            0.22     0.0051      0.000084       0.034  -0.014     
-#> 34 z_y1_y5           -0.018    0.0026      0.00013        0.050   0.014     
-#> 35 z_y2_y4           -0.073    0.0070      0.000052       0.094   0.0024    
-#> 36 z_y2_y6           -0.059    0.012       0.000052       0.12    0.0078    
-#> 37 z_y3_y7            0.028    0.0055      0.000057       0.062   0.019     
-#> 38 z_y4_y8           -0.11     0.0041      0.00010        0.13    0.014     
-#> 39 z_y6_y8           -0.067    0.0053      0.000058       0.080  -0.012     
+#>                       VB shift       NMAD  Unscanned  Ridge bend
+#>  1 nu_x1             -0.000097  0.0000042   0.000063       0.054
+#>  2 nu_x2             -0.00023   0.0000044   0.000063       0.054
+#>  3 nu_x3             -0.00018   0.0000039   0.000063       0.054
+#>  4 nu_y1             -0.00045   0.0000068   0.000063       0.050
+#>  5 nu_y2             -0.00053   0.0000047   0.000063       0.042
+#>  6 nu_y3             -0.00052   0.0000059   0.000063       0.047
+#>  7 nu_y4             -0.00057   0.0000065   0.000063       0.047
+#>  8 nu_y5             -0.00044   0.0000063   0.000063       0.049
+#>  9 nu_y6             -0.00054   0.0000065   0.000063       0.051
+#> 10 nu_y7             -0.00053   0.0000064   0.000063       0.046
+#> 11 nu_y8             -0.00059   0.0000066   0.000063       0.048
+#> 12 lam_x2             0.33      0.0067      0.0014         0.043
+#> 13 lam_x3             0.17      0.0043      0.00032        0.079
+#> 14 a                  0.17      0.0043      0.00048        0.079
+#> 15 b                  0.12      0.0048      0.00042        0.11 
+#> 16 c                  0.22      0.0069      0.00090        0.081
+#> 17 beta_dem60_ind60  -0.00026   0.0019      0.000093       0.082
+#> 18 beta_dem65_ind60  -0.096     0.00038     0.000071       0.075
+#> 19 beta_dem65_dem60   0.16      0.0038      0.00024        0.042
+#> 20 logv_ind60        -0.035     0.0030      0.000069       0.038
+#> 21 logv_dem60        -0.010     0.0022      0.000078       0.059
+#> 22 logv_dem65        -0.54      0.045       0.0020         0.44 
+#> 23 logv_x1            0.27      0.0060      0.000072       0.14 
+#> 24 logv_x2           -0.30      0.033       0.0031         0.11 
+#> 25 logv_x3            0.31      0.0030      0.00023        0.015
+#> 26 logv_y1            0.31      0.0085      0.000081       0.033
+#> 27 logv_y2            0.27      0.00018     0.00018        0.017
+#> 28 logv_y3            0.33      0.00072     0.00025        0.018
+#> 29 logv_y4            0.18      0.0074      0.00011        0.041
+#> 30 logv_y5            0.32      0.0050      0.00013        0.028
+#> 31 logv_y6            0.31      0.0014      0.00016        0.024
+#> 32 logv_y7            0.32      0.0057      0.00013        0.018
+#> 33 logv_y8            0.22      0.0051      0.000084       0.034
+#> 34 z_y1_y5           -0.018     0.0026      0.00013        0.050
+#> 35 z_y2_y4           -0.073     0.0070      0.000052       0.094
+#> 36 z_y2_y6           -0.059     0.012       0.000052       0.12 
+#> 37 z_y3_y7            0.028     0.0055      0.000057       0.061
+#> 38 z_y4_y8           -0.11      0.0041      0.00010        0.13 
+#> 39 z_y6_y8           -0.067     0.0053      0.000058       0.080
 #> 
-#> ✔ Mode found in 87 iterations (Newton step 1.8e-04σ).
+#>                         Mean gap
+#>  1 nu_x1              0.0000073 
+#>  2 nu_x2              0.00000037
+#>  3 nu_x3              0.0000068 
+#>  4 nu_y1              0.0000044 
+#>  5 nu_y2              0.0000087 
+#>  6 nu_y3             -0.0000021 
+#>  7 nu_y4              0.0000043 
+#>  8 nu_y5              0.00000042
+#>  9 nu_y6              0.0000087 
+#> 10 nu_y7             -0.0000048 
+#> 11 nu_y8              0.0000032 
+#> 12 lam_x2             0.052     
+#> 13 lam_x3             0.0036    
+#> 14 a                 -0.00022   
+#> 15 b                  0.0100    
+#> 16 c                  0.012     
+#> 17 beta_dem60_ind60  -0.0024    
+#> 18 beta_dem65_ind60   0.011     
+#> 19 beta_dem65_dem60  -0.020     
+#> 20 logv_ind60        -0.0048    
+#> 21 logv_dem60         0.0049    
+#> 22 logv_dem65         0.30      
+#> 23 logv_x1            0.038     
+#> 24 logv_x2            0.037     
+#> 25 logv_x3            0.022     
+#> 26 logv_y1           -0.0053    
+#> 27 logv_y2            0.0053    
+#> 28 logv_y3           -0.0033    
+#> 29 logv_y4            0.00060   
+#> 30 logv_y5            0.0018    
+#> 31 logv_y6           -0.0048    
+#> 32 logv_y7           -0.012     
+#> 33 logv_y8           -0.014     
+#> 34 z_y1_y5            0.014     
+#> 35 z_y2_y4            0.0024    
+#> 36 z_y2_y6            0.0078    
+#> 37 z_y3_y7            0.019     
+#> 38 z_y4_y8            0.014     
+#> 39 z_y6_y8           -0.012     
+#> 
+#> ✔ Mode found in 89 iterations (Newton step 1e-04σ).
 #> ✔ `grad` matches `logpost` at the mode (gap 0.0083).
 #> ✔ Hessian condition number 65, in SD units.
 #> ✔ VB correction in one step: max shift 0.54σ.
@@ -856,7 +897,7 @@ c(
 #> Warning in max(abs(int$Sigma_theta[at, at] - fit$cov)): no non-missing
 #> arguments to max; returning -Inf
 #>         mode          cov 
-#> 0.0001913022         -Inf
+#> 0.0001007383         -Inf
 ```
 
 Both agree to a few parts in \\10^{4}\\, the precision of the two
@@ -890,7 +931,7 @@ round(
 #> beta_dem65_dem60         0.8679     0.8679       0.0770   0.0770
 #> logv_dem65              -1.5991    -1.5991       0.8615   0.8615
 max(abs(sn_mean - fit$summary[, "Mean"]) / fit$summary[, "SD"])
-#> [1] 5.317021e-05
+#> [1] 4.047405e-05
 ```
 
 Over all 39 parameters, the means differ by at most about \\10^{-4}\\
