@@ -96,10 +96,10 @@ timing(fit)
 # Every stage
 timing(fit, what = "all")
 #>        init     laplace          vb   marginals diagnostics       total 
-#>         0ms         1ms         1ms         4ms         1ms         7ms 
+#>         1ms         1ms         0ms         4ms         1ms         7ms 
 
 # Some stages
 timing(fit, what = c("vb", "marginals"))
 #>        vb marginals 
-#>       1ms       4ms 
+#>       0ms       4ms 
 ```
