@@ -1,20 +1,24 @@
-# inlavanilla (development version)
-
 # inlavanilla 26.12.04
 
 * The colours of the output come from a theme, which users can change. The
-  new `vanilla_theme()` shows the colours of its five roles (`accent`,
-  `muted`, `ok`, `warn` and `fail`), and the option `inlavanilla.theme`
-  changes any of them, such as
+  new `vanilla_theme()` shows its six roles (`accent`, `muted`, `ok`, `warn`,
+  `fail`, and `stage`, the style of the stage lines), and the option
+  `inlavanilla.theme` changes any of them, such as
   `options(inlavanilla.theme = c(accent = "steelblue"))`. The default theme
   is vanilla, as before, except that the muted grey of the times, details and
   row numbers is now cli's "grey", the grey of `cli::cli_progress_step()`,
-  where it was the console's dark grey.
+  where it was the console's dark grey, and the text of each stage line is
+  bold.
+* The progress lines are printed as cli prints its messages: signalled as
+  messages, so that `suppressMessages()` still silences them, and written to
+  stdout in an interactive session and to stderr otherwise. They used to go
+  to stderr always, which a terminal shows in bold and RStudio in colour, so
+  that they looked different from other cli output.
 * The interface for packages that copy the engine changes: the output
   follows the option named after the host package, such as `INLAvaan.theme`,
   and the host can style its own output with `col_accent()`, `col_muted()`,
-  `col_ok()`, `col_warn()` and `col_fail()`. `vanilla_hex` and
-  `col_vanilla()` are removed.
+  `col_ok()`, `col_warn()` and `col_fail()`, and print its own lines the
+  engine's way with `emit()`. `vanilla_hex` and `col_vanilla()` are removed.
 * The progress lines of the VB and marginals stages are reworded, to match
   the past tense of the other lines. The VB line reads "Applied VB mean
   correction; max |δ| = 0.33σ" (with "|shift|" and " SD" where the output
