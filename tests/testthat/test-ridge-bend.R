@@ -171,3 +171,26 @@ test_that("the other scans keep the full route without a gradient", {
     expect_equal(fit$bend[["b1"]], 4 / 100, tolerance = 1e-3)
   }
 })
+
+test_that("the ridge bend is taken at +-2 SDs for any number of scan points", {
+  # With 11 points the step is 0.8, and the grid points nearest to -2 and +2
+  # were -2.4 and +1.6, so mirroring a parameter changed its bend.
+  set.seed(3)
+  n <- 60
+  x <- cbind(1, rnorm(n), rnorm(n))
+  y <- rbinom(n, 1, plogis(drop(x %*% c(-0.5, 1.2, -0.8))))
+  logpost <- function(theta) {
+    eta <- drop(x %*% theta)
+    sum(y * eta - log1p(exp(eta))) + sum(dnorm(theta, 0, 2.5, log = TRUE))
+  }
+  bend <- function(lp, n_grid) {
+    ctrl <- vanilla_control(n_grid = n_grid)
+    init <- c(b0 = 0, b1 = 0, b2 = 0)
+    lap <- laplace_fit(lp, NULL, init, ctrl)
+    fit_marginals(lp, NULL, lap, ctrl)$sn[, "ridge_bend"]
+  }
+  mirror <- function(theta) logpost(theta * c(1, -1, 1))
+  b21 <- bend(logpost, 21)
+  expect_equal(bend(logpost, 11), b21, tolerance = 1e-6)
+  expect_equal(bend(mirror, 11), b21, tolerance = 1e-4)
+})

@@ -1,3 +1,13 @@
+# inlavanilla (development version)
+
+* The ridge bend is taken at exactly -2 and +2 posterior SDs, for any
+  `n_grid`. It used the scan points nearest to them, which with `n_grid = 11`
+  were -2.4 and +1.6, so mirroring a parameter (for example recoding a binary
+  item) changed its bend and could change the warning. With an `n_grid` that
+  has -2 and +2 on its grid, such as the default 21, the results do not change.
+  Otherwise, without a gradient, the check costs one more call of the
+  log-posterior for each point off the grid.
+
 # inlavanilla 26.12.04
 
 * Two arguments of `inla_vanilla()` are renamed, so that they have the names
