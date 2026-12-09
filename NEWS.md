@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.12.09
 
 * The ridge bend is taken at exactly -2 and +2 posterior SDs, for any
   `n_grid`. It used the scan points nearest to them, which with `n_grid = 11`
