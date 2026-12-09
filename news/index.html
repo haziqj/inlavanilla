@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.04</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.09</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,6 +58,10 @@
       <small>Source: <a href="https://github.com/haziqj/inlavanilla/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.09" id="inlavanilla-261209">inlavanilla 26.12.09<a class="anchor" aria-label="anchor" href="#inlavanilla-261209"></a></h2>
+<ul><li>The ridge bend is taken at exactly -2 and +2 posterior SDs, for any <code>n_grid</code>. It used the scan points nearest to them, which with <code>n_grid = 11</code> were -2.4 and +1.6, so mirroring a parameter (for example recoding a binary item) changed its bend and could change the warning. With an <code>n_grid</code> that has -2 and +2 on its grid, such as the default 21, the results do not change. Otherwise, without a gradient, the check costs one more call of the log-posterior for each point off the grid.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.04" id="inlavanilla-261204">inlavanilla 26.12.04<a class="anchor" aria-label="anchor" href="#inlavanilla-261204"></a></h2>
 <ul><li>Two arguments of <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> are renamed, so that they have the names they have in INLAvaan: <code>marginals</code> is now <code>marginal_method</code>, and <code>tk_fallback</code> is now <code>marginal_laplace_fallback</code>. The settings of the fit follow, as <code>fit$marginal_method</code> and <code>fit$marginal_laplace_fallback</code>. The old names still work, with a warning, and a fit made with them still prints. <code>vanilla_core()</code>, the engine that packages copy, keeps its argument names.</li>
