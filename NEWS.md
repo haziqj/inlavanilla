@@ -17,9 +17,9 @@
   and neither prints a line with a tick any more. The leverages are in
   `pointwise[, "k"]`, as before.
 * The progress line of `loo()` and `waic()` names what is computed,
-  "Computing the LOO, 3210/6807 calls", in place of "Differentiating
+  "Computing the LOO, 3210/6807 loglik calls", in place of "Differentiating
   loglik". When it has shown, it now ends with a line of its own, "Computed
-  the LOO, 6807 calls", with the time, as the stages of a fit do. The line was only cleared before, and RStudio then
+  the LOO, 6807 loglik calls", with the time, as the stages of a fit do. The line was only cleared before, and RStudio then
   wrote the first line printed next into the place of the cleared line, cut
   at its width. A quick call prints nothing more than before.
 

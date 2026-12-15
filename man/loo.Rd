@@ -139,8 +139,8 @@ a warning.
 The progress line counts the calls of \code{loglik}, which is where the time
 goes: the scores and Hessians come from differences of \code{loglik}. A call
 that runs long enough for that line to show ends it with a line of its
-own ("Computed the LOO, 43 calls"), with the time, as each stage of a fit
-does. A quick call prints nothing.
+own ("Computed the LOO, 43 loglik calls"), with the time, as each stage of
+a fit does. A quick call prints nothing.
 
 The calls use the \code{cores} of the fit, or the plan set with \code{future::plan()}
 when the fit has none, as the scans of \code{\link[=inla_vanilla]{inla_vanilla()}} do (see its section

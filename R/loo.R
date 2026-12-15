@@ -69,8 +69,8 @@
 #' The progress line counts the calls of `loglik`, which is where the time
 #' goes: the scores and Hessians come from differences of `loglik`. A call
 #' that runs long enough for that line to show ends it with a line of its
-#' own ("Computed the LOO, 43 calls"), with the time, as each stage of a fit
-#' does. A quick call prints nothing.
+#' own ("Computed the LOO, 43 loglik calls"), with the time, as each stage of
+#' a fit does. A quick call prints nothing.
 #'
 #' The calls use the `cores` of the fit, or the plan set with `future::plan()`
 #' when the fit has none, as the scans of [inla_vanilla()] do (see its section
@@ -463,7 +463,11 @@ taylor_pointwise <- function(
   t_line <- elapsed()
   progress_start(
     prog,
-    paste0("Computing the ", what, ", {cli::pb_current}/{cli::pb_total} calls"),
+    paste0(
+      "Computing the ",
+      what,
+      ", {cli::pb_current}/{cli::pb_total} loglik calls"
+    ),
     total = n_calls
   )
   # A point ticks once, however many times its job reports it
@@ -536,7 +540,7 @@ taylor_pointwise <- function(
   end_progress_line(
     prog,
     t_line,
-    paste0("Computed the ", what, ", ", hl(n_calls), " calls")
+    paste0("Computed the ", what, ", ", hl(n_calls), " loglik calls")
   )
 
   # The derivatives are in whitened coordinates, where the covariance is the

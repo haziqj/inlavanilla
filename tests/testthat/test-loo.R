@@ -504,11 +504,11 @@ test_that("a progress line that showed ends with a stage line", {
   msgs <- testthat::capture_messages(
     loo(fit_loud, ll_lin, X = lin_X, y = lin_y)
   )
-  expect_match(msgs, "Computed the LOO, 13 calls", all = FALSE)
+  expect_match(msgs, "Computed the LOO, 13 loglik calls", all = FALSE)
   msgs <- testthat::capture_messages(
     waic(fit_loud, ll_lin, X = lin_X, y = lin_y, hessian = "diagonal")
   )
-  expect_match(msgs, "Computed the WAIC, 7 calls", all = FALSE)
+  expect_match(msgs, "Computed the WAIC, 7 loglik calls", all = FALSE)
   # A silent fit prints nothing either way
   expect_silent(loo(fit_lin, ll_lin, X = lin_X, y = lin_y))
 })
