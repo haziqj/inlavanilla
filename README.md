@@ -39,7 +39,8 @@ you get the Laplace approximation alone.
 
 Give `loo()` or `waic()` the log-likelihood as one term per observation,
 and they estimate the model’s predictive accuracy from the fit alone,
-with no refits and no draws.
+with no refits and no draws. `dic()` gives the deviance information
+criterion from the same log-likelihood and posterior draws.
 
 The package is pure R and small. Its only dependency outside base R is
 [cli](https://cli.r-lib.org/).
@@ -80,13 +81,13 @@ logpost <- function(theta) {
 }
 
 fit <- inla_vanilla(logpost, init = c(logit_p = 0))
-#> ✔ Found the posterior mode in 6 iterations     [3ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [33ms]
-#> ✔ Fitted 1 skew-normal posterior marginal      [25ms]
+#> ✔ Found the posterior mode in 6 iterations     [4ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [29ms]
+#> ✔ Fitted 1 skew-normal posterior marginal      [21ms]
 fit
-#> ── INLAvanilla v26.12.09 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -3.05 · Converged in 6 iterations (71ms)
+#> Log marginal likelihood: -3.05 · Converged in 6 iterations (61ms)
 #> 
 #>        Mean      SD    2.5%     50%   97.5%    Mode
 #> 1 p  0.1819  0.0804  0.0549  0.1723  0.3632  0.1510

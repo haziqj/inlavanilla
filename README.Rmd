@@ -54,7 +54,8 @@ approximation alone.
 
 Give `loo()` or `waic()` the log-likelihood as one term per observation, and
 they estimate the model's predictive accuracy from the fit alone, with no
-refits and no draws.
+refits and no draws. `dic()` gives the deviance information criterion from
+the same log-likelihood and posterior draws.
 
 The package is pure R and small. Its only dependency outside base R is
 [cli](https://cli.r-lib.org/).

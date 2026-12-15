@@ -1,7 +1,7 @@
 ---
-title: "Model comparison with LOO and WAIC"
+title: "Model comparison with LOO, WAIC and DIC"
 vignette: >
-  %\VignetteIndexEntry{Model comparison with LOO and WAIC}
+  %\VignetteIndexEntry{Model comparison with LOO, WAIC and DIC}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 knitr:
@@ -195,6 +195,38 @@ it is close to the LOO:
 waic(fit_nb, loglik_nb)
 ```
 
+## The DIC
+
+`dic()` gives the deviance information criterion (Spiegelhalter et al.,
+2002) from posterior draws. With $D(\vartheta) = -2 \log p(y \mid
+\vartheta)$ the deviance, the DIC is the posterior mean of $D$ plus the
+effective number of parameters $p_D$, which is that mean less the deviance
+at the posterior mean. A lower DIC is better. It takes the fit and `loglik`,
+as `loo()` does:
+
+```{r}
+#| label: dic
+set.seed(1)
+dic(fit_pois, loglik_pois)
+dic(fit_nb, loglik_nb)
+dic(fit_add, loglik_nb_for(X_add, y))
+```
+
+The order of the three models is that of the LOO. `p_dic` is close to the
+number of parameters in each model. That holds for the Poisson model too,
+where `p_loo` was about 21: the DIC does not show the misspecification that
+the LOO shows. `MCSE` is the Monte Carlo error of the draws, so set a seed
+for the same numbers again, and take more draws (`nsamp`) when it matters.
+Unlike the LOO, the DIC has no standard error for the difference between two
+models.
+
+`dic()` uses only the sum of what `loglik` returns. So it also takes a
+function that returns one number: `logpost` less the log-prior, or the
+log-likelihood of a model whose observations are not independent. For such a
+model the terms that `loo()` needs are the conditional densities of each
+observation given the others, which do not sum to the log-likelihood, so
+`loo()` and `dic()` each get a function of their own (see `?loo`).
+
 ## Checking against refitting
 
 The brute-force LOO refits the model without each observation in turn and
@@ -285,6 +317,11 @@ Alhyari, M., Jamil, H., Montcho, H., & Rue, H. (2026). *Deterministic
 leave-one-cluster-out cross-validation for multilevel Bayesian structural
 equation models* (arXiv:2609.00670 [stat.ME]). arXiv.
 <https://doi.org/10.48550/arXiv.2609.00670>
+
+Spiegelhalter, D. J., Best, N. G., Carlin, B. P., & van der Linde, A.
+(2002). Bayesian measures of model complexity and fit. *Journal of the Royal
+Statistical Society Series B: Statistical Methodology*, *64*(4), 583–639.
+<https://doi.org/10.1111/1467-9868.00353>
 
 Vehtari, A., Gelman, A., & Gabry, J. (2017). Practical Bayesian model
 evaluation using leave-one-out cross-validation and WAIC. *Statistics and
