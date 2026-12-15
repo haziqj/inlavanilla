@@ -1,5 +1,39 @@
 # Changelog
 
+## inlavanilla 26.12.15
+
+- [`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) gives the
+  deviance information criterion (DIC) of a fit and its effective number
+  of parameters from posterior draws, as INLAvaan does, with the Monte
+  Carlo standard error of each. Like
+  [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) and
+  [`waic()`](https://haziqj.ml/inlavanilla/reference/loo.md), it takes
+  the fit and `loglik`. It uses the sum of what `loglik` returns alone,
+  so for [`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) that
+  function may return a single number, such as `logpost` less the
+  log-prior. The help of
+  [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) now says
+  what `loglik` must return when the units are not independent: the
+  conditional density of each unit given the others, which is not what
+  [`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) needs.
+- [`print()`](https://rdrr.io/r/base/print.html) of a
+  [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) result shows
+  a curvature check, as INLAvaan does, in place of its last line: the
+  first-order total less the second-order total beside half the
+  effective number of parameters of the likelihood, which it approaches
+  from above, and the excess in percent. The result keeps the two sides
+  as `elpd_gap` and `pd_trace`. The rule of
+  [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) and
+  [`waic()`](https://haziqj.ml/inlavanilla/reference/loo.md) results now
+  says the order of the expansion (“54 units, second-order”), and
+  neither prints a line with a tick any more. The leverages are in
+  `pointwise[, "k"]`, as before.
+- The progress line of
+  [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) and
+  [`waic()`](https://haziqj.ml/inlavanilla/reference/loo.md) names what
+  is computed, “Computing the LOO, 3210/6807 loglik calls”, in place of
+  “Differentiating loglik”.
+
 ## inlavanilla 26.12.09
 
 - The ridge bend is taken at exactly -2 and +2 posterior SDs, for any

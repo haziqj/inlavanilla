@@ -1,4 +1,4 @@
-# Model comparison with LOO and WAIC
+# Model comparison with LOO, WAIC and DIC
 
 ## Predictive accuracy from one fit
 
@@ -65,8 +65,8 @@ logpost_pois <- function(theta) {
 
 init_pois <- setNames(numeric(ncol(X)), colnames(X))
 fit_pois <- inla_vanilla(logpost_pois, init_pois)
-#> ✔ Found the posterior mode in 29 iterations    [13ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.025σ [18ms]
+#> ✔ Found the posterior mode in 29 iterations    [17ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.025σ [19ms]
 #> ✔ Fitted 6 skew-normal posterior marginals     [23ms]
 ```
 
@@ -77,20 +77,35 @@ and `loglik`:
 
 loo_pois <- loo(fit_pois, loglik_pois)
 loo_pois
-#> ── Leave-one-out cross-validation ────────────────────────────── 54 units ──
+#> ── Leave-one-out cross-validation ──────────────── 54 units, second-order ──
 #> 
 #>           Estimate    SE
 #> elpd_loo    -242.9  15.0
 #> p_loo         20.6   3.0
 #> looic        485.9  30.0
 #> 
-#> ✔ Second-order expansion for every unit. Largest leverage k = 0.11, for
-#>   unit 39.
+#> ── Curvature check ──
+#> 
+#> first-to-second-order gap         4.4
+#> pD/2 (trace)                      3.0
+#> excess over pD/2 (trace)       +47.7%
+#> 
+#> ℹ The gap approaches pD/2 (trace) from above. A large excess says the
+#>   second-order expansion has not settled over the sample.
 ```
 
 `p_loo` is the effective number of parameters. Here it is about 21, for
 a model with 6 parameters: a sign that the model is misspecified. The
 counts vary much more than a Poisson distribution allows.
+
+Under the estimates is the curvature check. The first-order expansion
+overstates the elpd, and the second-order terms correct it. The check
+shows that correction, summed over the looms, beside \\p_D / 2\\, where
+\\p_D\\ is the effective number of parameters of the likelihood. The
+correction approaches \\p_D / 2\\ from above as every loom becomes a
+small part of the data. Here it is 48% above. Nothing is flagged, and
+the reading is yours: a large excess says that the second-order
+expansion has not settled over the sample.
 
 ### A negative binomial model
 
@@ -134,18 +149,25 @@ init_nb <- c(init_pois, log_phi = 2)
 fit_nb <- inla_vanilla(logpost_nb, init_nb, silent = TRUE)
 loo_nb <- loo(fit_nb, loglik_nb)
 loo_nb
-#> ── Leave-one-out cross-validation ────────────────────────────── 54 units ──
+#> ── Leave-one-out cross-validation ──────────────── 54 units, second-order ──
 #> 
 #>           Estimate   SE
 #> elpd_loo    -202.1  4.8
 #> p_loo          5.9  0.8
 #> looic        404.3  9.6
 #> 
-#> ✔ Second-order expansion for every unit. Largest leverage k = 0.23, for
-#>   unit 24.
+#> ── Curvature check ──
+#> 
+#> first-to-second-order gap         3.9
+#> pD/2 (trace)                      3.2
+#> excess over pD/2 (trace)       +21.1%
+#> 
+#> ℹ The gap approaches pD/2 (trace) from above. A large excess says the
+#>   second-order expansion has not settled over the sample.
 ```
 
-Now `p_loo` is close to the 7 parameters.
+Now `p_loo` is close to the 7 parameters, and the excess in the
+curvature check is down to 21%.
 
 ## Comparing the models
 
@@ -208,15 +230,75 @@ the LOO:
 ``` r
 
 waic(fit_nb, loglik_nb)
-#> ── WAIC ──────────────────────────────────────────────────────── 54 units ──
+#> ── WAIC ────────────────────────────────────────── 54 units, second-order ──
 #> 
 #>            Estimate   SE
 #> elpd_waic    -202.0  4.8
 #> p_waic          5.8  0.8
 #> waic          404.0  9.6
-#> 
-#> ✔ Second-order expansion for every unit.
 ```
+
+## The DIC
+
+[`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) gives the
+deviance information criterion (Spiegelhalter et al., 2002) from
+posterior draws. With \\D(\vartheta) = -2 \log p(y \mid \vartheta)\\ the
+deviance, the DIC is the posterior mean of \\D\\ plus the effective
+number of parameters \\p_D\\, which is that mean less the deviance at
+the posterior mean. A lower DIC is better. It takes the fit and
+`loglik`, as [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md)
+does:
+
+``` r
+
+set.seed(1)
+dic(fit_pois, loglik_pois)
+#> ── Deviance information criterion ──────────────────────────── 1000 draws ──
+#> 
+#>        Estimate  MCSE
+#> d_bar     463.2   0.1
+#> d_hat     457.0   0.0
+#> p_dic       6.2   0.1
+#> dic       469.4   0.2
+dic(fit_nb, loglik_nb)
+#> ── Deviance information criterion ──────────────────────────── 1000 draws ──
+#> 
+#>        Estimate  MCSE
+#> d_bar     397.6   0.1
+#> d_hat     391.2   0.0
+#> p_dic       6.4   0.1
+#> dic       403.9   0.2
+dic(fit_add, loglik_nb_for(X_add, y))
+#> ── Deviance information criterion ──────────────────────────── 1000 draws ──
+#> 
+#>        Estimate  MCSE
+#> d_bar     403.5   0.1
+#> d_hat     398.8   0.0
+#> p_dic       4.7   0.1
+#> dic       408.2   0.2
+```
+
+`d_bar` is the posterior mean of the deviance and `d_hat` the deviance
+at the posterior mean. `p_dic` is the first less the second, and `dic`
+is `d_bar` plus `p_dic`. The order of the three models is that of the
+LOO. `p_dic` is close to the number of parameters in each model. That
+holds for the Poisson model too, where `p_loo` was about 21: the DIC
+does not show the misspecification that the LOO shows. `MCSE` is the
+Monte Carlo error of the draws, so set a seed for the same numbers
+again, and take more draws (`nsamp`) when it matters. Unlike the LOO,
+the DIC has no standard error for the difference between two models.
+
+[`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) uses only the
+sum of what `loglik` returns. So it also takes a function that returns
+one number: `logpost` less the log-prior, or the log-likelihood of a
+model whose observations are not independent. For such a model the terms
+that [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) needs are
+the conditional densities of each observation given the others, which do
+not sum to the log-likelihood, so
+[`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) and
+[`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) each get a
+function of their own (see
+[`?loo`](https://haziqj.ml/inlavanilla/reference/loo.md)).
 
 ## Checking against refitting
 
@@ -247,7 +329,7 @@ time_loo <- system.time(loo(fit_nb, loglik_nb))
 
 c(refits = time_refit[["elapsed"]], loo = time_loo[["elapsed"]])
 #> refits    loo 
-#>  4.777  0.004
+#>  4.730  0.006
 c(refits = sum(elpd_refit), loo = loo_nb$estimates["elpd_loo", "Estimate"])
 #>    refits       loo 
 #> -202.6061 -202.1444
@@ -315,6 +397,11 @@ Alhyari, M., Jamil, H., Montcho, H., & Rue, H. (2026). *Deterministic
 leave-one-cluster-out cross-validation for multilevel Bayesian
 structural equation models* (arXiv:2609.00670 \[stat.ME\]). arXiv.
 <https://doi.org/10.48550/arXiv.2609.00670>
+
+Spiegelhalter, D. J., Best, N. G., Carlin, B. P., & van der Linde, A.
+(2002). Bayesian measures of model complexity and fit. *Journal of the
+Royal Statistical Society Series B: Statistical Methodology*, *64*(4),
+583–639. <https://doi.org/10.1111/1467-9868.00353>
 
 Vehtari, A., Gelman, A., & Gabry, J. (2017). Practical Bayesian model
 evaluation using leave-one-out cross-validation and WAIC. *Statistics

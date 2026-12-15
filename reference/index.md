@@ -6,6 +6,8 @@
   : Posterior means of an INLAvanilla fit
 - [`diagnostics()`](https://haziqj.ml/inlavanilla/reference/diagnostics.md)
   : Diagnostics of an INLAvanilla fit
+- [`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) : Deviance
+  information criterion for an INLAvanilla fit
 - [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
   : INLA-style posterior approximation for any log-posterior
 - [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md)

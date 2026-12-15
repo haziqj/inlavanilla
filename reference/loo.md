@@ -54,7 +54,8 @@ waic(object, loglik, ..., hessian = c("full", "diagonal"))
   A function `loglik(theta, ...)` returning the log-likelihood terms,
   one per observation or independent unit, at the named parameter vector
   `theta` (on the scale of `logpost`). Their sum plus the log-prior is
-  `logpost`. Names, if any, label the units.
+  `logpost`, when the units are independent (see the section on units
+  that are not). Names, if any, label the units.
 
 - hessian:
 
@@ -77,6 +78,9 @@ class `loo`: a list with
 
 - `order`: the order of the expansion used, 2 or 1 (1 with
   `hessian = "diagonal"`, where the trace is added to the first order);
+
+- `elpd_gap` and `pd_trace`: the two sides of the curvature check (see
+  the Details), `NA` unless the expansion is of second order;
 
 - `hessian`: `"full"` or `"diagonal"`;
 
@@ -141,12 +145,29 @@ a small part of the data and \\m^2\\ calls are too many. The `k`
 reported is then the sum of a unit's leverages, \\-\mathrm{tr}(\Omega
 H_u)\\, and a unit at 1 or more gives a warning.
 
+A call that runs for more than half a second shows a progress line,
+which counts the calls of `loglik`: that is where the time goes, because
+the scores and Hessians come from differences of `loglik`. The line is
+cleared when the work is done.
+
 The calls use the `cores` of the fit, or the plan set with
 [`future::plan()`](https://future.futureverse.org/reference/plan.html)
 when the fit has none, as the scans of
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
 do (see its section on parallel computation), with the same results as a
 serial run. Calls expected to take under a second in all stay serial.
+
+**The curvature check.** For a second-order LOO,
+[`print()`](https://rdrr.io/r/base/print.html) shows the first-order
+total less the second-order total (`elpd_gap`) beside \\p_D / 2\\, with
+\\p_D = \mathrm{tr}(-\Omega \sum_u H_u)\\ (`pd_trace`). The gap
+approaches \\p_D / 2\\ from above as the units grow in number. Both
+sides come from the same expansion, so the error of the Gaussian
+approximation is in both and much of it cancels. A large excess of the
+gap over \\p_D / 2\\ says that the second-order expansion has not
+settled over the sample. Nothing is flagged: the excess is reported, and
+its reading is left to you, as in INLAvaan. The leverage of each unit is
+in `pointwise[, "k"]`.
 
 **Existence and the leverage k.** For each unit, the eigenvalues \\k\\
 of \\-\Omega H_u\\ are the shares of the posterior precision the unit
@@ -167,6 +188,22 @@ The expansion rests on the Gaussian approximation of the posterior, as
 the VB correction does. A cross-check that uses the skew-normal
 marginals is Pareto-smoothed importance sampling on copula draws:
 `loo::loo(sampling(fit, 4000, fun = loglik, ...))`.
+
+## Units that are not independent
+
+The expansion rests on one fact about a unit: its predictive density
+given the rest of the data is \\1 / E\[1 / p(y_u \mid y\_{-u},
+\vartheta) \mid y\]\\. For independent units \\p(y_u \mid y\_{-u},
+\vartheta)\\ is the unit's own term of the log-likelihood, \\p(y_u \mid
+\vartheta)\\. For units that are not independent given the parameters,
+as in a spatial or a time-series model whose latent variables are
+integrated out, it is the conditional density of the unit given the
+other units, and `loglik` must return its logarithm for each unit. Those
+terms do not sum to the log-likelihood. So they are not the `loglik` of
+[`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md), which needs
+that sum, and the `loglik` of
+[`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) is not theirs:
+write one function for each.
 
 ## Silent fits
 
@@ -222,25 +259,29 @@ logpost <- function(theta) sum(loglik(theta)) + logprior(theta)
 
 fit <- inla_vanilla(logpost, c(a = 0, b = 0))
 #> ✔ Found the posterior mode in 9 iterations     [2ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.12σ  [0ms]
-#> ✔ Fitted 2 skew-normal posterior marginals     [9ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.12σ  [1ms]
+#> ✔ Fitted 2 skew-normal posterior marginals     [6ms]
 loo(fit, loglik)
-#> ── Leave-one-out cross-validation ─────────────────────────────── 9 units ──
+#> ── Leave-one-out cross-validation ───────────────── 9 units, second-order ──
 #> 
 #>           Estimate   SE
 #> elpd_loo     -19.2  0.8
 #> p_loo          0.6  0.2
 #> looic         38.3  1.6
 #> 
-#> ✔ Second-order expansion for every unit. Largest leverage k = 0.49, for
-#>   unit 9.
+#> ── Curvature check ──
+#> 
+#> first-to-second-order gap         1.2
+#> pD/2 (trace)                      1.0
+#> excess over pD/2 (trace)       +22.4%
+#> 
+#> ℹ The gap approaches pD/2 (trace) from above. A large excess says the
+#>   second-order expansion has not settled over the sample.
 waic(fit, loglik)
-#> ── WAIC ───────────────────────────────────────────────────────── 9 units ──
+#> ── WAIC ─────────────────────────────────────────── 9 units, second-order ──
 #> 
 #>            Estimate   SE
 #> elpd_waic     -19.1  0.8
 #> p_waic          0.6  0.1
 #> waic           38.3  1.6
-#> 
-#> ✔ Second-order expansion for every unit.
 ```

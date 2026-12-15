@@ -46,8 +46,8 @@
 
 - [Diagnostics](https://haziqj.ml/inlavanilla/articles/diagnostics.md):
 
-- [Model comparison with LOO and
-  WAIC](https://haziqj.ml/inlavanilla/articles/model-comparison.md):
+- [Model comparison with LOO, WAIC and
+  DIC](https://haziqj.ml/inlavanilla/articles/model-comparison.md):
 
 - [Latent variables](https://haziqj.ml/inlavanilla/articles/latents.md):
 

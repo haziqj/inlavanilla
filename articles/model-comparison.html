@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Model comparison with LOO and WAIC • inlavanilla</title>
+<title>Model comparison with LOO, WAIC and DIC • inlavanilla</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -22,7 +22,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="model-comparison_files/libs/quarto-html/popper.min.js"></script><script src="model-comparison_files/libs/quarto-html/tippy.umd.min.js"></script><link href="model-comparison_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="model-comparison_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Model comparison with LOO and WAIC">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Model comparison with LOO, WAIC and DIC">
 <meta property="og:image" content="https://haziqj.ml/inlavanilla/logo.png">
 </head>
 <body>
@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.09</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/natural-scale.html">Natural-scale summaries</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics.html">Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO and WAIC</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO, WAIC and DIC</a></li>
     <li><a class="dropdown-item" href="../articles/latents.html">Latent variables</a></li>
     <li><a class="dropdown-item" href="../articles/rcpp.html">Speeding up with Rcpp</a></li>
     <li><a class="dropdown-item" href="../articles/rtmb.html">Gradients and Hessians with RTMB</a></li>
@@ -83,7 +83,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Model comparison with LOO and WAIC</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Model comparison with LOO, WAIC and DIC</h1>
 
 
 
@@ -140,8 +140,8 @@
 <span></span>
 <span><span class="va">init_pois</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit_pois</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_pois</span>, <span class="va">init_pois</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 29 iterations    [13ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.025σ [18ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 29 iterations    [17ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.025σ [19ms]</span></span>
 <span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [23ms]</span></span></code></pre></div>
 </div>
 <p><code><a href="../reference/loo.html">loo()</a></code> takes the fit and <code>loglik</code>:</p>
@@ -149,17 +149,24 @@
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">loo_pois</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/loo.html">loo</a></span><span class="op">(</span><span class="va">fit_pois</span>, <span class="va">loglik_pois</span><span class="op">)</span></span>
 <span><span class="va">loo_pois</span></span>
-<span><span class="co">#&gt; ── Leave-one-out cross-validation ────────────────────────────── 54 units ──</span></span>
+<span><span class="co">#&gt; ── Leave-one-out cross-validation ──────────────── 54 units, second-order ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;           Estimate    SE</span></span>
 <span><span class="co">#&gt; elpd_loo    -242.9  15.0</span></span>
 <span><span class="co">#&gt; p_loo         20.6   3.0</span></span>
 <span><span class="co">#&gt; looic        485.9  30.0</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ✔ Second-order expansion for every unit. Largest leverage k = 0.11, for</span></span>
-<span><span class="co">#&gt;   unit 39.</span></span></code></pre></div>
+<span><span class="co">#&gt; ── Curvature check ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; first-to-second-order gap         4.4</span></span>
+<span><span class="co">#&gt; pD/2 (trace)                      3.0</span></span>
+<span><span class="co">#&gt; excess over pD/2 (trace)       +47.7%</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ℹ The gap approaches pD/2 (trace) from above. A large excess says the</span></span>
+<span><span class="co">#&gt;   second-order expansion has not settled over the sample.</span></span></code></pre></div>
 </div>
 <p><code>p_loo</code> is the effective number of parameters. Here it is about 21, for a model with 6 parameters: a sign that the model is misspecified. The counts vary much more than a Poisson distribution allows.</p>
+<p>Under the estimates is the curvature check. The first-order expansion overstates the elpd, and the second-order terms correct it. The check shows that correction, summed over the looms, beside <span class="math inline">\(p_D / 2\)</span>, where <span class="math inline">\(p_D\)</span> is the effective number of parameters of the likelihood. The correction approaches <span class="math inline">\(p_D / 2\)</span> from above as every loom becomes a small part of the data. Here it is 48% above. Nothing is flagged, and the reading is yours: a large excess says that the second-order expansion has not settled over the sample.</p>
 </section><section class="level3"><h3 id="a-negative-binomial-model">A negative binomial model<a class="anchor" aria-label="anchor" href="#a-negative-binomial-model"></a>
 </h3>
 <p>The negative binomial adds a dispersion parameter <span class="math inline">\(\phi\)</span>: the variance is <span class="math inline">\(\mu + \mu^2 / \phi\)</span>. On the unconstrained scale the parameter is <span class="math inline">\(\log \phi\)</span>, and the prior <span class="math inline">\(\phi \sim \mathrm{Gamma}(2, 0.1)\)</span> needs the Jacobian of <span class="math inline">\(\phi = e^{\log \phi}\)</span>, which is <span class="math inline">\(\log \phi\)</span> itself on the log scale.</p>
@@ -194,17 +201,23 @@
 <span><span class="va">fit_nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_nb</span>, <span class="va">init_nb</span>, silent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">loo_nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/loo.html">loo</a></span><span class="op">(</span><span class="va">fit_nb</span>, <span class="va">loglik_nb</span><span class="op">)</span></span>
 <span><span class="va">loo_nb</span></span>
-<span><span class="co">#&gt; ── Leave-one-out cross-validation ────────────────────────────── 54 units ──</span></span>
+<span><span class="co">#&gt; ── Leave-one-out cross-validation ──────────────── 54 units, second-order ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;           Estimate   SE</span></span>
 <span><span class="co">#&gt; elpd_loo    -202.1  4.8</span></span>
 <span><span class="co">#&gt; p_loo          5.9  0.8</span></span>
 <span><span class="co">#&gt; looic        404.3  9.6</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ✔ Second-order expansion for every unit. Largest leverage k = 0.23, for</span></span>
-<span><span class="co">#&gt;   unit 24.</span></span></code></pre></div>
+<span><span class="co">#&gt; ── Curvature check ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; first-to-second-order gap         3.9</span></span>
+<span><span class="co">#&gt; pD/2 (trace)                      3.2</span></span>
+<span><span class="co">#&gt; excess over pD/2 (trace)       +21.1%</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ℹ The gap approaches pD/2 (trace) from above. A large excess says the</span></span>
+<span><span class="co">#&gt;   second-order expansion has not settled over the sample.</span></span></code></pre></div>
 </div>
-<p>Now <code>p_loo</code> is close to the 7 parameters.</p>
+<p>Now <code>p_loo</code> is close to the 7 parameters, and the excess in the curvature check is down to 21%.</p>
 </section></section><section class="level2"><h2 id="comparing-the-models">Comparing the models<a class="anchor" aria-label="anchor" href="#comparing-the-models"></a>
 </h2>
 <p>The difference in elpd between two models fitted to the same observations, and its standard error, come from the paired differences of their pointwise terms:</p>
@@ -249,15 +262,47 @@
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/loo.html">waic</a></span><span class="op">(</span><span class="va">fit_nb</span>, <span class="va">loglik_nb</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── WAIC ──────────────────────────────────────────────────────── 54 units ──</span></span>
+<span><span class="co">#&gt; ── WAIC ────────────────────────────────────────── 54 units, second-order ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;            Estimate   SE</span></span>
 <span><span class="co">#&gt; elpd_waic    -202.0  4.8</span></span>
 <span><span class="co">#&gt; p_waic          5.8  0.8</span></span>
-<span><span class="co">#&gt; waic          404.0  9.6</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ✔ Second-order expansion for every unit.</span></span></code></pre></div>
+<span><span class="co">#&gt; waic          404.0  9.6</span></span></code></pre></div>
 </div>
+</section><section class="level2"><h2 id="the-dic">The DIC<a class="anchor" aria-label="anchor" href="#the-dic"></a>
+</h2>
+<p><code><a href="../reference/dic.html">dic()</a></code> gives the deviance information criterion (Spiegelhalter et al., 2002) from posterior draws. With <span class="math inline">\(D(\vartheta) = -2 \log p(y \mid
+\vartheta)\)</span> the deviance, the DIC is the posterior mean of <span class="math inline">\(D\)</span> plus the effective number of parameters <span class="math inline">\(p_D\)</span>, which is that mean less the deviance at the posterior mean. A lower DIC is better. It takes the fit and <code>loglik</code>, as <code><a href="../reference/loo.html">loo()</a></code> does:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/dic.html">dic</a></span><span class="op">(</span><span class="va">fit_pois</span>, <span class="va">loglik_pois</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Deviance information criterion ──────────────────────────── 1000 draws ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Estimate  MCSE</span></span>
+<span><span class="co">#&gt; d_bar     463.2   0.1</span></span>
+<span><span class="co">#&gt; d_hat     457.0   0.0</span></span>
+<span><span class="co">#&gt; p_dic       6.2   0.1</span></span>
+<span><span class="co">#&gt; dic       469.4   0.2</span></span>
+<span><span class="fu"><a href="../reference/dic.html">dic</a></span><span class="op">(</span><span class="va">fit_nb</span>, <span class="va">loglik_nb</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Deviance information criterion ──────────────────────────── 1000 draws ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Estimate  MCSE</span></span>
+<span><span class="co">#&gt; d_bar     397.6   0.1</span></span>
+<span><span class="co">#&gt; d_hat     391.2   0.0</span></span>
+<span><span class="co">#&gt; p_dic       6.4   0.1</span></span>
+<span><span class="co">#&gt; dic       403.9   0.2</span></span>
+<span><span class="fu"><a href="../reference/dic.html">dic</a></span><span class="op">(</span><span class="va">fit_add</span>, <span class="fu">loglik_nb_for</span><span class="op">(</span><span class="va">X_add</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Deviance information criterion ──────────────────────────── 1000 draws ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Estimate  MCSE</span></span>
+<span><span class="co">#&gt; d_bar     403.5   0.1</span></span>
+<span><span class="co">#&gt; d_hat     398.8   0.0</span></span>
+<span><span class="co">#&gt; p_dic       4.7   0.1</span></span>
+<span><span class="co">#&gt; dic       408.2   0.2</span></span></code></pre></div>
+</div>
+<p><code>d_bar</code> is the posterior mean of the deviance and <code>d_hat</code> the deviance at the posterior mean. <code>p_dic</code> is the first less the second, and <code>dic</code> is <code>d_bar</code> plus <code>p_dic</code>. The order of the three models is that of the LOO. <code>p_dic</code> is close to the number of parameters in each model. That holds for the Poisson model too, where <code>p_loo</code> was about 21: the DIC does not show the misspecification that the LOO shows. <code>MCSE</code> is the Monte Carlo error of the draws, so set a seed for the same numbers again, and take more draws (<code>nsamp</code>) when it matters. Unlike the LOO, the DIC has no standard error for the difference between two models.</p>
+<p><code><a href="../reference/dic.html">dic()</a></code> uses only the sum of what <code>loglik</code> returns. So it also takes a function that returns one number: <code>logpost</code> less the log-prior, or the log-likelihood of a model whose observations are not independent. For such a model the terms that <code><a href="../reference/loo.html">loo()</a></code> needs are the conditional densities of each observation given the others, which do not sum to the log-likelihood, so <code><a href="../reference/loo.html">loo()</a></code> and <code><a href="../reference/dic.html">dic()</a></code> each get a function of their own (see <code><a href="../reference/loo.html">?loo</a></code>).</p>
 </section><section class="level2"><h2 id="checking-against-refitting">Checking against refitting<a class="anchor" aria-label="anchor" href="#checking-against-refitting"></a>
 </h2>
 <p>The brute-force LOO refits the model without each observation in turn and averages that observation’s likelihood over the refitted posterior: <span class="math display">\[
@@ -265,7 +310,7 @@
 p(\vartheta \mid y_{-i}) \, d\vartheta.
 \]</span> Here the integral is an average over copula draws. The draws need only the skew-normal marginals, so the refits skip the VB correction.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">refit_elpd</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">fit_i</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span></span>
@@ -284,13 +329,13 @@ p(\vartheta \mid y_{-i}) \, d\vartheta.
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>refits <span class="op">=</span> <span class="va">time_refit</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, loo <span class="op">=</span> <span class="va">time_loo</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; refits    loo </span></span>
-<span><span class="co">#&gt;  4.777  0.004</span></span>
+<span><span class="co">#&gt;  4.730  0.006</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>refits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">elpd_refit</span><span class="op">)</span>, loo <span class="op">=</span> <span class="va">loo_nb</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="st">"elpd_loo"</span>, <span class="st">"Estimate"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    refits       loo </span></span>
 <span><span class="co">#&gt; -202.6061 -202.1444</span></span></code></pre></div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">elpd_refit</span>,</span>
 <span>  <span class="va">loo_nb</span><span class="op">$</span><span class="va">pointwise</span><span class="op">[</span>, <span class="st">"elpd_loo"</span><span class="op">]</span>,</span>
@@ -320,7 +365,7 @@ p(\vartheta \mid y_{-i}) \, d\vartheta.
 </h2>
 <p>Each unit’s <code>k</code>, in <code>pointwise[, "k"]</code>, is the largest share of the posterior precision it carries in any direction of the parameter space. A value close to 1 means that the unit alone pins down some combination of the parameters. At <span class="math inline">\(k \ge 1\)</span> the rest of the data and the prior cannot identify that combination without it, the second-order term does not exist, and <code><a href="../reference/loo.html">loo()</a></code> falls back to the first-order expansion for every unit, with a warning. Here no loom comes close:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">loo_nb</span><span class="op">$</span><span class="va">pointwise</span><span class="op">[</span>, <span class="st">"k"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
 <span><span class="co">#&gt; 0.09703 0.10264 0.11499 0.12758 0.13968 0.22886</span></span></code></pre></div>
@@ -328,6 +373,7 @@ p(\vartheta \mid y_{-i}) \, d\vartheta.
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Alhyari, M., Jamil, H., Montcho, H., &amp; Rue, H. (2026). <em>Deterministic leave-one-cluster-out cross-validation for multilevel Bayesian structural equation models</em> (arXiv:2609.00670 [stat.ME]). arXiv. <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link uri">https://doi.org/10.48550/arXiv.2609.00670</a></p>
+<p>Spiegelhalter, D. J., Best, N. G., Carlin, B. P., &amp; van der Linde, A. (2002). Bayesian measures of model complexity and fit. <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em>, <em>64</em>(4), 583–639. <a href="https://doi.org/10.1111/1467-9868.00353" class="external-link uri">https://doi.org/10.1111/1467-9868.00353</a></p>
 <p>Vehtari, A., Gelman, A., &amp; Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. <em>Statistics and Computing</em>, <em>27</em>(5), 1413–1432. <a href="https://doi.org/10.1007/s11222-016-9696-4" class="external-link uri">https://doi.org/10.1007/s11222-016-9696-4</a></p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {

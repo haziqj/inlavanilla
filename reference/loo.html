@@ -29,7 +29,7 @@ functions, and logpost as their sum."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.09</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@ functions, and logpost as their sum."><meta property="og:image" content="https:/
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/natural-scale.html">Natural-scale summaries</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics.html">Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO and WAIC</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO, WAIC and DIC</a></li>
     <li><a class="dropdown-item" href="../articles/latents.html">Latent variables</a></li>
     <li><a class="dropdown-item" href="../articles/rcpp.html">Speeding up with Rcpp</a></li>
     <li><a class="dropdown-item" href="../articles/rtmb.html">Gradients and Hessians with RTMB</a></li>
@@ -128,7 +128,8 @@ argument named <code>x</code> as the fit: then do not name data <code>x</code>, 
 <dd><p>A function <code>loglik(theta, ...)</code> returning the log-likelihood
 terms, one per observation or independent unit, at the named parameter
 vector <code>theta</code> (on the scale of <code>logpost</code>). Their sum plus the log-prior
-is <code>logpost</code>. Names, if any, label the units.</p></dd>
+is <code>logpost</code>, when the units are independent (see the section on units
+that are not). Names, if any, label the units.</p></dd>
 
 
 <dt id="arg-hessian">hessian<a class="anchor" aria-label="anchor" href="#arg-hessian"></a></dt>
@@ -149,6 +150,8 @@ log CPO), <code>p_loo</code>, <code>looic</code> and <code>k</code> (the unit's 
 sum of its leverages with <code>hessian = "diagonal"</code>);</p></li>
 <li><p><code>order</code>: the order of the expansion used, 2 or 1 (1 with
 <code>hessian = "diagonal"</code>, where the trace is added to the first order);</p></li>
+<li><p><code>elpd_gap</code> and <code>pd_trace</code>: the two sides of the curvature check (see
+the Details), <code>NA</code> unless the expansion is of second order;</p></li>
 <li><p><code>hessian</code>: <code>"full"</code> or <code>"diagonal"</code>;</p></li>
 <li><p><code>first_order_units</code>: the units whose second-order term does not exist,
 if any, and with <code>hessian = "diagonal"</code>, <code>trace_units</code>: the units whose
@@ -212,10 +215,24 @@ weight. Use it when every unit is a small part of the data and
 \(m^2\) calls are too many. The <code>k</code> reported is then the sum of a unit's
 leverages, \(-\mathrm{tr}(\Omega H_u)\), and a unit at 1 or more gives
 a warning.</p>
+<p>A call that runs for more than half a second shows a progress line, which
+counts the calls of <code>loglik</code>: that is where the time goes, because the
+scores and Hessians come from differences of <code>loglik</code>. The line is cleared
+when the work is done.</p>
 <p>The calls use the <code>cores</code> of the fit, or the plan set with <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>
 when the fit has none, as the scans of <code><a href="inla_vanilla.html">inla_vanilla()</a></code> do (see its section
 on parallel computation), with the same results as a serial run. Calls
 expected to take under a second in all stay serial.</p>
+<p><strong>The curvature check.</strong> For a second-order LOO, <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows the
+first-order total less the second-order total (<code>elpd_gap</code>) beside
+\(p_D / 2\), with \(p_D = \mathrm{tr}(-\Omega \sum_u H_u)\)
+(<code>pd_trace</code>). The gap approaches \(p_D / 2\) from above as the units
+grow in number. Both sides come from the same expansion, so the error of
+the Gaussian approximation is in both and much of it cancels. A large
+excess of the gap over \(p_D / 2\) says that the second-order expansion
+has not settled over the sample. Nothing is flagged: the excess is
+reported, and its reading is left to you, as in INLAvaan. The leverage of
+each unit is in <code>pointwise[, "k"]</code>.</p>
 <p><strong>Existence and the leverage k.</strong> For each unit, the eigenvalues \(k\)
 of \(-\Omega H_u\) are the shares of the posterior precision the unit
 carries along its directions. The second-order \(\log \mathrm{CPO}_u\)
@@ -234,6 +251,22 @@ unit.</p>
 VB correction does. A cross-check that uses the skew-normal marginals is
 Pareto-smoothed importance sampling on copula draws:
 <code>loo::loo(sampling(fit, 4000, fun = loglik, ...))</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="units-that-are-not-independent">Units that are not independent<a class="anchor" aria-label="anchor" href="#units-that-are-not-independent"></a></h2>
+
+
+<p>The expansion rests on one fact about a unit: its predictive density given
+the rest of the data is
+\(1 / E[1 / p(y_u \mid y_{-u}, \vartheta) \mid y]\). For independent
+units \(p(y_u \mid y_{-u}, \vartheta)\) is the unit's own term of the
+log-likelihood, \(p(y_u \mid \vartheta)\). For units that are not
+independent given the parameters, as in a spatial or a time-series model
+whose latent variables are integrated out, it is the conditional density of
+the unit given the other units, and <code>loglik</code> must return its logarithm for
+each unit. Those terms do not sum to the log-likelihood. So they are not
+the <code>loglik</code> of <code><a href="dic.html">dic()</a></code>, which needs that sum, and the <code>loglik</code> of <code><a href="dic.html">dic()</a></code>
+is not theirs: write one function for each.</p>
     </div>
     <div class="section level2">
     <h2 id="silent-fits">Silent fits<a class="anchor" aria-label="anchor" href="#silent-fits"></a></h2>
@@ -291,27 +324,31 @@ widely applicable information criterion in singular learning theory.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0</span>, b <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="font-weight: bold;">Found the posterior mode in </span><span style="color: #D7875F; font-weight: bold;">9</span><span style="font-weight: bold;"> iterations</span>     <span style="color: #B2B2B2;">[2ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="font-weight: bold;">Applied VB mean correction; max |δ| = </span><span style="color: #D7875F; font-weight: bold;">0.12σ</span>  <span style="color: #B2B2B2;">[0ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="font-weight: bold;">Fitted </span><span style="color: #D7875F; font-weight: bold;">2</span><span style="font-weight: bold;"> skew-normal posterior marginals</span>     <span style="color: #B2B2B2;">[9ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="font-weight: bold;">Applied VB mean correction; max |δ| = </span><span style="color: #D7875F; font-weight: bold;">0.12σ</span>  <span style="color: #B2B2B2;">[1ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="font-weight: bold;">Fitted </span><span style="color: #D7875F; font-weight: bold;">2</span><span style="font-weight: bold;"> skew-normal posterior marginals</span>     <span style="color: #B2B2B2;">[6ms]</span></span>
 <span class="r-in"><span><span class="fu">loo</span><span class="op">(</span><span class="va">fit</span>, <span class="va">loglik</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #D7875F;">──</span> <span style="font-weight: bold;">Leave-one-out cross-validation</span> <span style="color: #D7875F;">───────────────────────────────</span> <span style="color: #B2B2B2;">9 units</span> <span style="color: #D7875F;">──</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #D7875F;">──</span> <span style="font-weight: bold;">Leave-one-out cross-validation</span> <span style="color: #D7875F;">─────────────────</span> <span style="color: #B2B2B2;">9 units, second-order</span> <span style="color: #D7875F;">──</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           <span style="font-weight: bold;">Estimate</span>  <span style="font-weight: bold;"> SE</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> elpd_loo     -19.2  <span style="color: #B2B2B2;">0.</span>8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> p_loo          <span style="color: #B2B2B2;">0.</span>6  <span style="color: #B2B2B2;">0.</span>2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> looic         38.3  1.6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Second-order expansion for every unit. Largest leverage k = 0.49, for</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   unit 9.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #D7875F;">──</span> <span style="font-weight: bold;">Curvature check</span> <span style="color: #D7875F;">──</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> first-to-second-order gap         1.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> pD/2 (trace)                      1.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> excess over pD/2 (trace)       +22.4%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #D7875F;">ℹ</span> The gap approaches pD/2 (trace) from above. A large excess says the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   second-order expansion has not settled over the sample.</span>
 <span class="r-in"><span><span class="fu">waic</span><span class="op">(</span><span class="va">fit</span>, <span class="va">loglik</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #D7875F;">──</span> <span style="font-weight: bold;">WAIC</span> <span style="color: #D7875F;">─────────────────────────────────────────────────────────</span> <span style="color: #B2B2B2;">9 units</span> <span style="color: #D7875F;">──</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #D7875F;">──</span> <span style="font-weight: bold;">WAIC</span> <span style="color: #D7875F;">───────────────────────────────────────────</span> <span style="color: #B2B2B2;">9 units, second-order</span> <span style="color: #D7875F;">──</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            <span style="font-weight: bold;">Estimate</span>  <span style="font-weight: bold;"> SE</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> elpd_waic     -19.1  <span style="color: #B2B2B2;">0.</span>8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> p_waic          <span style="color: #B2B2B2;">0.</span>6  <span style="color: #B2B2B2;">0.</span>1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> waic           38.3  1.6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Second-order expansion for every unit.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -10,12 +10,12 @@ Performs approximate Bayesian inference for the parameters of a model from its l
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) doi:10.1111/j.1467-9868.2008.00700.x
 , with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) doi:10.48550/arXiv.2604.00671
 . Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) doi:10.48550/arXiv.2609.00670
-."><meta property="og:description" content="
+, and the deviance information criterion from posterior draws."><meta property="og:description" content="
 Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the 'INLAvaan' package (Jamil &amp;amp; Rue, in press) doi:10.48550/arXiv.2603.25690
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) doi:10.1111/j.1467-9868.2008.00700.x
 , with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) doi:10.48550/arXiv.2604.00671
 . Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) doi:10.48550/arXiv.2609.00670
-."><meta property="og:image" content="https://haziqj.ml/inlavanilla/logo.png"></head><body>
+, and the deviance information criterion from posterior draws."><meta property="og:image" content="https://haziqj.ml/inlavanilla/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +23,7 @@ Performs approximate Bayesian inference for the parameters of a model from its l
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.09</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ Performs approximate Bayesian inference for the parameters of a model from its l
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/natural-scale.html">Natural-scale summaries</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics.html">Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO and WAIC</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO, WAIC and DIC</a></li>
     <li><a class="dropdown-item" href="../articles/latents.html">Latent variables</a></li>
     <li><a class="dropdown-item" href="../articles/rcpp.html">Speeding up with Rcpp</a></li>
     <li><a class="dropdown-item" href="../articles/rtmb.html">Gradients and Hessians with RTMB</a></li>
@@ -75,7 +75,7 @@ Performs approximate Bayesian inference for the parameters of a model from its l
 , an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) <a href="https://doi.org/10.1111/j.1467-9868.2008.00700.x" class="external-link">doi:10.1111/j.1467-9868.2008.00700.x</a>
 , with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) <a href="https://doi.org/10.48550/arXiv.2604.00671" class="external-link">doi:10.48550/arXiv.2604.00671</a>
 . Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link">doi:10.48550/arXiv.2609.00670</a>
-.</p>
+, and the deviance information criterion from posterior draws.</p>
     </div>
 
 

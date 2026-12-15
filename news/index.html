@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.09</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/natural-scale.html">Natural-scale summaries</a></li>
     <li><a class="dropdown-item" href="../articles/diagnostics.html">Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO and WAIC</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison.html">Model comparison with LOO, WAIC and DIC</a></li>
     <li><a class="dropdown-item" href="../articles/latents.html">Latent variables</a></li>
     <li><a class="dropdown-item" href="../articles/rcpp.html">Speeding up with Rcpp</a></li>
     <li><a class="dropdown-item" href="../articles/rtmb.html">Gradients and Hessians with RTMB</a></li>
@@ -58,6 +58,14 @@
       <small>Source: <a href="https://github.com/haziqj/inlavanilla/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.15" id="inlavanilla-261215">inlavanilla 26.12.15<a class="anchor" aria-label="anchor" href="#inlavanilla-261215"></a></h2>
+<ul><li>
+<code><a href="../reference/dic.html">dic()</a></code> gives the deviance information criterion (DIC) of a fit and its effective number of parameters from posterior draws, as INLAvaan does, with the Monte Carlo standard error of each. Like <code><a href="../reference/loo.html">loo()</a></code> and <code><a href="../reference/loo.html">waic()</a></code>, it takes the fit and <code>loglik</code>. It uses the sum of what <code>loglik</code> returns alone, so for <code><a href="../reference/dic.html">dic()</a></code> that function may return a single number, such as <code>logpost</code> less the log-prior. The help of <code><a href="../reference/loo.html">loo()</a></code> now says what <code>loglik</code> must return when the units are not independent: the conditional density of each unit given the others, which is not what <code><a href="../reference/dic.html">dic()</a></code> needs.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of a <code><a href="../reference/loo.html">loo()</a></code> result shows a curvature check, as INLAvaan does, in place of its last line: the first-order total less the second-order total beside half the effective number of parameters of the likelihood, which it approaches from above, and the excess in percent. The result keeps the two sides as <code>elpd_gap</code> and <code>pd_trace</code>. The rule of <code><a href="../reference/loo.html">loo()</a></code> and <code><a href="../reference/loo.html">waic()</a></code> results now says the order of the expansion (“54 units, second-order”), and neither prints a line with a tick any more. The leverages are in <code>pointwise[, "k"]</code>, as before.</li>
+<li>The progress line of <code><a href="../reference/loo.html">loo()</a></code> and <code><a href="../reference/loo.html">waic()</a></code> names what is computed, “Computing the LOO, 3210/6807 loglik calls”, in place of “Differentiating loglik”.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.09" id="inlavanilla-261209">inlavanilla 26.12.09<a class="anchor" aria-label="anchor" href="#inlavanilla-261209"></a></h2>
 <ul><li>The ridge bend is taken at exactly -2 and +2 posterior SDs, for any <code>n_grid</code>. It used the scan points nearest to them, which with <code>n_grid = 11</code> were -2.4 and +1.6, so mirroring a parameter (for example recoding a binary item) changed its bend and could change the warning. With an <code>n_grid</code> that has -2 and +2 on its grid, such as the default 21, the results do not change. Otherwise, without a gradient, the check costs one more call of the log-posterior for each point off the grid.</li>

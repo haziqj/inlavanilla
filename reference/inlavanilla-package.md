@@ -17,7 +17,7 @@ the marginals for posterior draws. See also Jamil and Rue (2026)
 criterion come from a second-order Taylor expansion of the pointwise
 log-likelihood (Alhyari et al., 2026)
 [doi:10.48550/arXiv.2609.00670](https://doi.org/10.48550/arXiv.2609.00670)
-.
+, and the deviance information criterion from posterior draws.
 
 ## See also
 

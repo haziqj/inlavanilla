@@ -21,8 +21,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="INLA-Style Skew-Normal Marginals for Any Log-Posterior">
-<meta name="description" content="Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the INLAvaan package (Jamil &amp; Rue, in press) &lt;doi:10.48550/arXiv.2603.25690&gt;, an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) &lt;doi:10.1111/j.1467-9868.2008.00700.x&gt;, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) &lt;doi:10.48550/arXiv.2604.00671&gt;. Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) &lt;doi:10.48550/arXiv.2609.00670&gt;.">
-<meta property="og:description" content="Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the INLAvaan package (Jamil &amp; Rue, in press) &lt;doi:10.48550/arXiv.2603.25690&gt;, an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) &lt;doi:10.1111/j.1467-9868.2008.00700.x&gt;, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) &lt;doi:10.48550/arXiv.2604.00671&gt;. Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) &lt;doi:10.48550/arXiv.2609.00670&gt;.">
+<meta name="description" content="Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the INLAvaan package (Jamil &amp; Rue, in press) &lt;doi:10.48550/arXiv.2603.25690&gt;, an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) &lt;doi:10.1111/j.1467-9868.2008.00700.x&gt;, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) &lt;doi:10.48550/arXiv.2604.00671&gt;. Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) &lt;doi:10.48550/arXiv.2609.00670&gt;, and the deviance information criterion from posterior draws.">
+<meta property="og:description" content="Performs approximate Bayesian inference for the parameters of a model from its log-likelihood plus log-prior alone, using the approximation pipeline of the INLAvaan package (Jamil &amp; Rue, in press) &lt;doi:10.48550/arXiv.2603.25690&gt;, an adaptation of the Integrated Nested Laplace Approximation (Rue et al., 2009) &lt;doi:10.1111/j.1467-9868.2008.00700.x&gt;, with no latent field and nothing model-specific. A Laplace approximation with a variational Bayes mean correction gives the log marginal likelihood, a skew-normal is fitted to each parameter's marginal by scanning the log-posterior, and a Gaussian copula couples the marginals for posterior draws. See also Jamil and Rue (2026) &lt;doi:10.48550/arXiv.2604.00671&gt;. Leave-one-out cross-validation and the widely applicable information criterion come from a second-order Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026) &lt;doi:10.48550/arXiv.2609.00670&gt;, and the deviance information criterion from posterior draws.">
 <meta property="og:image" content="https://haziqj.ml/inlavanilla/logo.png">
 </head>
 <body>
@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.09</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/natural-scale.html">Natural-scale summaries</a></li>
     <li><a class="dropdown-item" href="articles/diagnostics.html">Diagnostics</a></li>
-    <li><a class="dropdown-item" href="articles/model-comparison.html">Model comparison with LOO and WAIC</a></li>
+    <li><a class="dropdown-item" href="articles/model-comparison.html">Model comparison with LOO, WAIC and DIC</a></li>
     <li><a class="dropdown-item" href="articles/latents.html">Latent variables</a></li>
     <li><a class="dropdown-item" href="articles/rcpp.html">Speeding up with Rcpp</a></li>
     <li><a class="dropdown-item" href="articles/rtmb.html">Gradients and Hessians with RTMB</a></li>
@@ -102,7 +102,7 @@
 <strong>Gaussian copula draws</strong> for any function of the parameters.</li>
 </ol>
 <p>Stages 2 and 3 are optional and independent: <code>vb_correction = "none"</code> skips the VB correction, and <code>marginal_method = "gaussian"</code> keeps the Gaussian marginals instead of scanning for skew-normal ones. With both, you get the Laplace approximation alone.</p>
-<p>Give <code><a href="reference/loo.html">loo()</a></code> or <code><a href="reference/loo.html">waic()</a></code> the log-likelihood as one term per observation, and they estimate the model’s predictive accuracy from the fit alone, with no refits and no draws.</p>
+<p>Give <code><a href="reference/loo.html">loo()</a></code> or <code><a href="reference/loo.html">waic()</a></code> the log-likelihood as one term per observation, and they estimate the model’s predictive accuracy from the fit alone, with no refits and no draws. <code><a href="reference/dic.html">dic()</a></code> gives the deviance information criterion from the same log-likelihood and posterior draws.</p>
 <p>The package is pure R and small. Its only dependency outside base R is <a href="https://cli.r-lib.org/" class="external-link">cli</a>.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -131,13 +131,13 @@
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>logit_p <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 6 iterations     [3ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.17σ  [33ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 1 skew-normal posterior marginal      [25ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 6 iterations     [4ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.17σ  [29ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 1 skew-normal posterior marginal      [23ms]</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.09 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -3.05 · Converged in 6 iterations (71ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -3.05 · Converged in 6 iterations (63ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;        Mean      SD    2.5%     50%   97.5%    Mode</span></span>
 <span><span class="co">#&gt; 1 p  0.1819  0.0804  0.0549  0.1723  0.3632  0.1510</span></span>
