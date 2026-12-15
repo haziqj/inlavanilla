@@ -66,6 +66,10 @@
 #' leverages, \eqn{-\mathrm{tr}(\Omega H_u)}, and a unit at 1 or more gives
 #' a warning.
 #'
+#' A call that runs long enough for its progress line to show ends that line
+#' with one of its own, with the number of calls and the time, as each stage
+#' of a fit does. A quick call prints nothing.
+#'
 #' The calls use the `cores` of the fit, or the plan set with `future::plan()`
 #' when the fit has none, as the scans of [inla_vanilla()] do (see its section
 #' on parallel computation), with the same results as a serial run. Calls
@@ -448,6 +452,7 @@ taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
     how = "fit with the `cores` argument or call future::plan() first"
   )
   on.exit(setup$restore(), add = TRUE)
+  t_line <- elapsed()
   progress_start(
     prog,
     "Differentiating loglik, {cli::pb_current}/{cli::pb_total} calls",
@@ -520,7 +525,11 @@ taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
       }
     }
   }
-  progress_close(prog)
+  end_progress_line(
+    prog,
+    t_line,
+    paste0("Differentiated loglik, ", hl(n_calls), " calls")
+  )
 
   # The derivatives are in whitened coordinates, where the covariance is the
   # identity
@@ -539,6 +548,22 @@ taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
     workers = setup$jobs,
     loglik_warnings = seen
   )
+}
+
+# End the progress line of loo(), waic() or dic(). A line that was shown is
+# ended with the stage line `text` and its time, as the stages of a fit are. A
+# line that is only cleared leaves the cursor on it, and RStudio then writes
+# the first line of what is printed next into the block of the cleared line,
+# cut at the width that line had. A line that was never shown, because the
+# work was done within the delay, ends without one, so that quick calls and
+# documents print nothing more than before.
+end_progress_line <- function(prog, started, text) {
+  secs <- elapsed() - started
+  if (isTRUE(prog$show) && secs >= getOption("cli.progress_show_after", 0.5)) {
+    progress_done(prog, text, secs)
+  } else {
+    progress_close(prog)
+  }
 }
 
 # The points of taylor_pointwise() in whitened coordinates, a column each: the

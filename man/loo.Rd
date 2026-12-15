@@ -136,6 +136,10 @@ weight. Use it when every unit is a small part of the data and
 leverages, \eqn{-\mathrm{tr}(\Omega H_u)}, and a unit at 1 or more gives
 a warning.
 
+A call that runs long enough for its progress line to show ends that line
+with one of its own, with the number of calls and the time, as each stage
+of a fit does. A quick call prints nothing.
+
 The calls use the \code{cores} of the fit, or the plan set with \code{future::plan()}
 when the fit has none, as the scans of \code{\link[=inla_vanilla]{inla_vanilla()}} do (see its section
 on parallel computation), with the same results as a serial run. Calls

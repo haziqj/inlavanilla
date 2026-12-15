@@ -16,6 +16,11 @@
   results now says the order of the expansion ("54 units, second-order"),
   and neither prints a line with a tick any more. The leverages are in
   `pointwise[, "k"]`, as before.
+* When the progress line of `loo()` or `waic()` has shown, it now ends with a
+  line of its own, "Differentiated loglik, 6807 calls", with the time, as
+  the stages of a fit do. The line was only cleared before, and RStudio then
+  wrote the first line printed next into the place of the cleared line, cut
+  at its width. A quick call prints nothing more than before.
 
 # inlavanilla 26.12.09
 
