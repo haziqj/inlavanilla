@@ -99,6 +99,15 @@ loo_pois
 model with 6 parameters: a sign that the model is misspecified. The counts
 vary much more than a Poisson distribution allows.
 
+Under the estimates is the curvature check. The first-order expansion
+overstates the elpd, and the second-order terms correct it. The check shows
+that correction, summed over the looms, beside $p_D / 2$, where $p_D$ is the
+effective number of parameters of the likelihood. The correction approaches
+$p_D / 2$ from above as every loom becomes a small part of the data. Here it
+is `r round(100 * (loo_pois$elpd_gap / (loo_pois$pd_trace / 2) - 1))`% above.
+Nothing is flagged, and the reading is yours: a large excess says that the
+second-order expansion has not settled over the sample.
+
 ### A negative binomial model
 
 The negative binomial adds a dispersion parameter $\phi$: the variance is
@@ -143,7 +152,9 @@ loo_nb <- loo(fit_nb, loglik_nb)
 loo_nb
 ```
 
-Now `p_loo` is close to the 7 parameters.
+Now `p_loo` is close to the 7 parameters, and the excess in the curvature
+check is down to
+`r round(100 * (loo_nb$elpd_gap / (loo_nb$pd_trace / 2) - 1))`%.
 
 ## Comparing the models
 
@@ -212,8 +223,10 @@ dic(fit_nb, loglik_nb)
 dic(fit_add, loglik_nb_for(X_add, y))
 ```
 
-The order of the three models is that of the LOO. `p_dic` is close to the
-number of parameters in each model. That holds for the Poisson model too,
+`d_bar` is the posterior mean of the deviance and `d_hat` the deviance at
+the posterior mean. `p_dic` is the first less the second, and `dic` is
+`d_bar` plus `p_dic`. The order of the three models is that of the LOO.
+`p_dic` is close to the number of parameters in each model. That holds for the Poisson model too,
 where `p_loo` was about 21: the DIC does not show the misspecification that
 the LOO shows. `MCSE` is the Monte Carlo error of the draws, so set a seed
 for the same numbers again, and take more draws (`nsamp`) when it matters.
