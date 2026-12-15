@@ -826,7 +826,7 @@ print_curvature <- function(x) {
   cli::cat_line()
   cat_heading("Curvature check")
   row <- function(label, value) {
-    cli::cat_line(sprintf("  %-27s %9s", label, value))
+    cli::cat_line(sprintf("%-27s %9s", label, value))
   }
   row("first-to-second-order gap", sprintf("%.1f", gap))
   row("pD/2 (trace)", sprintf("%.1f", trace / 2))

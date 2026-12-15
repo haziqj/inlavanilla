@@ -12,9 +12,9 @@
       
       -- Curvature check --
       
-        first-to-second-order gap         2.1
-        pD/2 (trace)                      1.5
-        excess over pD/2 (trace)       +39.6%
+      first-to-second-order gap         2.1
+      pD/2 (trace)                      1.5
+      excess over pD/2 (trace)       +39.6%
       
       i The gap approaches pD/2 (trace) from above. A large excess says the
         second-order expansion has not settled over the sample.
