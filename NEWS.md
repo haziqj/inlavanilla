@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.12.15
 
 * `dic()` gives the deviance information criterion (DIC) of a fit and its
   effective number of parameters from posterior draws, as INLAvaan does,
