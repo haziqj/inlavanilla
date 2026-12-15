@@ -83,9 +83,9 @@ fit_pois <- inla_vanilla(logpost_pois, c(log_rate = 0), silent = TRUE)
 summary(fit_pois)
 #> ── INLAvanilla v26.12.15 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.354 · Converged in 7 iterations (21ms)
+#> Log marginal likelihood: -12.354 · Converged in 7 iterations (27ms)
 #> Laplace -12.362 + VB term 0.0085
-#> 72 logpost calls: mode 7ms, VB 2ms, marginals 6ms
+#> 72 logpost calls: mode 9ms, VB 2ms, marginals 9ms
 #> 
 #> ── Posterior marginals ──
 #> 
@@ -287,7 +287,7 @@ logpost_mix <- function(theta) {
 }
 fit_mix <- inla_vanilla(logpost_mix, c(theta = -0.2))
 #> ✔ Found the posterior mode in 4 iterations     [4ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.19σ  [16ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.19σ  [17ms]
 #> ✔ Fitted 1 skew-normal posterior marginal      [3ms]
 #> Warning: Fit diagnostics flagged 3 potential issues:
 #> ✖ The skew-normal follows the scanned marginal posterior poorly (NMAD >
@@ -568,7 +568,7 @@ fit <- withCallingHandlers(
     invokeRestart("muffleWarning")
   }
 )
-#> ✔ Found the posterior mode in 4 iterations     [2ms]
+#> ✔ Found the posterior mode in 4 iterations     [1ms]
 #> ✔ Applied VB mean correction; max |δ| = 0.19σ  [1ms]
 #> ✔ Fitted 1 skew-normal posterior marginal      [3ms]
 #> Check this fit.
