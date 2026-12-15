@@ -69,9 +69,11 @@
 #'
 #' @returns An object of class `inla_vanilla_dic`: a list with
 #'   * `estimates`: a matrix with rows `d_bar` (the posterior mean of the
-#'     deviance), `p_dic` (the effective number of parameters) and `dic`, and
-#'     columns `Estimate` and `MCSE`;
-#'   * `d_hat`: the deviance at the posterior mean;
+#'     deviance, \eqn{\bar D}), `d_hat` (the deviance at the posterior mean,
+#'     \eqn{D(\tilde\vartheta)}), `p_dic` (the effective number of
+#'     parameters, `d_bar` less `d_hat`) and `dic` (`d_bar` plus `p_dic`),
+#'     and columns `Estimate` and `MCSE`. `d_hat` uses no draws, so its
+#'     `MCSE` is zero;
 #'   * `loglik`: the log-likelihood at each draw;
 #'   * `theta`: the posterior mean, where `d_hat` is taken;
 #'   * `nsamp`: the number of draws, and `dropped`: how many of them were
@@ -241,10 +243,14 @@ dic.inla_vanilla <- function(object, loglik, ..., nsamp = 1000L) {
   structure(
     list(
       estimates = cbind(
-        Estimate = c(d_bar = d_bar, p_dic = p_dic, dic = d_bar + p_dic),
-        MCSE = c(mcse, mcse, 2 * mcse)
+        Estimate = c(
+          d_bar = d_bar,
+          d_hat = d_hat,
+          p_dic = p_dic,
+          dic = d_bar + p_dic
+        ),
+        MCSE = c(mcse, 0, mcse, 2 * mcse)
       ),
-      d_hat = d_hat,
       loglik = ll,
       theta = theta_hat,
       nsamp = nsamp,
@@ -265,21 +271,21 @@ print.inla_vanilla_dic <- function(x, digits = 1, ...) {
     line_col = theme_colour("accent")
   )
   cli::cat_line()
-  cat_table(x$estimates, digits = digits + 1, scale = rep(1, 3))
-  cli::cat_line()
-  d_hat <- format(round(x$d_hat, digits), nsmall = digits)
+  cat_table(x$estimates, digits = digits + 1, scale = rep(1, 4))
+  # A line only for what needs attention
   if (x$dropped > 0L) {
+    cli::cat_line()
     cat_status(
       "warn",
-      "Deviance at the posterior mean {d_hat}. Left out {x$dropped} of {x$nsamp} draw{?s}, where the log-likelihood is not finite."
+      "Left out {x$dropped} of {x$nsamp} draw{?s}, where the log-likelihood is not finite."
     )
-  } else if (x$estimates[["p_dic", "Estimate"]] < 0) {
+  }
+  if (x$estimates[["p_dic", "Estimate"]] < 0) {
+    cli::cat_line()
     cat_status(
       "warn",
-      "Deviance at the posterior mean {d_hat}. The effective number of parameters is negative, so the DIC is not reliable."
+      "The effective number of parameters is negative, so the DIC is not reliable."
     )
-  } else {
-    cat_status("ok", "Deviance at the posterior mean {d_hat}.")
   }
   invisible(x)
 }

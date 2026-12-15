@@ -30,9 +30,11 @@ dots, so it must be named in full.}
 An object of class \code{inla_vanilla_dic}: a list with
 \itemize{
 \item \code{estimates}: a matrix with rows \code{d_bar} (the posterior mean of the
-deviance), \code{p_dic} (the effective number of parameters) and \code{dic}, and
-columns \code{Estimate} and \code{MCSE};
-\item \code{d_hat}: the deviance at the posterior mean;
+deviance, \eqn{\bar D}), \code{d_hat} (the deviance at the posterior mean,
+\eqn{D(\tilde\vartheta)}), \code{p_dic} (the effective number of
+parameters, \code{d_bar} less \code{d_hat}) and \code{dic} (\code{d_bar} plus \code{p_dic}),
+and columns \code{Estimate} and \code{MCSE}. \code{d_hat} uses no draws, so its
+\code{MCSE} is zero;
 \item \code{loglik}: the log-likelihood at each draw;
 \item \code{theta}: the posterior mean, where \code{d_hat} is taken;
 \item \code{nsamp}: the number of draws, and \code{dropped}: how many of them were

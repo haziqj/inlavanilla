@@ -7,10 +7,9 @@
       
              Estimate  MCSE
       d_bar      63.7   0.1
+      d_hat      60.8   0.0
       p_dic       2.9   0.1
       dic        66.6   0.2
-      
-      v Deviance at the posterior mean 60.8.
 
 ---
 
@@ -21,9 +20,9 @@
       
              Estimate  MCSE
       d_bar      63.5   0.1
+      d_hat      60.8   0.0
       p_dic       2.8   0.1
       dic        66.3   0.2
       
-      ! Deviance at the posterior mean 60.8. Left out 26 of 1000 draws, where the
-        log-likelihood is not finite.
+      ! Left out 26 of 1000 draws, where the log-likelihood is not finite.
 

@@ -39,10 +39,11 @@ test_that("dic() has the closed form of a Gaussian linear model", {
   res <- dic(fit_dic, ll_dic, nsamp = 20000)
   est <- res$estimates
   expect_s3_class(res, "inla_vanilla_dic")
-  expect_identical(rownames(est), c("d_bar", "p_dic", "dic"))
+  expect_identical(rownames(est), c("d_bar", "d_hat", "p_dic", "dic"))
   expect_identical(colnames(est), c("Estimate", "MCSE"))
   # The plug-in has no Monte Carlo error
-  expect_equal(res$d_hat, d_hat, tolerance = 1e-8)
+  expect_equal(est[["d_hat", "Estimate"]], d_hat, tolerance = 1e-8)
+  expect_identical(est[["d_hat", "MCSE"]], 0)
   expect_lt(abs(est[["p_dic", "Estimate"]] - p_d), 4 * est[["p_dic", "MCSE"]])
   expect_lt(
     abs(est[["dic", "Estimate"]] - (d_hat + 2 * p_d)),
@@ -50,7 +51,7 @@ test_that("dic() has the closed form of a Gaussian linear model", {
   )
   # The parts add up
   expect_equal(
-    est[["d_bar", "Estimate"]] - res$d_hat,
+    est[["d_bar", "Estimate"]] - est[["d_hat", "Estimate"]],
     est[["p_dic", "Estimate"]]
   )
   expect_equal(
@@ -91,7 +92,7 @@ test_that("dic() is close to the closed form of a skewed posterior", {
   est <- res$estimates[, "Estimate"]
   # The marginal is far from Gaussian, so the draws must carry the skewness
   expect_gt(abs(fit$sn[["th", "alpha"]]), 1)
-  expect_equal(res$d_hat, -2 * ll_hat, tolerance = 1e-3)
+  expect_equal(est[["d_hat"]], -2 * ll_hat, tolerance = 1e-3)
   expect_lt(abs(est[["d_bar"]] + 2 * e_ll), 0.03)
   expect_lt(abs(est[["p_dic"]] + 2 * (e_ll - ll_hat)), 0.03)
   expect_lt(abs(est[["dic"]] + 2 * e_ll + 2 * (e_ll - ll_hat)), 0.03)
