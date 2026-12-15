@@ -70,9 +70,8 @@ deviation of the deviance over the draws divided by \eqn{\sqrt{S}} for
 number of draws used. It is not the uncertainty of the DIC as an estimate
 of predictive accuracy. Take more draws when it is not small against the
 difference between two models. The cost is one call of \code{loglik} for each
-draw, and one more. A call that runs long enough for its progress line to
-show ends that line with one of its own ("Computed the DIC from 1000
-draws"), with the time.
+draw, and one more. A call that runs for more than half a second shows a
+progress line, which is cleared when the work is done.
 
 \strong{What \code{loglik} must be.} \code{dic()} uses the sum of what \code{loglik} returns,
 and that sum must be the whole log-likelihood of the data, with every

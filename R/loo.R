@@ -66,11 +66,10 @@
 #' leverages, \eqn{-\mathrm{tr}(\Omega H_u)}, and a unit at 1 or more gives
 #' a warning.
 #'
-#' The progress line counts the calls of `loglik`, which is where the time
-#' goes: the scores and Hessians come from differences of `loglik`. A call
-#' that runs long enough for that line to show ends it with a line of its
-#' own ("Computed the LOO, 43 loglik calls"), with the time, as each stage of
-#' a fit does. A quick call prints nothing.
+#' A call that runs for more than half a second shows a progress line, which
+#' counts the calls of `loglik`: that is where the time goes, because the
+#' scores and Hessians come from differences of `loglik`. The line is cleared
+#' when the work is done.
 #'
 #' The calls use the `cores` of the fit, or the plan set with `future::plan()`
 #' when the fit has none, as the scans of [inla_vanilla()] do (see its section
@@ -460,22 +459,16 @@ taylor_pointwise <- function(
     how = "fit with the `cores` argument or call future::plan() first"
   )
   on.exit(setup$restore(), add = TRUE)
-  t_line <- elapsed()
-  progress_start(
-    prog,
-    paste0(
-      "Computing the ",
-      what,
-      ", {cli::pb_current}/{cli::pb_total} loglik calls"
-    ),
-    total = n_calls
-  )
+  line <- progress_line(!silent, n_calls, function(k, n) {
+    paste0("Computing the ", what, ", ", k, "/", n, " loglik calls")
+  })
+  on.exit(progress_line_clear(line), add = TRUE)
   # A point ticks once, however many times its job reports it
   ticked <- logical(n_calls)
   tick_once <- function(k) {
     if (!ticked[[k]]) {
       ticked[[k]] <<- TRUE
-      progress_tick(prog)
+      progress_line_tick(line)
     }
   }
   for (k in 1:3) {
@@ -537,11 +530,7 @@ taylor_pointwise <- function(
       }
     }
   }
-  end_progress_line(
-    prog,
-    t_line,
-    paste0("Computed the ", what, ", ", hl(n_calls), " loglik calls")
-  )
+  progress_line_clear(line)
 
   # The derivatives are in whitened coordinates, where the covariance is the
   # identity
@@ -560,22 +549,6 @@ taylor_pointwise <- function(
     workers = setup$jobs,
     loglik_warnings = seen
   )
-}
-
-# End the progress line of loo(), waic() or dic(). A line that was shown is
-# ended with the stage line `text` and its time, as the stages of a fit are. A
-# line that is only cleared leaves the cursor on it, and RStudio then writes
-# the first line of what is printed next into the block of the cleared line,
-# cut at the width that line had. A line that was never shown, because the
-# work was done within the delay, ends without one, so that quick calls and
-# documents print nothing more than before.
-end_progress_line <- function(prog, started, text) {
-  secs <- elapsed() - started
-  if (isTRUE(prog$show) && secs >= getOption("cli.progress_show_after", 0.5)) {
-    progress_done(prog, text, secs)
-  } else {
-    progress_close(prog)
-  }
 }
 
 # The points of taylor_pointwise() in whitened coordinates, a column each: the

@@ -136,11 +136,10 @@ weight. Use it when every unit is a small part of the data and
 leverages, \eqn{-\mathrm{tr}(\Omega H_u)}, and a unit at 1 or more gives
 a warning.
 
-The progress line counts the calls of \code{loglik}, which is where the time
-goes: the scores and Hessians come from differences of \code{loglik}. A call
-that runs long enough for that line to show ends it with a line of its
-own ("Computed the LOO, 43 loglik calls"), with the time, as each stage of
-a fit does. A quick call prints nothing.
+A call that runs for more than half a second shows a progress line, which
+counts the calls of \code{loglik}: that is where the time goes, because the
+scores and Hessians come from differences of \code{loglik}. The line is cleared
+when the work is done.
 
 The calls use the \code{cores} of the fit, or the plan set with \code{future::plan()}
 when the fit has none, as the scans of \code{\link[=inla_vanilla]{inla_vanilla()}} do (see its section

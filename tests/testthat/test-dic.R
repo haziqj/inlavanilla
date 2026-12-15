@@ -191,17 +191,6 @@ test_that("dic() follows a silent fit and records the warnings", {
   )
 })
 
-test_that("a progress line that showed ends with a stage line", {
-  old <- options(cli.progress_show_after = 1e6)
-  on.exit(options(old))
-  msgs <- testthat::capture_messages(dic(fit_dic_loud, ll_dic, nsamp = 20))
-  expect_false(any(grepl("Computed", msgs)))
-  options(cli.progress_show_after = 0)
-  msgs <- testthat::capture_messages(dic(fit_dic_loud, ll_dic, nsamp = 20))
-  expect_match(msgs, "Computed the DIC from 20 draws", all = FALSE)
-  expect_silent(dic(fit_dic, ll_dic, nsamp = 20))
-})
-
 test_that("dic() checks its arguments", {
   expect_error(
     dic(fit_dic),

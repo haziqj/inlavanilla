@@ -18,10 +18,11 @@
   `pointwise[, "k"]`, as before.
 * The progress line of `loo()` and `waic()` names what is computed,
   "Computing the LOO, 3210/6807 loglik calls", in place of "Differentiating
-  loglik". When it has shown, it now ends with a line of its own, "Computed
-  the LOO, 6807 loglik calls", with the time, as the stages of a fit do. The line was only cleared before, and RStudio then
-  wrote the first line printed next into the place of the cleared line, cut
-  at its width. A quick call prints nothing more than before.
+  loglik". It is now plain console output that is cleared when the work is
+  done, and not a cli message. RStudio draws messages in a block of their
+  own, and wrote the first line printed after a cleared progress line into
+  the place of that line, cut at its width. `suppressMessages()` no longer
+  hides this line. A silent fit still shows none.
 
 # inlavanilla 26.12.09
 

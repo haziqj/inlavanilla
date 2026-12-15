@@ -27,9 +27,8 @@
 #' number of draws used. It is not the uncertainty of the DIC as an estimate
 #' of predictive accuracy. Take more draws when it is not small against the
 #' difference between two models. The cost is one call of `loglik` for each
-#' draw, and one more. A call that runs long enough for its progress line to
-#' show ends that line with one of its own ("Computed the DIC from 1000
-#' draws"), with the time.
+#' draw, and one more. A call that runs for more than half a second shows a
+#' progress line, which is cleared when the work is done.
 #'
 #' **What `loglik` must be.** `dic()` uses the sum of what `loglik` returns,
 #' and that sum must be the whole log-likelihood of the data, with every
@@ -191,22 +190,15 @@ dic.inla_vanilla <- function(object, loglik, ..., nsamp = 1000L) {
   }
   draws <- sn_draws(object$sn, object$cov, nsamp)
   ll <- numeric(nsamp)
-  prog <- progress_new(!silent)
-  t_line <- elapsed()
-  progress_start(
-    prog,
-    "Computing the DIC, {cli::pb_current}/{cli::pb_total} draws",
-    total = nsamp
-  )
+  line <- progress_line(!silent, nsamp, function(k, n) {
+    paste0("Computing the DIC, ", k, "/", n, " draws")
+  })
+  on.exit(progress_line_clear(line), add = TRUE)
   for (s in seq_len(nsamp)) {
     ll[[s]] <- total(draws[s, ])
-    progress_tick(prog)
+    progress_line_tick(line)
   }
-  end_progress_line(
-    prog,
-    t_line,
-    paste0("Computed the DIC from ", hl(nsamp), " draws")
-  )
+  progress_line_clear(line)
 
   ok <- is.finite(ll)
   dropped <- sum(!ok)
