@@ -1750,9 +1750,8 @@ test_that("a running stage shows its sentence and the time, not a cli bar", {
   expect_identical(format_time(65.2), "1m 5s")
   expect_identical(format_time(119.6), "2m 0s")
 
-  # The format of every line of the fit's three stages: a cli bar would
-  # stretch the line to the width of the console. loo() starts no cli line:
-  # its progress line is plain output (see test-progress-line.R).
+  # The format of every line, for the fit's three stages and for LOO: a
+  # cli bar would stretch the line to the width of the console
   formats <- NULL
   create_bar <- cli::cli_progress_bar
   local_mocked_bindings(
@@ -1771,11 +1770,12 @@ test_that("a running stage shows its sentence and the time, not a cli bar", {
     )
   }
   loo(fit, loglik)
-  expect_length(formats, 3)
+  expect_length(formats, 4)
   lines <- c(
     paste0("Finding the posterior mode, ", pb_calls),
     paste0("Applying VB mean correction, ", pb_calls),
-    paste0("Fitting ", pb_item, " skew-normal posterior marginals")
+    paste0("Fitting ", pb_item, " skew-normal posterior marginals"),
+    "Computing the LOO, {cli::pb_current}/{cli::pb_total} loglik calls"
   )
   expect_true(all(mapply(grepl, lines, formats, fixed = TRUE)))
   expect_false(any(grepl("pb_bar", formats, fixed = TRUE)))

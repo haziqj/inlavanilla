@@ -459,16 +459,21 @@ taylor_pointwise <- function(
     how = "fit with the `cores` argument or call future::plan() first"
   )
   on.exit(setup$restore(), add = TRUE)
-  line <- progress_line(!silent, n_calls, function(k, n) {
-    paste0("Computing the ", what, ", ", k, "/", n, " loglik calls")
-  })
-  on.exit(progress_line_clear(line), add = TRUE)
+  progress_start(
+    prog,
+    paste0(
+      "Computing the ",
+      what,
+      ", {cli::pb_current}/{cli::pb_total} loglik calls"
+    ),
+    total = n_calls
+  )
   # A point ticks once, however many times its job reports it
   ticked <- logical(n_calls)
   tick_once <- function(k) {
     if (!ticked[[k]]) {
       ticked[[k]] <<- TRUE
-      progress_line_tick(line)
+      progress_tick(prog)
     }
   }
   for (k in 1:3) {
@@ -530,7 +535,7 @@ taylor_pointwise <- function(
       }
     }
   }
-  progress_line_clear(line)
+  progress_close(prog)
 
   # The derivatives are in whitened coordinates, where the covariance is the
   # identity

@@ -18,11 +18,7 @@
   `pointwise[, "k"]`, as before.
 * The progress line of `loo()` and `waic()` names what is computed,
   "Computing the LOO, 3210/6807 loglik calls", in place of "Differentiating
-  loglik". It is now plain console output that is cleared when the work is
-  done, and not a cli message. RStudio draws messages in a block of their
-  own, and wrote the first line printed after a cleared progress line into
-  the place of that line, cut at its width. `suppressMessages()` no longer
-  hides this line. A silent fit still shows none.
+  loglik".
 
 # inlavanilla 26.12.09
 

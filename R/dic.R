@@ -190,15 +190,17 @@ dic.inla_vanilla <- function(object, loglik, ..., nsamp = 1000L) {
   }
   draws <- sn_draws(object$sn, object$cov, nsamp)
   ll <- numeric(nsamp)
-  line <- progress_line(!silent, nsamp, function(k, n) {
-    paste0("Computing the DIC, ", k, "/", n, " draws")
-  })
-  on.exit(progress_line_clear(line), add = TRUE)
+  prog <- progress_new(!silent)
+  progress_start(
+    prog,
+    "Computing the DIC, {cli::pb_current}/{cli::pb_total} draws",
+    total = nsamp
+  )
   for (s in seq_len(nsamp)) {
     ll[[s]] <- total(draws[s, ])
-    progress_line_tick(line)
+    progress_tick(prog)
   }
-  progress_line_clear(line)
+  progress_close(prog)
 
   ok <- is.finite(ll)
   dropped <- sum(!ok)
