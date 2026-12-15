@@ -1,3 +1,14 @@
+# inlavanilla (development version)
+
+* `dic()` gives the deviance information criterion (DIC) of a fit and its
+  effective number of parameters from posterior draws, as INLAvaan does,
+  with the Monte Carlo standard error of each. Like `loo()` and `waic()`, it
+  takes the fit and `loglik`. It uses the sum of what `loglik` returns
+  alone, so for `dic()` that function may return a single number, such as
+  `logpost` less the log-prior. The help of `loo()` now says what `loglik`
+  must return when the units are not independent: the conditional density of
+  each unit given the others, which is not what `dic()` needs.
+
 # inlavanilla 26.12.09
 
 * The ridge bend is taken at exactly -2 and +2 posterior SDs, for any

@@ -35,7 +35,8 @@ argument named \code{x} as the fit: then do not name data \code{x}, or call
 \item{loglik}{A function \code{loglik(theta, ...)} returning the log-likelihood
 terms, one per observation or independent unit, at the named parameter
 vector \code{theta} (on the scale of \code{logpost}). Their sum plus the log-prior
-is \code{logpost}. Names, if any, label the units.}
+is \code{logpost}, when the units are independent (see the section on units
+that are not). Names, if any, label the units.}
 
 \item{hessian}{\code{"full"} (the default) takes every second derivative of each
 unit's log-likelihood, with \eqn{m^2 + m + 1} calls of \code{loglik}.
@@ -158,6 +159,21 @@ VB correction does. A cross-check that uses the skew-normal marginals is
 Pareto-smoothed importance sampling on copula draws:
 \code{loo::loo(sampling(fit, 4000, fun = loglik, ...))}.
 }
+\section{Units that are not independent}{
+
+The expansion rests on one fact about a unit: its predictive density given
+the rest of the data is
+\eqn{1 / E[1 / p(y_u \mid y_{-u}, \vartheta) \mid y]}. For independent
+units \eqn{p(y_u \mid y_{-u}, \vartheta)} is the unit's own term of the
+log-likelihood, \eqn{p(y_u \mid \vartheta)}. For units that are not
+independent given the parameters, as in a spatial or a time-series model
+whose latent variables are integrated out, it is the conditional density of
+the unit given the other units, and \code{loglik} must return its logarithm for
+each unit. Those terms do not sum to the log-likelihood. So they are not
+the \code{loglik} of \code{\link[=dic]{dic()}}, which needs that sum, and the \code{loglik} of \code{dic()}
+is not theirs: write one function for each.
+}
+
 \section{Silent fits}{
 
 On a fit made with \code{silent = TRUE}, \code{loo()} and \code{waic()} print nothing and

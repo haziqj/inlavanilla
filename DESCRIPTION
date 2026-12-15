@@ -1,6 +1,6 @@
 Package: inlavanilla
 Title: INLA-Style Skew-Normal Marginals for Any Log-Posterior
-Version: 26.12.09
+Version: 26.12.15
 Authors@R: c(
     person("Haziq", "Jamil", , "haziq.jamil@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0003-3298-1010")),
@@ -22,7 +22,8 @@ Description: Performs approximate Bayesian inference for the parameters of a
     (2026) <doi:10.48550/arXiv.2604.00671>. Leave-one-out cross-validation
     and the widely applicable information criterion come from a second-order
     Taylor expansion of the pointwise log-likelihood (Alhyari et al., 2026)
-    <doi:10.48550/arXiv.2609.00670>.
+    <doi:10.48550/arXiv.2609.00670>, and the deviance information criterion
+    from posterior draws.
 License: GPL (>= 3)
 URL: https://haziqj.ml/inlavanilla/, https://github.com/haziqj/inlavanilla
 BugReports: https://github.com/haziqj/inlavanilla/issues

@@ -91,6 +91,19 @@
 #' Pareto-smoothed importance sampling on copula draws:
 #' `loo::loo(sampling(fit, 4000, fun = loglik, ...))`.
 #'
+#' @section Units that are not independent:
+#' The expansion rests on one fact about a unit: its predictive density given
+#' the rest of the data is
+#' \eqn{1 / E[1 / p(y_u \mid y_{-u}, \vartheta) \mid y]}. For independent
+#' units \eqn{p(y_u \mid y_{-u}, \vartheta)} is the unit's own term of the
+#' log-likelihood, \eqn{p(y_u \mid \vartheta)}. For units that are not
+#' independent given the parameters, as in a spatial or a time-series model
+#' whose latent variables are integrated out, it is the conditional density of
+#' the unit given the other units, and `loglik` must return its logarithm for
+#' each unit. Those terms do not sum to the log-likelihood. So they are not
+#' the `loglik` of [dic()], which needs that sum, and the `loglik` of `dic()`
+#' is not theirs: write one function for each.
+#'
 #' @section Silent fits:
 #' On a fit made with `silent = TRUE`, `loo()` and `waic()` print nothing and
 #' raise no warnings, their own or those of `loglik`; the warnings are kept
@@ -113,7 +126,8 @@
 #' @param loglik A function `loglik(theta, ...)` returning the log-likelihood
 #'   terms, one per observation or independent unit, at the named parameter
 #'   vector `theta` (on the scale of `logpost`). Their sum plus the log-prior
-#'   is `logpost`. Names, if any, label the units.
+#'   is `logpost`, when the units are independent (see the section on units
+#'   that are not). Names, if any, label the units.
 #' @param ... Further arguments passed to `loglik`, such as the data. As in
 #'   [stats::optim()], a name that abbreviates `object` or `loglik` (such as
 #'   `l`) would be taken as that argument, so give such data a longer name.
