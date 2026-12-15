@@ -66,9 +66,11 @@
 #' leverages, \eqn{-\mathrm{tr}(\Omega H_u)}, and a unit at 1 or more gives
 #' a warning.
 #'
-#' A call that runs long enough for its progress line to show ends that line
-#' with one of its own, with the number of calls and the time, as each stage
-#' of a fit does. A quick call prints nothing.
+#' The progress line counts the calls of `loglik`, which is where the time
+#' goes: the scores and Hessians come from differences of `loglik`. A call
+#' that runs long enough for that line to show ends it with a line of its
+#' own ("Computed the LOO, 43 calls"), with the time, as each stage of a fit
+#' does. A quick call prints nothing.
 #'
 #' The calls use the `cores` of the fit, or the plan set with `future::plan()`
 #' when the fit has none, as the scans of [inla_vanilla()] do (see its section
@@ -290,7 +292,7 @@ waic.inla_vanilla <- function(
   hessian <- check_choice(hessian, c("full", "diagonal"), "hessian")
   .vanilla_user_loglik <- loglik
   loglik_x <- function(theta) .vanilla_user_loglik(theta, ...)
-  tp <- taylor_pointwise(object, loglik_x, hessian = hessian)
+  tp <- taylor_pointwise(object, loglik_x, hessian = hessian, what = "WAIC")
   waic_from_taylor(tp, silent = isTRUE(object$silent))
 }
 
@@ -332,7 +334,13 @@ waic_x_inla_vanilla <- function(
 # centre and the points along the axes are evaluated, 2m + 1 in all, which
 # give the scores and the diagonal of each whitened Hessian, and with it the
 # trace of Omega H_u.
-taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
+taylor_pointwise <- function(
+  fit,
+  loglik,
+  h = 0.01,
+  hessian = "full",
+  what = "LOO"
+) {
   theta <- fit$mean_vb
   parnames <- names(theta)
   m <- length(theta)
@@ -446,7 +454,7 @@ taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
     est_s = taylor_est_s(secs, n_calls),
     n = n_calls - 3L,
     note = function(text) progress_note(prog, text),
-    label = "Differentiating loglik",
+    label = paste("The", what),
     what = "loglik",
     cores = fit$cores,
     how = "fit with the `cores` argument or call future::plan() first"
@@ -455,7 +463,7 @@ taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
   t_line <- elapsed()
   progress_start(
     prog,
-    "Differentiating loglik, {cli::pb_current}/{cli::pb_total} calls",
+    paste0("Computing the ", what, ", {cli::pb_current}/{cli::pb_total} calls"),
     total = n_calls
   )
   # A point ticks once, however many times its job reports it
@@ -528,7 +536,7 @@ taylor_pointwise <- function(fit, loglik, h = 0.01, hessian = "full") {
   end_progress_line(
     prog,
     t_line,
-    paste0("Differentiated loglik, ", hl(n_calls), " calls")
+    paste0("Computed the ", what, ", ", hl(n_calls), " calls")
   )
 
   # The derivatives are in whitened coordinates, where the covariance is the

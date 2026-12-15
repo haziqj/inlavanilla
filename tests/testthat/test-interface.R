@@ -1775,7 +1775,7 @@ test_that("a running stage shows its sentence and the time, not a cli bar", {
     paste0("Finding the posterior mode, ", pb_calls),
     paste0("Applying VB mean correction, ", pb_calls),
     paste0("Fitting ", pb_item, " skew-normal posterior marginals"),
-    "Differentiating loglik, {cli::pb_current}/{cli::pb_total} calls"
+    "Computing the LOO, {cli::pb_current}/{cli::pb_total} calls"
   )
   expect_true(all(mapply(grepl, lines, formats, fixed = TRUE)))
   expect_false(any(grepl("pb_bar", formats, fixed = TRUE)))
