@@ -71,6 +71,17 @@
 #' on parallel computation), with the same results as a serial run. Calls
 #' expected to take under a second in all stay serial.
 #'
+#' **The curvature check.** For a second-order LOO, `print()` shows the
+#' first-order total less the second-order total (`elpd_gap`) beside
+#' \eqn{p_D / 2}, with \eqn{p_D = \mathrm{tr}(-\Omega \sum_u H_u)}
+#' (`pd_trace`). The gap approaches \eqn{p_D / 2} from above as the units
+#' grow in number. Both sides come from the same expansion, so the error of
+#' the Gaussian approximation is in both and much of it cancels. A large
+#' excess of the gap over \eqn{p_D / 2} says that the second-order expansion
+#' has not settled over the sample. Nothing is flagged: the excess is
+#' reported, and its reading is left to you, as in INLAvaan. The leverage of
+#' each unit is in `pointwise[, "k"]`.
+#'
 #' **Existence and the leverage k.** For each unit, the eigenvalues \eqn{k}
 #' of \eqn{-\Omega H_u} are the shares of the posterior precision the unit
 #' carries along its directions. The second-order \eqn{\log \mathrm{CPO}_u}
@@ -150,6 +161,8 @@
 #'     sum of its leverages with `hessian = "diagonal"`);
 #'   * `order`: the order of the expansion used, 2 or 1 (1 with
 #'     `hessian = "diagonal"`, where the trace is added to the first order);
+#'   * `elpd_gap` and `pd_trace`: the two sides of the curvature check (see
+#'     the Details), `NA` unless the expansion is of second order;
 #'   * `hessian`: `"full"` or `"diagonal"`;
 #'   * `first_order_units`: the units whose second-order term does not exist,
 #'     if any, and with `hessian = "diagonal"`, `trace_units`: the units whose
@@ -627,12 +640,22 @@ loo_from_taylor <- function(tp, silent = FALSE) {
   }
   pointwise <- res$pointwise
   rownames(pointwise) <- tp$units
+  # The curvature check of print(): the first-order total less the
+  # second-order one, and p_D by the trace, whose half the gap approaches
+  # from above (INLAvaan's names)
+  second <- res$order == 2L
   structure(
     list(
       estimates = res$estimates,
       pointwise = pointwise,
       order = res$order,
       hessian = "full",
+      elpd_gap = if (second) {
+        sum(tp$terms$log_cpo_1 - tp$terms$log_cpo_2)
+      } else {
+        NA_real_
+      },
+      pd_trace = if (second) sum(tp$terms$k_sum) else NA_real_,
       first_order_units = bad,
       theta = tp$theta,
       calls = tp$calls,
@@ -665,18 +688,24 @@ trace_from_taylor <- function(tp, what, silent = FALSE) {
   }
   pointwise <- res$pointwise
   rownames(pointwise) <- tp$units
+  out <- list(
+    estimates = res$estimates,
+    pointwise = pointwise,
+    order = 1L,
+    hessian = "diagonal",
+    first_order_units = character(),
+    trace_units = bad,
+    theta = tp$theta,
+    calls = tp$calls,
+    warnings = warnings
+  )
+  if (what == "loo") {
+    # No second-order total, so no curvature check
+    out$elpd_gap <- NA_real_
+    out$pd_trace <- NA_real_
+  }
   structure(
-    list(
-      estimates = res$estimates,
-      pointwise = pointwise,
-      order = 1L,
-      hessian = "diagonal",
-      first_order_units = character(),
-      trace_units = bad,
-      theta = tp$theta,
-      calls = tp$calls,
-      warnings = warnings
-    ),
+    out,
     class = if (what == "loo") {
       c("inla_vanilla_loo", "loo")
     } else {
@@ -725,58 +754,68 @@ waic_from_taylor <- function(tp, silent = FALSE) {
 #' @export
 print.inla_vanilla_loo <- function(x, digits = 1, ...) {
   print_taylor_header(x, "Leave-one-out cross-validation", digits)
-  pw <- x$pointwise
-  worst <- which.max(pw[, "k"])
-  unit <- if (is.null(rownames(pw))) worst else rownames(pw)[worst]
-  k_worst <- pw[worst, "k"]
-  if (identical(x$hessian, "diagonal")) {
-    cat_status(
-      if (length(x$trace_units) > 0L) "warn" else "ok",
-      "First-order expansion with the trace of the second-order term. Largest summed leverage k = {fmt_num(k_worst)}, for unit {unit}."
-    )
-  } else if (x$order == 2L) {
-    cat_status(
-      "ok",
-      "Second-order expansion for every unit. Largest leverage k = {fmt_num(k_worst)}, for unit {unit}."
-    )
-  } else {
-    bad <- x$first_order_units
-    cat_status(
-      "warn",
-      "First-order expansion: {length(bad)} unit{?s} {?has/have} a leverage k of 1 or more ({.val {bad}})."
-    )
-  }
+  print_curvature(x)
   invisible(x)
 }
 
 #' @export
 print.inla_vanilla_waic <- function(x, digits = 1, ...) {
   print_taylor_header(x, "WAIC", digits)
-  if (identical(x$hessian, "diagonal")) {
-    cat_status(
-      if (length(x$trace_units) > 0L) "warn" else "ok",
-      "First-order expansion with the trace of the second-order term."
-    )
-  } else if (x$order == 2L) {
-    cat_status("ok", "Second-order expansion for every unit.")
-  } else {
-    bad <- x$first_order_units
-    cat_status(
-      "warn",
-      "First-order expansion: {length(bad)} unit{?s} {?has/have} a leverage k of -1 or less ({.val {bad}})."
-    )
-  }
   invisible(x)
 }
 
+# The rule and the estimates. The rule says how many units there are and at
+# which order the expansion is. A fall to first order, and units whose
+# leverages are too large for the trace, were warned of when the result was
+# computed and are in its `warnings`, so they are not repeated here.
 print_taylor_header <- function(x, title, digits) {
+  order <- if (identical(x$hessian, "diagonal")) {
+    "first-order with trace"
+  } else if (x$order == 2L) {
+    "second-order"
+  } else {
+    "first-order"
+  }
   cli::cat_rule(
     width = out_width(),
     left = cli::style_bold(title),
-    right = col_muted(nrow(x$pointwise), " units"),
+    right = col_muted(nrow(x$pointwise), " units, ", order),
     line_col = theme_colour("accent")
   )
   cli::cat_line()
   cat_table(x$estimates, digits = digits + 1, scale = rep(1, 3))
+}
+
+# The curvature check of a second-order LOO, as INLAvaan prints it: the summed
+# first-to-second-order gap against p_D / 2, the limit it approaches from
+# above. Both sides come from the same expansion at the same Gaussian, so the
+# error of that Gaussian is in both and much of it cancels, which leaves the
+# truncation error that the check is after. Nothing is flagged: the excess is
+# reported and the reading is left to the user.
+print_curvature <- function(x) {
+  gap <- x$elpd_gap
+  trace <- x$pd_trace
+  if (is.null(gap) || !is.finite(gap) || !is.finite(trace)) {
+    return(invisible())
+  }
   cli::cat_line()
+  cat_heading("Curvature check")
+  row <- function(label, value) {
+    cli::cat_line(sprintf("  %-27s %9s", label, value))
+  }
+  row("first-to-second-order gap", sprintf("%.1f", gap))
+  row("pD/2 (trace)", sprintf("%.1f", trace / 2))
+  # A trace that is not positive gives no scale for an excess
+  if (trace > 0) {
+    row(
+      "excess over pD/2 (trace)",
+      sprintf("%+.1f%%", 100 * (gap / (trace / 2) - 1))
+    )
+    cli::cat_line()
+    cat_status(
+      "info",
+      "The gap approaches pD/2 (trace) from above. A large excess says the second-order expansion has not settled over the sample."
+    )
+  }
+  invisible()
 }

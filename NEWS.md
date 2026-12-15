@@ -8,6 +8,14 @@
   `logpost` less the log-prior. The help of `loo()` now says what `loglik`
   must return when the units are not independent: the conditional density of
   each unit given the others, which is not what `dic()` needs.
+* `print()` of a `loo()` result shows a curvature check, as INLAvaan does, in
+  place of its last line: the first-order total less the second-order total
+  beside half the effective number of parameters of the likelihood, which it
+  approaches from above, and the excess in percent. The result keeps the two
+  sides as `elpd_gap` and `pd_trace`. The rule of `loo()` and `waic()`
+  results now says the order of the expansion ("54 units, second-order"),
+  and neither prints a line with a tick any more. The leverages are in
+  `pointwise[, "k"]`, as before.
 
 # inlavanilla 26.12.09
 

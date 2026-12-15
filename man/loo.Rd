@@ -55,6 +55,8 @@ log CPO), \code{p_loo}, \code{looic} and \code{k} (the unit's largest leverage, 
 sum of its leverages with \code{hessian = "diagonal"});
 \item \code{order}: the order of the expansion used, 2 or 1 (1 with
 \code{hessian = "diagonal"}, where the trace is added to the first order);
+\item \code{elpd_gap} and \code{pd_trace}: the two sides of the curvature check (see
+the Details), \code{NA} unless the expansion is of second order;
 \item \code{hessian}: \code{"full"} or \code{"diagonal"};
 \item \code{first_order_units}: the units whose second-order term does not exist,
 if any, and with \code{hessian = "diagonal"}, \code{trace_units}: the units whose
@@ -138,6 +140,17 @@ The calls use the \code{cores} of the fit, or the plan set with \code{future::pl
 when the fit has none, as the scans of \code{\link[=inla_vanilla]{inla_vanilla()}} do (see its section
 on parallel computation), with the same results as a serial run. Calls
 expected to take under a second in all stay serial.
+
+\strong{The curvature check.} For a second-order LOO, \code{print()} shows the
+first-order total less the second-order total (\code{elpd_gap}) beside
+\eqn{p_D / 2}, with \eqn{p_D = \mathrm{tr}(-\Omega \sum_u H_u)}
+(\code{pd_trace}). The gap approaches \eqn{p_D / 2} from above as the units
+grow in number. Both sides come from the same expansion, so the error of
+the Gaussian approximation is in both and much of it cancels. A large
+excess of the gap over \eqn{p_D / 2} says that the second-order expansion
+has not settled over the sample. Nothing is flagged: the excess is
+reported, and its reading is left to you, as in INLAvaan. The leverage of
+each unit is in \code{pointwise[, "k"]}.
 
 \strong{Existence and the leverage k.} For each unit, the eigenvalues \eqn{k}
 of \eqn{-\Omega H_u} are the shares of the posterior precision the unit

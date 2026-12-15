@@ -464,7 +464,7 @@ test_that("unit names label the pointwise results", {
   expect_null(rownames(res$pointwise))
 })
 
-test_that("print() shows the estimates and the leverage", {
+test_that("print() shows the estimates, the order and the curvature check", {
   testthat::local_reproducible_output(width = 80, crayon = FALSE)
   res <- loo(fit_lin, ll_lin, X = lin_X, y = lin_y)
   expect_snapshot(print(res))
@@ -472,6 +472,48 @@ test_that("print() shows the estimates and the leverage", {
   out <- NULL
   expect_output(out <- withVisible(print(res)))
   expect_false(out$visible)
+  # A result that fell to first order has no curvature check, and says its
+  # order in the rule
+  first <- res
+  first$order <- 1L
+  first$elpd_gap <- NA_real_
+  first$pd_trace <- NA_real_
+  out <- capture.output(print(first))
+  expect_match(out[1], "25 units, first-order")
+  expect_no_match(out, "Curvature check")
+  # A result from before the check was kept still prints
+  old <- res
+  old$elpd_gap <- NULL
+  old$pd_trace <- NULL
+  expect_no_match(capture.output(print(old)), "Curvature check")
+})
+
+test_that("loo() keeps the two sides of the curvature check", {
+  res <- loo(fit_lin, ll_lin, X = lin_X, y = lin_y)
+  # p_D by the trace is the sum of the hat values of the regression
+  V <- lin_post(seq_len(lin_n))$V
+  expect_equal(
+    res$pd_trace,
+    sum(diag(V %*% crossprod(lin_X))) / lin_sigma^2,
+    tolerance = 1e-6
+  )
+  # The gap is the first-order total less the second-order one. For this
+  # Gaussian model a unit with hat value h and standardised residual r adds
+  # r^2 h^2 / (2 (1 - h)) - log(1 - h) / 2, which is above h / 2.
+  post <- lin_post(seq_len(lin_n))
+  h <- rowSums((lin_X %*% V) * lin_X) / lin_sigma^2
+  r <- (lin_y - drop(lin_X %*% post$m)) / lin_sigma
+  expect_equal(
+    res$elpd_gap,
+    sum(0.5 * r^2 * h^2 / (1 - h) - 0.5 * log1p(-h)),
+    tolerance = 1e-6
+  )
+  expect_gt(res$elpd_gap, res$pd_trace / 2)
+  # Not with the diagonal shortcut, which has no second-order total
+  diag <- loo(fit_lin, ll_lin, X = lin_X, y = lin_y, hessian = "diagonal")
+  expect_identical(diag$elpd_gap, NA_real_)
+  expect_identical(diag$pd_trace, NA_real_)
+  expect_null(waic(fit_lin, ll_lin, X = lin_X, y = lin_y)$elpd_gap)
 })
 
 # A larger regression of the same kind, where every unit's leverage is small
@@ -618,7 +660,7 @@ test_that("hessian is checked", {
   )
 })
 
-test_that("print() names the diagonal shortcut", {
+test_that("print() names the diagonal shortcut in the rule", {
   testthat::local_reproducible_output(width = 80, crayon = FALSE)
   expect_snapshot(
     print(loo(fit_big, ll_lin, X = big_X, y = big_y, hessian = "diagonal"))
