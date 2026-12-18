@@ -63,7 +63,7 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #' [summary.inla_vanilla()] explains each check and the level at which it is
 #' flagged.
 #'
-#' Jamil and Rue (in press) use the VB shift and NMAD as fit diagnostics
+#' Jamil and Rue (2026) use the VB shift and NMAD as fit diagnostics
 #' (Sections 3.1 and 4.4), and the gap between the skew-normal and VB means
 #' (`mean_gap`) as an internal check (Section 5.1). The mode shift, the
 #' Hessian condition number and the unscanned mass come from INLAvaan's
@@ -220,10 +220,10 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #'   INLAvaan's formats.
 #'
 #' @references
-#' Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
+#' Jamil, H., & Rue, H. (2026). Approximate Bayesian inference for
 #' structural equation models using integrated nested Laplace
-#' approximations. *Psychometrika*.
-#' <https://doi.org/10.48550/arXiv.2603.25690>
+#' approximations. *Psychometrika*. Advance online publication.
+#' <https://doi.org/10.1017/psy.2026.10170>
 #'
 #' @seealso [summary.inla_vanilla()] for what each check means and when it is
 #'   flagged, and [plot.inla_vanilla()] with `type = "sn_fit"` for the

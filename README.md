@@ -137,12 +137,12 @@ quantities and model comparison.
 
 ## References
 
-Jamil, H., & Rue, H. (2026). *Implementation and workflows for
+Jamil, H., & Rue, H. (2026a). Approximate Bayesian inference for
+structural equation models using integrated nested Laplace
+approximations. *Psychometrika*. Advance online publication.
+<https://doi.org/10.1017/psy.2026.10170>
+
+Jamil, H., & Rue, H. (2026b). *Implementation and workflows for
 INLA-based approximate Bayesian structural equation modelling*
 (arXiv:2604.00671 \[stat.CO\]). arXiv.
 <https://doi.org/10.48550/arXiv.2604.00671>
-
-Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
-structural equation models using integrated nested Laplace
-approximations. *Psychometrika*.
-<https://doi.org/10.48550/arXiv.2603.25690>
