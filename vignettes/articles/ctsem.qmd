@@ -32,23 +32,23 @@ Consider a random-intercept continuous-time cross-lagged model with two items an
 ### 1.1. Observation model
 For individual $s$ at time $t$, the observation model is given by
 $$
-\boldsymbol{y}_s(t) = \boldsymbol{\nu} + \boldsymbol{u}_s + \boldsymbol{\eta}_s(t) + \boldsymbol{\epsilon}_s(t),
+\vec{y}_s(t) = \vec{\nu} + \vec{u}_s + \vec{\eta}_s(t) + \vec{\epsilon}_s(t),
 $$
 where
 
-* $\boldsymbol{y}_s(t) \in \mathbb{R}^2$ is the observed response. 
-* $\boldsymbol{\nu} \in \mathbb{R}^2$ is the population-level intercept.
-* $\boldsymbol{u}_s \sim \mathcal{N}_2(\boldsymbol{0}, \Phi)$ is the
+* $\vec{y}_s(t) \in \mathbb{R}^2$ is the observed response. 
+* $\vec{\nu} \in \mathbb{R}^2$ is the population-level intercept.
+* $\vec{u}_s \sim \mathcal{N}_2(\vec{0}, \Phi)$ is the
   individual-specific random intercept.
-* $\boldsymbol{\eta}_s(t) \in \mathbb{R}^2$ is the latent state.
-* $\boldsymbol{\epsilon}_s(t) \sim \mathcal{N}_2(\boldsymbol{0}, R)$
+* $\vec{\eta}_s(t) \in \mathbb{R}^2$ is the latent state.
+* $\vec{\epsilon}_s(t) \sim \mathcal{N}_2(\vec{0}, R)$
   is the measurement error.
 
 ### 1.2. Latent model
 Assume that the latent states follow a bivariate Ornstein-Uhlenbeck (OU) process given by
 
 $$
-d\boldsymbol{\eta}_s(t) = A\boldsymbol{\eta}_s(t)dt + Gd \boldsymbol{W}_s(t),
+d\vec{\eta}_s(t) = A\vec{\eta}_s(t)dt + Gd {W}_s(t),
 $$
 
 where 
@@ -182,11 +182,11 @@ stationary_covariance <- function(A, G) {
 ### 4.2. Log-likelihood
 By integrating out the latent states and random-intercept, the subject-specific marginal likelihood is obtained by the following Gaussian density:
 $$
-\boldsymbol{y}_s \mid \theta \sim \mathcal{N}_{2T}
+\vec{y}_s \mid \theta \sim \mathcal{N}_{2T}
 \left(
-\boldsymbol{1}_{T}\otimes\boldsymbol{\nu},\;
+\vec{1}_{T}\otimes\vec{\nu},\;
 Q_s^{-1}
-+ (\boldsymbol{1}_{T}\boldsymbol{1}_{T}^{\top})\otimes\Phi
++ (\vec{1}_{T}\vec{1}_{T}^{\top})\otimes\Phi
 + I_{T}\otimes R
 \right),
 $$
