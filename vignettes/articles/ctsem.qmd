@@ -62,15 +62,32 @@ a_{21} & a_{22}
 \quad\text{and}\quad
 G =
 \begin{pmatrix}
-g_{11} & 0 \\
-g_{21} & g_{22}
+\sigma_1 & 0 \\
+\sigma_2\rho_G & \sigma_2\sqrt{1-\rho_G^2}
 \end{pmatrix}.
 $$
 
-The matrices $A$ and $G$ represent the drift and diffusion coefficients of the latent process, respectively. 
+The matrices $A$ and $G$ represent the drift and diffusion coefficients of the latent process, respectively. Here, $\sigma_1$ and $\sigma_2$ are the diffusion standard deviations, and $\rho_G$ is the diffusion correlation.
 
 ## 2. Prior and initialization
-The prior distributions are assigned in accordance with those used in the `ctsem` package. All parameters are initialized to zero on the raw scale.
+Following the prior specification in the `ctsem` package, standard normal priors are assigned to all raw parameters, with an additional penalty for extreme correlations. All raw parameters are initialized to zero. The transformations from the raw parameters to the model parameters are given below, where $s(x)=\log(1+e^x)$.
+
+| Raw parameter | Model parameter | Transformation |
+|---|---|---|
+| $\theta_1$ (`A11`) | $a_{11}$ | $-10^{-6}-2s(-2\theta_1)$ |
+| $\theta_2$ (`A12`) | $a_{12}$ | $\theta_2$ |
+| $\theta_3$ (`A21`) | $a_{21}$ | $\theta_3$ |
+| $\theta_4$ (`A22`) | $a_{22}$ | $-10^{-6}-2s(-2\theta_4)$ |
+| $\theta_5$ (`g11`) | Diffusion SD $\sigma_1$ | $10^{-10}+10s(2\theta_5)$ |
+| $\theta_6$ (`g21`) | Diffusion correlation $\rho_G$ | $\tanh(\theta_6)$ |
+| $\theta_7$ (`g22`) | Diffusion SD $\sigma_2$ | $10^{-10}+10s(2\theta_7)$ |
+| $\theta_8$ (`sd1`) | Measurement SD $\tau_1$ | $10^{-10}+5s(2\theta_8)$ |
+| $\theta_9$ (`sd2`) | Measurement SD $\tau_2$ | $10^{-10}+5s(2\theta_9)$ |
+| $\theta_{10}$ (`nu1`) | Intercept $\nu_1$ | $10\theta_{10}$ |
+| $\theta_{11}$ (`nu2`) | Intercept $\nu_2$ | $10\theta_{11}$ |
+| $\theta_{12}$ (`u11`) | Random intercept SD $\omega_1$ | $10^{-10}+5s(2\theta_{12})$ |
+| $\theta_{13}$ (`u21`) | Random intercept correlation $\rho_\Phi$ | $\tanh(\theta_{13})$ |
+| $\theta_{14}$ (`u22`) | Random intercept SD $\omega_2$ | $10^{-10}+5s(2\theta_{14})$ |
 
 ```{r}
 #| label: prior
