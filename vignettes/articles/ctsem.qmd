@@ -277,7 +277,7 @@ loglik <- loglik_data(data)
 print(loglik(init))
 ```
 
-For instance, evaluating `loglik` at the initial parameter values yields a log-likelihood of `r sprintf("%.3f", loglik(init))`.
+For instance, evaluating `loglik` at the initial values yields a log-likelihood of `r sprintf("%.3f", loglik(init))`.
 
 ## 5. Log-posterior
 The log-posterior is obatined by adding the log-likelihood and the log-prior. The function `is_stable` checks whether the drift matrix is Hurwitz stable. `stable_logpost` evaluates the log-posterior if the drift matrix is stable, and returns $-\infty$ otherwise. 
