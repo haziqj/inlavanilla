@@ -155,15 +155,15 @@ print(head(data))
 ## 4. Likelihood
 With the data prepared and the priors specified, define the log-likelihood function.
 
-### 4.1. Auxiliary functions
-First, define the following auxiliary functions required for log-likelihood evaluation:
+### 4.1. Helper functions
+First, define the following helper functions required for log-likelihood evaluation:
 
 * `logdet_pd`: Computes the log-determinant of a $2\times 2$ matrix.
-* `blocktriLDL`: Computes quadratic forms and the log-determinant using a block-tridiagonal LDL decomposition.
+* `blocktriLDL`: Computes quadratic forms and the log-determinant using a block-tridiagonal $LDL^\top$ decomposition.
 * `stationary_covariance`: Solves the Lyapunov equation for $P$.
 
 ```{r}
-#| label: auxiliary
+#| label: helper
 # Log-determinant
 logdet_pd <- function(x) {log(x[1, 1] * x[2, 2] - x[1, 2] * x[2, 1])}
 
@@ -197,7 +197,7 @@ stationary_covariance <- function(A, G) {
 ```
 
 ### 4.2. Log-likelihood
-By integrating out the latent states and random-intercept, the subject-specific marginal likelihood is obtained by the following Gaussian density:
+By integrating out the latent states and random-intercept, the subject-specific likelihood is given by the following Gaussian density:
 $$
 \vec{y}_s \mid \theta \sim \mathcal{N}_{2T}
 \left(
@@ -208,10 +208,11 @@ Q_s^{-1}
 \right),
 $$
 
-where $Q_s$ is the block-tridiagonal precision matrix of the latent process. The subject-specific log-likelihood is evaluated by `loglik_sub` within `make_loglik` and summed over all subejcts to obtain the overall log-likelihood, `loglik`.
+where $Q_s$ is the block-tridiagonal precision matrix of the latent process. The subject-specific log-likelihood is evaluated by `loglik_sub` and summed over all subjects within `loglik_data`. Given the data, `loglik_data` returns the overall log-likelihood function, `loglik`, which can be evaluated at any valid parameter vector.
+
 ```{r}
 #| label: likelihood
-make_loglik <- function(data) {
+loglik_data <- function(data) {
   subjects <- lapply(split(data, data$id), function(d) {
     list(y = as.matrix(d[, c("Y1", "Y2")]), time = d$time)
   })
@@ -262,7 +263,8 @@ make_loglik <- function(data) {
 
       logdet_Sigma <- T * logdet_R - logdet_Q + factor$logdet + logdet_Phi + logdet_pd(C)
       quadratic <- Reduce(`+`, lapply(seq_len(T), function(j) {
-        sum(residual[j, ] * h[[j]])})) - S[1, 1] - drop(crossprod(b, RTMB::solve(C, b)))
+        sum(residual[j, ] * h[[j]])
+        })) - S[1, 1] - drop(crossprod(b, RTMB::solve(C, b)))
 
       -T * log(2 * pi) - 0.5 * (logdet_Sigma + quadratic)
     }
@@ -271,28 +273,35 @@ make_loglik <- function(data) {
   }
 }
 
-loglik <- make_loglik(data)
+loglik <- loglik_data(data)
+print(loglik(init))
 ```
+
+For instance, evaluating `loglik` at the initial parameter values yields a log-likelihood of `r sprintf("%.3f", loglik(init))`.
 
 ## 5. Log-posterior
 The log-posterior is obatined by adding the log-likelihood and the log-prior. The function `is_stable` checks whether the drift matrix is Hurwitz stable. `stable_logpost` evaluates the log-posterior if the drift matrix is stable, and returns $-\infty$ otherwise. 
 ```{r}
 #| label: posterior
+# Log-posterior
 logpost <- function(theta) {
   loglik(theta) + logprior(theta)
 }
 
+# Checking Hurwitz stability of A
 is_stable <- function(theta) {
   det(ctsem_drift(theta)) > 0
 }
 stopifnot("Initial drift must be Hurwitz stable" = is_stable(init))
 
+# Set-up time
 timing_setup <- system.time({
   logpost_ad <- RTMB::MakeTape(logpost, unname(init))
   gradient <- logpost_ad$jacfun()
   hessian <- gradient$jacfun()
 })
 
+# Output log-posterior only if A is Hurwitz stable
 stable_logpost <- function(theta) {
   if (is_stable(theta)) logpost_ad(theta) else -Inf
 }
@@ -301,7 +310,8 @@ stable_logpost <- function(theta) {
 `timing_setup` records the time required to set up automatic differentiation using RTMB. 
 
 ## 6. Estimation with inlavanilla
-Given the log-posterior function, `inlavanilla::inla_vanilla` is used to estimate the 14 model parameters on the raw scale.
+Given the log-posterior function, `inla_vanilla` function from the `inlavanilla` package is used to estimate the 14 model parameters on the raw scale.
+
 ```{r}
 #| label: estimation
 library(inlavanilla)
@@ -312,6 +322,7 @@ timing_fit <- system.time({
 })
 
 print(fit$summary)
+
 cat(sprintf("RTMB setup: %.3f seconds\n", timing_setup[["elapsed"]]))
 cat(sprintf("INLA fit: %.3f seconds\n", timing_fit[["elapsed"]]))
 ```
