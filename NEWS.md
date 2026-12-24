@@ -1,9 +1,9 @@
 # inlavanilla (development version)
 
-* `diagnostics(fit, type = "flagged")` returns the checks that `summary()`
-  flags as a data frame, with a row for each check and parameter, its value and
-  the level that it is over. `print()` of a fit with flagged checks and the
-  fit-time warning now point to it.
+* `diagnostics(fit, type = "flagged")` returns the parameters that `summary()`
+  flags as a data frame, with a row for each parameter and a column for each
+  check that is flagged. The flagged values are in bold. `print()` of a fit with
+  flagged checks and the fit-time warning now point to it.
 
 # inlavanilla 26.12.15
 

@@ -189,8 +189,8 @@ can read "Not converged: VB did not settle": the VB mean from \code{logpost}
 values alone is then approximate, and supplying \code{grad} is the fix.
 Printing the fit ends with a line for its warnings and one counting the
 checks flagged here, each shown only when there are any.
-\code{diagnostics(fit, type = "flagged")} returns the flagged checks and
-parameters as a data frame.
+\code{diagnostics(fit, type = "flagged")} returns the flagged parameters as a
+data frame.
 \code{vignette("diagnostics", package = "inlavanilla")} explains every check
 with examples.
 

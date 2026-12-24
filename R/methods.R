@@ -220,8 +220,8 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #' values alone is then approximate, and supplying `grad` is the fix.
 #' Printing the fit ends with a line for its warnings and one counting the
 #' checks flagged here, each shown only when there are any.
-#' `diagnostics(fit, type = "flagged")` returns the flagged checks and
-#' parameters as a data frame.
+#' `diagnostics(fit, type = "flagged")` returns the flagged parameters as a
+#' data frame.
 #' `vignette("diagnostics", package = "inlavanilla")` explains every check
 #' with examples.
 #'
@@ -916,8 +916,7 @@ plot_scans <- function(x, idx, log = FALSE, ...) {
 # it (see format_sigfig()), to `digits` significant figures. Either way the
 # decimal points line up. The cells where `flag` (a logical matrix like
 # `tab`) is TRUE are red. With `rowid`, the rows are numbered in grey before
-# their names, as a tibble numbers its rows. Widths are worked out on the
-# plain strings before any styling.
+# their names, as a tibble numbers its rows.
 cat_table <- function(
   tab,
   digits = 3,
@@ -943,16 +942,22 @@ cat_table <- function(
   if (!is.null(flag)) {
     styled[flag] <- col_fail(cells[flag])
   }
-  heads <- colnames(tab)
-  widths <- pmax(nchar(heads), apply(nchar(cells), 2, max))
   rn <- rownames(tab)
   if (is.null(rn)) {
     rn <- rep("", nrow(tab))
   }
+  cat_cells(cells, styled, colnames(tab), rn, rowid)
+}
+
+# The layout of cat_table(), for cells that are already formatted: `cells` is a
+# character matrix of the plain cells and `styled` the same cells with their
+# styling. Widths are worked out on the plain strings.
+cat_cells <- function(cells, styled, heads, rn, rowid = FALSE) {
+  widths <- pmax(nchar(heads), apply(nchar(cells), 2, max))
   rn <- formatC(rn, width = -max(nchar(rn)))
   rn_styled <- rn
   if (rowid) {
-    ids <- formatC(seq_len(nrow(tab)), width = nchar(nrow(tab)))
+    ids <- formatC(seq_len(nrow(cells)), width = nchar(nrow(cells)))
     rn <- paste(ids, rn)
     rn_styled <- paste(col_muted(ids), rn_styled)
   }

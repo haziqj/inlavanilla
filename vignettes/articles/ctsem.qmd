@@ -352,7 +352,7 @@ flagged <- diagnostics(fit, type = "flagged")
 flagged
 ```
 
-Each row is a check and a parameter, with the value of the check and the level that it is over. The *ridge bend* is flagged for `r sum(flagged$check == "ridge_bend")` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(flagged$check == "mean_gap")`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
+Each row is a flagged parameter, and each column is a check that flags at least one of them. The *ridge bend* is flagged for `r sum(flagged$ridge_bend > 0.25)` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(abs(flagged$mean_gap) > 0.1)`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
 
 There are three ways to improve the fit:
 
@@ -473,10 +473,10 @@ The flags pointed to most of these parameters without any MCMC. Only one of the 
 
 ```{r}
 #| label: not-flagged
-setdiff(worst, flagged$parameter)
+setdiff(worst, flagged$names)
 ```
 
-So list the flagged checks before reporting intervals from the default fit. A flag says where to look, not how far off a marginal is: `g22` has the second largest ridge bend, but its standard deviation is `r round(sd_ratio["g22", "linear"], 2)` times that from MCMC.
+So list the flagged parameters before reporting intervals from the default fit. A flag says where to look, not how far off a marginal is: `g22` has the second largest ridge bend, but its standard deviation is `r round(sd_ratio["g22", "linear"], 2)` times that from MCMC.
 
 ## References
 
