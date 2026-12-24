@@ -38,8 +38,8 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
       "Fit diagnostics flagged {n_issues} potential issue{?s}:",
       problems,
       "i" = paste0(
-        "Inspect with {.code diagnostics(fit)} and ",
-        "{.code diagnostics(fit, type = \"param\")}; ",
+        "List what is flagged with ",
+        "{.code diagnostics(fit, type = \"flagged\")}; ",
         inlavanilla_advice$vignette,
         " explains each check."
       )

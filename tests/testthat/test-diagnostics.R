@@ -484,7 +484,7 @@ test_that("every problem at once gives one warning, in INLAvaan's order", {
     "^x The VB correction shifted `a` by 2 SD",
     "^x The curvature of the posterior at the mode \\(the Hessian\\) is nearly singular \\(condition number = 1e\\+09\\)",
     "^i Check that the data or the prior identify every parameter",
-    "^i Inspect with `diagnostics\\(fit\\)` and `diagnostics\\(fit, type = \"param\"\\)`; `vignette\\(\"diagnostics\", package = \"inlavanilla\"\\)` explains each check\\.$"
+    "^i List what is flagged with `diagnostics\\(fit, type = \"flagged\"\\)`; `vignette\\(\"diagnostics\", package = \"inlavanilla\"\\)` explains each check\\.$"
   )
   for (pattern in patterns) {
     expect_length(grep(pattern, lines), 1)
@@ -981,7 +981,8 @@ test_that("diagnostics(type = \"flagged\") lists what summary() flags", {
     paste0(
       "! ",
       length(unique(x$check)),
-      " checks flagged by `summary()`."
+      " checks flagged by `summary()`.\n",
+      "i `diagnostics(fit, type = \"flagged\")` lists them."
     ),
     fixed = TRUE
   )
