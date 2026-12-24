@@ -113,7 +113,7 @@ init <- c(
 fit <- inla_vanilla(logpost, init, vb_correction = "full")
 #> ✔ Found the posterior mode in 191 iterations   [26.1s]
 #> ✔ Applied VB mean correction; max |δ| = 0.51σ  [20.7s]
-#> ✔ Fitted 63 skew-normal posterior marginals    [8.5s]
+#> ✔ Fitted 63 skew-normal posterior marginals    [8.0s]
 ```
 
 Draws give the parameters on the probability scale, and the share of

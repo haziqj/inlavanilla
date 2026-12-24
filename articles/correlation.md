@@ -228,7 +228,7 @@ init <- c(
 fit <- inla_vanilla(logpost, init)
 #> ✔ Found the posterior mode in 34 iterations    [1.3s]
 #> ✔ Applied VB mean correction; max |δ| = 0.39σ  [1.3s]
-#> ✔ Fitted 54 skew-normal posterior marginals    [1.7s]
+#> ✔ Fitted 54 skew-normal posterior marginals    [1.6s]
 ```
 
 The fit takes about 4 seconds, and `summary(fit)` flags nothing. The

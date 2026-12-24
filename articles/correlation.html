@@ -251,7 +251,7 @@ p(L) \propto \prod_{i=2}^{d} L_{ii}^{\, d - i + 2\eta - 2},
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, <span class="va">init</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ✔ Found the posterior mode in 34 iterations    [1.3s]</span></span>
 <span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.39σ  [1.3s]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 54 skew-normal posterior marginals    [1.7s]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Fitted 54 skew-normal posterior marginals    [1.6s]</span></span></code></pre></div>
 </div>
 <p>The fit takes about 4 seconds, and <code>summary(fit)</code> flags nothing. The parameters are named for the scale they are on, <code>log_sigma_x1</code> and <code>atanh_z21</code>, so the fit reports the standard deviations and the CPCs themselves (see the article on <a href="natural-scale.html">natural-scale summaries</a>). The first six CPCs:</p>
 <div class="cell" data-layout-align="center">

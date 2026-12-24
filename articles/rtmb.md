@@ -374,16 +374,16 @@ us <- rbind(
 )
 round(us, 1)
 #>             R    RTMB C++
-#> logpost  73.9   125.7 6.9
-#> gradient   NA   195.8 7.2
-#> hessian    NA 14075.0  NA
+#> logpost  72.9   121.9 6.9
+#> gradient   NA   196.1 7.2
+#> hessian    NA 13980.0  NA
 ```
 
 Replaying the tape takes 1.7 times as long as a call of `logpost_r()`,
 and RTMB’s gradient costs as much as 1.6 calls of its log-posterior. C++
 is 11 times faster than R, and the hand-written gradient costs as much
-as 1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 72
-gradients, about one for each of the 39 parameters, and `obj$he` 40. The
+as 1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 71
+gradients, about one for each of the 39 parameters, and `obj$he` 39. The
 five fits, with the Hessian tape in the third:
 
 ``` r
@@ -411,9 +411,9 @@ cbind(t(sapply(fits, function(f) f$counts)), seconds = round(seconds, 2))
 #>                  logpost grad hess seconds
 #> R                  15225    0    0    1.33
 #> RTMB                1133  564    0    0.36
-#> RTMB and Hessian     873  409   12    0.45
+#> RTMB and Hessian     873  409   12    0.44
 #> C++                15309    0    0    0.29
-#> C++ and gradient    1127  559    0    0.13
+#> C++ and gradient    1127  559    0    0.12
 ```
 
 Without a gradient the fit calls `logpost` 15,225 times. With one it
@@ -421,7 +421,7 @@ calls `logpost` 1,133 times and the gradient 564 times. Without a
 gradient the count grows with the square of the number of parameters,
 and with one in proportion to it. Here a gradient saves time when it
 costs less than 25 calls of `logpost`. RTMB’s costs far less than that,
-and its fit is 3.6 times as fast as R’s. A hand-written gradient in C++
+and its fit is 3.8 times as fast as R’s. A hand-written gradient in C++
 is the fastest of all.
 
 ## Accuracy
@@ -489,7 +489,7 @@ rtmb_fits <- fits[c("RTMB", "RTMB and Hessian")]
 t(sapply(rtmb_fits, function(f) round(f$timing, 2)))
 #>                  init laplace   vb marginals diagnostics total
 #> RTMB             0.00    0.07 0.04      0.25           0  0.36
-#> RTMB and Hessian 0.02    0.16 0.04      0.23           0  0.45
+#> RTMB and Hessian 0.02    0.16 0.04      0.23           0  0.44
 ```
 
 The marginals and the VB correction take the same time with and without
@@ -592,7 +592,7 @@ In order of the work they take, with the first two about equal:
 | Rcpp and a gradient | `logpost` and its gradient in C++ | ✓ | ✓ |
 
 Start with R. If RTMB has the functions your log-posterior needs, it
-gives the gradient’s accuracy for the same work, and the fit is 3.6
+gives the gradient’s accuracy for the same work, and the fit is 3.8
 times as fast as R’s. A Hessian finds the mode more precisely for a
 little more time, so it is worth passing when it comes free, as from
 RTMB, but seldom worth deriving by hand. C++ buys speed, which matters

@@ -1,9 +1,9 @@
 # INLA-style posterior approximation for any log-posterior
 
 Approximates the posterior of a parameter vector from its log density
-alone, using the approximation pipeline of INLAvaan (Jamil & Rue, in
-press, 2026) with no latent field and nothing model-specific. The
-pipeline has four stages:
+alone, using the approximation pipeline of INLAvaan (Jamil & Rue, 2026a,
+2026b) with no latent field and nothing model-specific. The pipeline has
+four stages:
 
 1.  **Joint Gaussian (Laplace).** The posterior mode \\\vartheta^\*\\
     and the inverse Hessian \\\Omega\\ there give a Gaussian
@@ -430,8 +430,8 @@ half as wide as the posterior, with the 2.5% quantile about 2 posterior
 SDs too high; the other 37 were within 7% in SD. On the variance scale,
 where the tail near zero is compressed, the two were much closer: means
 0.2 posterior SDs too high and SDs 10 to 15% too small. INLAvaan's
-marginals of this model are the same as inlavanilla's: Jamil and Rue (in
-press, Section 4.4) find the same miss in the lower tail of a variance
+marginals of this model are the same as inlavanilla's: Jamil and Rue
+(2026a, Section 4.4) find the same miss in the lower tail of a variance
 near zero, the boundary pile-up that a unimodal skew-normal cannot
 capture. No check is aimed at this. The `ridge_bend` diagnostic of
 [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)
@@ -456,8 +456,8 @@ four levels that each remove one error:
 
 - `"linear"`, the default and INLAvaan's, linearises the width term,
   \\\gamma_j(t) \approx \gamma_j' t\\, with the slope from whitened
-  differences of the gradient (Jamil & Rue, in press, Corollary 3.3).
-  Its difference from `"plain"` is the volume correction.
+  differences of the gradient (Jamil & Rue, 2026a, Corollary 3.3). Its
+  difference from `"plain"` is the volume correction.
 
 - `"exact"` takes \\\gamma_j(t)\\ exactly along the same path. Its
   difference from `"linear"` is the error of the linearisation.
@@ -767,15 +767,15 @@ Whatever the level, the warnings raised during the fit are recorded in
 
 ## References
 
-Jamil, H., & Rue, H. (2026). *Implementation and workflows for
+Jamil, H., & Rue, H. (2026a). Approximate Bayesian inference for
+structural equation models using integrated nested Laplace
+approximations. *Psychometrika*. Advance online publication.
+<https://doi.org/10.1017/psy.2026.10170>
+
+Jamil, H., & Rue, H. (2026b). *Implementation and workflows for
 INLA-based approximate Bayesian structural equation modelling*
 (arXiv:2604.00671 \[stat.CO\]). arXiv.
 <https://doi.org/10.48550/arXiv.2604.00671>
-
-Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
-structural equation models using integrated nested Laplace
-approximations. *Psychometrika*.
-<https://doi.org/10.48550/arXiv.2603.25690>
 
 Tierney, L., & Kadane, J. B. (1986). Accurate approximations for
 posterior moments and marginal densities. *Journal of the American
@@ -870,7 +870,7 @@ fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), verbose = TRUE)
 #>   ! marks what summary() flags: NMAD > 0.1, ridge bend > 0.25, heavy tails,
 #>     unscanned mass > 0.05
 #>   68 logpost calls
-#> ℹ Done: 159 logpost calls in 27ms
+#> ℹ Done: 159 logpost calls in 26ms
 
 # Nothing printed, as in a simulation; any warnings are kept in the fit
 fit <- inla_vanilla(logpost, init = c(mu = 0, log_sigma = 0), silent = TRUE)

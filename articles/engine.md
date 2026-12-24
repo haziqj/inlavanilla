@@ -29,7 +29,7 @@ engine. In this release there are 13 of them:
 | `vanilla-progress.R` | the progress lines |
 | `vanilla-utils.R` | finite differences, errors and warnings, and the checks of arguments |
 
-The method is that of INLAvaan (Jamil & Rue, in press, 2026), with no
+The method is that of INLAvaan (Jamil & Rue, 2026a, 2026b), with no
 latent field and nothing specific to a model. Everything that users of
 inlavanilla see, such as
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md),
@@ -385,7 +385,7 @@ gr <- function(theta) {
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
 #> ✔ Found the posterior mode in 8 iterations     [9ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [12ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [11ms]
 #> ✔ Fitted 2 skew-normal posterior marginals     [7ms]
 ```
 
@@ -408,7 +408,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0.001 0.012 0.013 0.008 0.001 ...
+#>  $ timing       : Named num [1:6] 0.001 0.011 0.011 0.008 0 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -666,7 +666,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x559103ba6a80>
+#> <environment: 0x560212389ab8>
 ```
 
 A healthy fit has no problems. When there are some, raise them with
@@ -879,12 +879,12 @@ leave-one-cluster-out cross-validation for multilevel Bayesian
 structural equation models* (arXiv:2609.00670 \[stat.ME\]). arXiv.
 <https://doi.org/10.48550/arXiv.2609.00670>
 
-Jamil, H., & Rue, H. (2026). *Implementation and workflows for
+Jamil, H., & Rue, H. (2026a). Approximate Bayesian inference for
+structural equation models using integrated nested Laplace
+approximations. *Psychometrika*. Advance online publication.
+<https://doi.org/10.1017/psy.2026.10170>
+
+Jamil, H., & Rue, H. (2026b). *Implementation and workflows for
 INLA-based approximate Bayesian structural equation modelling*
 (arXiv:2604.00671 \[stat.CO\]). arXiv.
 <https://doi.org/10.48550/arXiv.2604.00671>
-
-Jamil, H., & Rue, H. (in press). Approximate Bayesian inference for
-structural equation models using integrated nested Laplace
-approximations. *Psychometrika*.
-<https://doi.org/10.48550/arXiv.2603.25690>

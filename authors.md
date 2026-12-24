@@ -9,6 +9,9 @@
   [](https://orcid.org/0000-0002-0222-1881)  
   Statistical and computational methodology
 
+- **Junhwan Lee**. Contributor.  
+  Continuous-time SEM (ctsem) vignette
+
 - **Thomas Luu**. Copyright holder.  
   Skew-normal quantile approximation (Apache License 2.0)
 
