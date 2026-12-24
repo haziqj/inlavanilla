@@ -39,6 +39,9 @@
   with the infection status summed out and a random effect integrated by
   quadrature.
 
+- [Continuous-time structural equation
+  models](https://haziqj.ml/inlavanilla/articles/ctsem.md):
+
 ### Articles
 
 - [Natural-scale
