@@ -32,6 +32,8 @@ Continuous-time structural equation models (CTSEM) describe the dynamics of late
 
 Consider a random-intercept continuous-time cross-lagged model with two items and two latent processes. The cross-lagged structure allows the two latent processes to influence each other over time, while the random intercepts account for individual differences in responses. For example, anxiety and feelings of being overwhelmed may influence each other over time. Moreover, even at the same latent level of anxiety, some individuals may consistently report higher levels of anxiety than others. The random-intercept captures such individual-specific differences. Note that the code provided here is only applicable to models with two observed items and a 2-dimensional latent state.
 
+![The model for one individual at three unequally spaced occasions. Circles are the latent processes, squares the observed items, and grey circles the random intercepts. The orange arrows are the dynamics, whose strength depends on the time gap $\Delta_j$ between occasions.](ctsem-diagram.svg){width=60% fig-align="center" fig-alt="Path diagram of two latent processes, eta 1 and eta 2, at three occasions. Each process affects itself and the other at the next occasion. Each item is measured by its own process and has a random intercept shared by all occasions."}
+
 ### Observation model
 
 For individual $s$ at time $t$, the observation model is given by
