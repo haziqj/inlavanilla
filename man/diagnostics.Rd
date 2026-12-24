@@ -19,7 +19,7 @@ diagnostics(object, ...)
 
 \item{type}{\code{"global"} (the default) for the diagnostics of the whole fit,
 \code{"param"} for those of each parameter, or \code{"flagged"} for the flagged
-checks alone.}
+parameters and checks alone.}
 }
 \value{
 For \code{type = "global"}, a named numeric vector of class
@@ -30,8 +30,8 @@ INLAvaan's formats. For \code{type = "flagged"}, a data frame of class
 }
 \description{
 The checks of each stage of the approximation, as numbers: a summary of the
-whole fit, a table with one row per parameter, or a table of the flagged
-checks alone. They are the checks of INLAvaan's \code{diagnostics()}, in the same
+whole fit, a table with one row per parameter, or that table for the flagged
+parameters alone. They are the checks of INLAvaan's \code{diagnostics()}, in the same
 order and under the same names, two of them under the names INLAvaan will use
 from its version 0.4.0 (\code{hess_cond_cor}, and \code{unscanned_mass} for its
 \code{scan_end_mass}), followed by inlavanilla's own. The fit-time warning and the
@@ -178,19 +178,14 @@ setting.
 \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} describes.
 }
 
-\strong{Flagged checks} (\code{type = "flagged"}), a data frame with a row for each
-check and parameter that \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} flags, in the order of
-its lines and with the worst parameter of each check first. A fit with no
-flags gives no rows.
-\itemize{
-\item \code{check}: the check, under its name in the diagnostics above.
-\item \code{parameter}: the parameter, or \code{NA} for the two checks of the whole fit,
-\code{hess_cond_cor} and \code{vb_solve}.
-\item \code{value}: the value of the check.
-\item \code{level}: the level that its size is over (a value that is not finite is
-flagged too). It is \code{NA} for \code{tails} and \code{vb_solve}, which are flagged
-at 0 (\code{FALSE}) and 1.
-}
+\strong{Flagged parameters} (\code{type = "flagged"}), a data frame with a row for each
+parameter that \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} flags, in the order of \code{init}: the
+rows and columns of \code{type = "param"} that have a flag. In the console the
+flagged values are bold, and a line below gives the level of each check. When \code{hess_cond_cor} or \code{vb_solve}, the
+checks of the whole fit, is flagged, it is a column too, with its value in a
+last row whose \code{names} is \code{NA}. A \code{ridge_bend} is \code{NA} for a parameter
+scanned with \code{marginal_scan = "laplace"}, where it is not a check. A fit
+with no flags gives no rows.
 
 Some of INLAvaan's diagnostics are left out. \code{nsamp} counts posterior
 draws, which \code{\link[=sampling]{sampling()}} makes on demand rather than during the fit.
@@ -223,7 +218,7 @@ diagnostics(fit)
 # One row per parameter
 diagnostics(fit, type = "param")
 
-# The flagged checks alone: with four observations, the ridge of the mean
+# The flagged parameters alone: with four observations, the ridge of the mean
 # bends and the tails of the SD are heavy
 y <- y[1:4]
 fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)

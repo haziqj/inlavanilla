@@ -344,7 +344,15 @@ print(fit)
 
 ### Diagnostics
 
-The last line of the output says that two checks are flagged. The *ridge bend* is flagged for `r sum(fit$diagnostics$marginals$ridge_bend > 0.25)` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(abs(fit$diagnostics$marginals$mean_gap) > 0.1)`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
+The last two lines of the output say that two checks are flagged, and how to list them:
+
+```{r}
+#| label: flagged
+flagged <- diagnostics(fit, type = "flagged")
+flagged
+```
+
+Each row is a flagged parameter, and each column is a check that flags at least one of them, at the level in the last line. In the console the flagged values are in bold. The *ridge bend* is flagged for `r sum(flagged$ridge_bend > 0.25)` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(abs(flagged$mean_gap) > 0.1)`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
 
 There are three ways to improve the fit:
 
@@ -459,7 +467,9 @@ worst <- c("A11", "sd1", "sd2", "u11", "u22")
 round(t(sd_ratio[worst, ]), 2)
 ```
 
-The default fit understates these standard deviations by `r round(100 * (1 - max(sd_ratio[worst, "linear"])))`% to `r round(100 * (1 - min(sd_ratio[worst, "linear"])))`%, so its intervals are too short. The Laplace scan recovers most of the loss for `A11` and `u11`, and about half of it for `sd2` and `u22`. The ridge bend flagged all of these but `sd1` without any MCMC, so check it before reporting intervals from the default fit.
+The default fit understates these standard deviations by `r round(100 * (1 - max(sd_ratio[worst, "linear"])))`% to `r round(100 * (1 - min(sd_ratio[worst, "linear"])))`%, so its intervals are too short. The Laplace scan recovers most of the loss for `A11` and `u11`, and about half of it for `sd2` and `u22`.
+
+The diagnostics are thus able to flag problematic parameters without running any MCMC. Here they flagged four of these five, and missed only `sd1`, whose standard deviation is the least understated.
 
 ## References
 

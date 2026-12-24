@@ -54,8 +54,8 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #'
 #' @description
 #' The checks of each stage of the approximation, as numbers: a summary of the
-#' whole fit, a table with one row per parameter, or a table of the flagged
-#' checks alone. They are the checks of INLAvaan's `diagnostics()`, in the same
+#' whole fit, a table with one row per parameter, or that table for the flagged
+#' parameters alone. They are the checks of INLAvaan's `diagnostics()`, in the same
 #' order and under the same names, two of them under the names INLAvaan will use
 #' from its version 0.4.0 (`hess_cond_cor`, and `unscanned_mass` for its
 #' `scan_end_mass`), followed by inlavanilla's own. The fit-time warning and the
@@ -194,17 +194,14 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #' * `mean_gap`, `gamma1`, `tails` and `ridge_bend`, which
 #'   [summary.inla_vanilla()] describes.
 #'
-#' **Flagged checks** (`type = "flagged"`), a data frame with a row for each
-#' check and parameter that [summary.inla_vanilla()] flags, in the order of
-#' its lines and with the worst parameter of each check first. A fit with no
-#' flags gives no rows.
-#' * `check`: the check, under its name in the diagnostics above.
-#' * `parameter`: the parameter, or `NA` for the two checks of the whole fit,
-#'   `hess_cond_cor` and `vb_solve`.
-#' * `value`: the value of the check.
-#' * `level`: the level that its size is over (a value that is not finite is
-#'   flagged too). It is `NA` for `tails` and `vb_solve`, which are flagged
-#'   at 0 (`FALSE`) and 1.
+#' **Flagged parameters** (`type = "flagged"`), a data frame with a row for each
+#' parameter that [summary.inla_vanilla()] flags, in the order of `init`: the
+#' rows and columns of `type = "param"` that have a flag. In the console the
+#' flagged values are bold, and a line below gives the level of each check. When `hess_cond_cor` or `vb_solve`, the
+#' checks of the whole fit, is flagged, it is a column too, with its value in a
+#' last row whose `names` is `NA`. A `ridge_bend` is `NA` for a parameter
+#' scanned with `marginal_scan = "laplace"`, where it is not a check. A fit
+#' with no flags gives no rows.
 #'
 #' Some of INLAvaan's diagnostics are left out. `nsamp` counts posterior
 #' draws, which [sampling()] makes on demand rather than during the fit.
@@ -224,7 +221,7 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #' @param object An object of class `inla_vanilla`.
 #' @param type `"global"` (the default) for the diagnostics of the whole fit,
 #'   `"param"` for those of each parameter, or `"flagged"` for the flagged
-#'   checks alone.
+#'   parameters and checks alone.
 #' @param ... Unused.
 #'
 #' @returns For `type = "global"`, a named numeric vector of class
@@ -259,7 +256,7 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #' # One row per parameter
 #' diagnostics(fit, type = "param")
 #'
-#' # The flagged checks alone: with four observations, the ridge of the mean
+#' # The flagged parameters alone: with four observations, the ridge of the mean
 #' # bends and the tails of the SD are heavy
 #' y <- y[1:4]
 #' fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)
@@ -305,18 +302,15 @@ diagnostics.inla_vanilla <- function(
     pars = object$mean_vb
   )
   if (type == "flagged") {
-    return(flagged_checks(dg, is_gaussian(object)))
+    return(flagged_params(dg, is_gaussian(object)))
   }
   dg[[type]]
 }
 
-# The flagged checks as a data frame, a row per check and parameter, from
-# param_flags() and check_flags(), so that it agrees with print() and
-# summary(). The checks are in the order of check_flags(), under their names in
-# `dg`, and the parameters worst first. The two checks of the whole fit have
-# no parameter, and the yes-or-no checks have no level.
-flagged_checks <- function(dg, gaussian) {
-  levels <- c(
+# The levels of the checks, in the order of check_flags() and under their names
+# in diagnostics_internal(). The yes-or-no checks have none.
+flag_levels <- function() {
+  c(
     grad_gap = warn_levels$grad_gap,
     mode_shift_sigma = warn_levels$mode_shift,
     vb_step_sigma = warn_levels$vb_step,
@@ -329,33 +323,57 @@ flagged_checks <- function(dg, gaussian) {
     ridge_bend = summary_levels$ridge_bend,
     mean_gap = summary_levels$mean_gap
   )
+}
+
+# The flagged parameters as a data frame: the rows and columns of dg$param in
+# which param_flags() has a flag, so that it agrees with print() and summary().
+# A flagged check of the whole fit adds a last row, with NA for its name, so
+# that a flagged fit always has a row. A ridge bend that is not a check, that
+# of a parameter scanned at its conditional modes, becomes NA, so the flagged
+# cells can be told from the values alone (see flagged_cells()).
+flagged_params <- function(dg, gaussian) {
   by_param <- param_flags(dg, gaussian)
   by_check <- check_flags(dg, gaussian)
   whole_fit <- c(
     vb_solve = by_check[["vb_check"]],
     hess_cond_cor = by_check[["hess_cond"]]
   )
-  rows <- lapply(names(levels), function(check) {
-    if (check %in% names(whole_fit)) {
-      flagged <- whole_fit[[check]]
-      parameter <- NA_character_[flagged]
-      value <- dg$global[[check]][flagged]
-    } else {
-      i <- which(by_param[, check])
-      i <- i[worst_first(abs(dg$param[[check]][i]))]
-      parameter <- dg$param$names[i]
-      value <- as.numeric(dg$param[[check]][i])
-    }
-    data.frame(
-      check = rep(check, length(value)),
-      parameter = parameter,
-      value = value,
-      level = rep(levels[[check]], length(value))
-    )
-  })
-  out <- do.call(rbind, rows)
+  whole_fit <- names(whole_fit)[whole_fit]
+  p <- as.data.frame(unclass(dg$param))
+  p$ridge_bend[scanned_laplace(dg)] <- NA
+  cols <- colnames(by_param)[colSums(by_param) > 0]
+  out <- p[rowSums(by_param) > 0, c("names", cols), drop = FALSE]
+  if (length(whole_fit) > 0L) {
+    out[whole_fit] <- rep(NA_real_, nrow(out))
+    last <- out[NA_integer_, , drop = FALSE]
+    last[whole_fit] <- as.list(dg$global[whole_fit])
+    out <- rbind(out, last)
+  }
+  out <- out[c("names", intersect(names(flag_levels()), names(out)))]
+  rownames(out) <- NULL
   class(out) <- c("inla_vanilla_diagnostics_flagged", "data.frame")
   out
+}
+
+# Which cells of a flagged_params() table are flagged: a logical matrix with a
+# column per check. It reads the values, so it also holds for some of the rows
+# or columns of the table.
+flagged_cells <- function(x) {
+  checks <- setdiff(names(x), "names")
+  out <- vapply(
+    checks,
+    function(check) {
+      value <- x[[check]]
+      switch(
+        check,
+        tails = value %in% FALSE,
+        vb_solve = value %in% 1,
+        check_ran(value) & off_level(abs(value), flag_levels()[[check]])
+      )
+    },
+    logical(nrow(x))
+  )
+  matrix(out, nrow(x), length(checks), dimnames = list(NULL, checks))
 }
 
 # The diagnostics of the mode search of a fit. A fit saved before 26.11.24
@@ -432,14 +450,63 @@ print.inla_vanilla_diagnostics_param <- function(x, digits = 4, ...) {
   invisible(x)
 }
 
-# The values span orders of magnitude (a mean gap beside a condition number),
-# so each one is formatted alone.
+# Printed as print() and summary() print their tables, with the flagged values
+# in bold and in the red of summary(), and the levels in a line below. Every
+# number of a column has the same decimals: two, or more where the level needs
+# them for two significant figures.
 #' @export
-print.inla_vanilla_diagnostics_flagged <- function(x, digits = 3, ...) {
-  out <- x
-  for (nm in intersect(c("value", "level"), names(out))) {
-    out[[nm]] <- trimws(formatC(out[[nm]], digits = digits, format = "g"))
+print.inla_vanilla_diagnostics_flagged <- function(x, digits = 2, ...) {
+  if (nrow(x) == 0L) {
+    cli::cat_line("No flagged parameters.")
+    return(invisible(x))
   }
-  print.data.frame(out, ...)
+  checks <- setdiff(names(x), "names")
+  levels <- flag_levels()
+  # Some of the columns, or others, print as a data frame
+  if (!"names" %in% names(x) || !all(checks %in% names(levels))) {
+    return(NextMethod())
+  }
+  cells <- styled <- matrix("", nrow(x), length(checks))
+  for (j in seq_along(checks)) {
+    value <- x[[checks[j]]]
+    ran <- check_ran(value)
+    text <- switch(
+      checks[j],
+      tails = ifelse(value, "ok", "heavy"),
+      hess_cond_cor = vapply(value, fmt_num, ""),
+      vb_solve = as.character(value),
+      {
+        places <- digits - 1 - floor(log10(levels[[checks[j]]]))
+        col <- format_decimals(value, max(places, digits))
+        styled[ran, j] <- col$styled[ran]
+        col$plain
+      }
+    )
+    cells[ran, j] <- text[ran]
+  }
+  plain <- styled == ""
+  styled[plain] <- cells[plain]
+  flag <- flagged_cells(x)
+  styled[flag] <- cli::style_bold(col_fail(cells[flag]))
+  rn <- ifelse(is.na(x$names), "(whole fit)", x$names)
+  cat_cells(cells, styled, checks, rn, rowid = TRUE)
+  cli::cat_line()
+  cat_flag_note(checks)
   invisible(x)
+}
+
+# The line under the flagged table: what each of its checks is flagged for. It
+# is wrapped between the checks, not between a check and its level.
+cat_flag_note <- function(checks) {
+  signed <- checks %in% c("vb_shift_sigma", "mean_gap")
+  size <- ifelse(signed, paste0("|", checks, "|"), checks)
+  why <- paste0(size, "~>~", vapply(flag_levels()[checks], fmt_num, ""))
+  why[checks == "tails"] <- "heavy~tails"
+  why[checks == "vb_solve"] <- "vb_solve~=~1"
+  text <- paste0(
+    col_accent(cli::symbol$info),
+    col_muted(" Flagged: ", paste(why, collapse = ", "), ".")
+  )
+  lines <- cli::ansi_strwrap(text, width = out_width(), exdent = 2)
+  cli::cat_line(gsub("~", " ", lines))
 }

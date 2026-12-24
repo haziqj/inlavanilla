@@ -914,9 +914,9 @@ test_that("diagnostics() prints in INLAvaan's formats", {
   expect_match(out, "NA")
 })
 
-test_that("diagnostics(type = \"flagged\") lists what summary() flags", {
+test_that("diagnostics(type = \"flagged\") has a row per flagged parameter", {
   fit <- inla_vanilla(lp_reg, init_reg, silent = TRUE)
-  # A fit with no flags gives no rows, with the same columns
+  # A fit with no flags gives no rows
   none <- diagnostics(fit, type = "flagged")
   expect_s3_class(
     none,
@@ -924,74 +924,43 @@ test_that("diagnostics(type = \"flagged\") lists what summary() flags", {
     exact = TRUE
   )
   expect_identical(nrow(none), 0L)
-  expect_identical(names(none), c("check", "parameter", "value", "level"))
+  expect_identical(names(none), "names")
+  expect_identical(capture_output(print(none)), "No flagged parameters.")
 
-  # Every check at once, but for the VB step: after the solve of a flagged one
-  # step, the step still to go is not a flag
-  all_on <- fit
-  d <- all_on$diagnostics$marginals
-  d$grad_gap <- c(0.5, 0.01)
-  d$mode_shift_sigma <- c(0.5, 0)
-  d$vb_step_sigma <- c(0, 0.4)
-  d$vb_shift_sigma <- c(0.1, -1.5)
-  d$nmad <- c(0.2, NaN)
-  d$unscanned_mass <- c(0.3, 0.4)
-  d$tails <- c(TRUE, FALSE)
-  d$ridge_bend <- c(0.5, 0.1)
-  d$mean_gap <- c(0.2, -0.3)
-  all_on$diagnostics$marginals <- d
-  all_on$diagnostics$vb$solve <- TRUE
-  all_on$diagnostics$optim$hess_cond_cor <- 1e9
-  x <- diagnostics(all_on, type = "flagged")
-  a <- "intercept"
-  b <- "slope"
-  # The worst parameter first, by size, and a value that is not finite before
-  # the others. The value keeps its sign.
+  # The flagged rows and columns of type = "param", with the values that are
+  # not flagged too
+  one <- fit
+  one$diagnostics$marginals$ridge_bend <- c(0.1, 0.5)
+  one$diagnostics$marginals$mean_gap <- c(0.02, -0.3)
+  x <- diagnostics(one, type = "flagged")
+  expect_identical(
+    as.list(x),
+    list(names = "slope", ridge_bend = 0.5, mean_gap = -0.3)
+  )
+  one$diagnostics$marginals$nmad <- c(0.2, 0.01)
+  x <- diagnostics(one, type = "flagged")
+  p <- diagnostics(one, type = "param")
+  expect_identical(names(x), c("names", "nmad", "ridge_bend", "mean_gap"))
+  expect_identical(as.list(x), as.list(p)[names(x)])
+
+  # A flagged check of the whole fit adds a last row, so a flagged fit always
+  # has one
+  whole <- fit
+  whole$diagnostics$optim$hess_cond_cor <- 1e9
+  x <- diagnostics(whole, type = "flagged")
+  expect_identical(as.list(x), list(names = NA_character_, hess_cond_cor = 1e9))
+  whole$diagnostics$vb$solve <- TRUE
+  whole$diagnostics$marginals$tails[1] <- FALSE
+  x <- diagnostics(whole, type = "flagged")
   expect_identical(
     as.list(x),
     list(
-      check = c(
-        "grad_gap",
-        "mode_shift_sigma",
-        "vb_solve",
-        "hess_cond_cor",
-        "vb_shift_sigma",
-        "nmad",
-        "nmad",
-        "unscanned_mass",
-        "unscanned_mass",
-        "tails",
-        "ridge_bend",
-        "mean_gap",
-        "mean_gap"
-      ),
-      parameter = c(a, a, NA, NA, b, b, a, b, a, b, a, b, a),
-      value = c(0.5, 0.5, 1, 1e9, -1.5, NaN, 0.2, 0.4, 0.3, 0, 0.5, -0.3, 0.2),
-      level = c(0.1, 0.1, NA, 1e8, 1, 0.1, 0.1, 0.05, 0.05, NA, 0.25, 0.1, 0.1)
+      names = c("intercept", NA),
+      vb_solve = c(NA, 1),
+      hess_cond_cor = c(NA, 1e9),
+      tails = c(FALSE, NA)
     )
   )
-  # The names are those of the other two types
-  expect_in(
-    x$check,
-    c(names(diagnostics(fit)), names(diagnostics(fit, type = "param")))
-  )
-  # As many checks as print() counts
-  expect_match(
-    capture_output(print(all_on)),
-    paste0(
-      "! ",
-      length(unique(x$check)),
-      " checks flagged by `summary()`.\n",
-      "i `diagnostics(fit, type = \"flagged\")` lists them."
-    ),
-    fixed = TRUE
-  )
-  # The VB step is a flag when the one step was not checked
-  d <- fit
-  d$diagnostics$marginals$vb_step_sigma[2] <- 0.4
-  x <- diagnostics(d, type = "flagged")
-  expect_identical(x$check, "vb_step_sigma")
-  expect_identical(x$parameter, b)
 
   # Gaussian marginals have no scans to flag
   fit_n <- inla_vanilla(
@@ -1003,39 +972,93 @@ test_that("diagnostics(type = \"flagged\") lists what summary() flags", {
   expect_identical(nrow(diagnostics(fit_n, type = "flagged")), 0L)
 })
 
-test_that("every check has a row and a level in diagnostics(type = \"flagged\")", {
-  # A check that is added to param_flags() must be added to flagged_checks()
-  # too. Here each one is flagged on its own.
-  dg <- dg_of()
-  checks <- colnames(param_flags(dg, gaussian = FALSE))
+test_that("the flagged table agrees with the flags of summary()", {
+  # A check that is added to param_flags() must be added to flag_levels() too.
+  # Here each one is flagged on its own.
+  checks <- colnames(param_flags(dg_of(), gaussian = FALSE))
+  expect_setequal(names(flag_levels()), c(checks, "vb_solve", "hess_cond_cor"))
+  expect_length(check_flags(dg_of(), gaussian = FALSE), length(flag_levels()))
   for (check in checks) {
-    d <- healthy
-    d$grad_gap <- 0
-    d[[check]][2] <- if (check == "tails") FALSE else 1e3
-    x <- flagged_checks(dg_of(d), gaussian = FALSE)
-    expect_identical(x$check, check)
-    expect_identical(x$parameter, "b", label = check)
-    expect_identical(is.na(x$level), check == "tails", label = check)
+    for (bad in list(if (check == "tails") FALSE else 1e3, NaN)) {
+      if (check == "tails" && is.nan(bad)) {
+        next
+      }
+      d <- healthy
+      d$grad_gap <- 0
+      d[[check]][2] <- bad
+      x <- flagged_params(dg_of(d), gaussian = FALSE)
+      expect_identical(names(x), c("names", check))
+      expect_identical(x$names, "b", label = check)
+      expect_true(all(flagged_cells(x)), label = check)
+    }
   }
-  expect_length(check_flags(dg, gaussian = FALSE), length(checks) + 2L)
+
+  # The flagged cells are found from the values, also in some of the rows
+  d <- healthy
+  d$grad_gap <- c(0.5, 0)
+  d$ridge_bend <- c(0.2, 3)
+  d$mean_gap <- c(-0.2, 0.1)
+  dg <- dg_of(d)
+  x <- flagged_params(dg, gaussian = FALSE)
+  flags <- param_flags(dg, gaussian = FALSE)[, names(x)[-1]]
+  expect_identical(flagged_cells(x), flags)
+  expect_identical(flagged_cells(x[2, ]), flags[2, , drop = FALSE])
+
+  # The ridge bend of a parameter scanned at its conditional modes is not a
+  # check, so it is left out
+  d$marginal_scan <- c("linear", "laplace")
+  d$ridge_bend <- c(2, 3)
+  d$nmad <- c(0.01, 0.2)
+  x <- flagged_params(dg_of(d), gaussian = FALSE)
+  expect_identical(x$ridge_bend, c(2, NA))
+  expect_identical(unname(flagged_cells(x)[, "ridge_bend"]), c(TRUE, FALSE))
 })
 
-test_that("the flagged checks print each value to three significant figures", {
+test_that("the flagged table prints as print() does, with flagged values bold", {
   testthat::local_reproducible_output(width = 80)
   d <- healthy
-  d$mean_gap[1] <- -0.31234
+  d$tails[1] <- FALSE
+  d$mean_gap <- c(-0.31234, 0.02)
+  d$ridge_bend[2] <- 1.5
+  d$unscanned_mass <- c(0.0004, 0.0612)
   o <- healthy_optim
   o$hess_cond_cor <- 2e10
-  x <- flagged_checks(dg_of(d, o), gaussian = FALSE)
+  x <- flagged_params(dg_of(d, o), gaussian = FALSE)
   out <- capture_output(res <- withVisible(print(x)))
   expect_false(res$visible)
   expect_identical(res$value, x)
-  lines <- strsplit(out, "\n")[[1]]
-  expect_match(lines[2], "hess_cond_cor +<NA> +2e\\+10 +1e\\+08$")
-  expect_match(lines[3], "mean_gap +a +-0.312 +0.1$")
-  # Rows and columns can be taken out and still print
-  expect_match(capture_output(print(x[x$check == "tails", ])), "0 rows")
-  expect_match(capture_output(print(x["check"])), "mean_gap")
+  # The same decimals down a column, more of them for the lower level of the
+  # unscanned mass, and nothing where a check has no value
+  expect_identical(
+    trimws(strsplit(out, "\n")[[1]], "right"),
+    c(
+      "               hess_cond_cor  unscanned_mass  tails  ridge_bend  mean_gap",
+      "1 a                                    0.000  heavy        0.01     -0.31",
+      "2 b                                    0.061     ok        1.50      0.02",
+      "3 (whole fit)          2e+10",
+      "",
+      "i Flagged: hess_cond_cor > 1e+08, unscanned_mass > 0.05, heavy tails,",
+      "  ridge_bend > 0.25, |mean_gap| > 0.1."
+    )
+  )
+
+  # The flagged values, and only those, are bold, with the spaces that pad them
+  local({
+    old <- options(cli.num_colors = 256L)
+    on.exit(options(old))
+    styled <- capture_output(print(x))
+    bold <- function(text) cli::style_bold(col_fail(text))
+    for (text in c("heavy", "-0.31", " 1.50", " 0.061", "2e+10")) {
+      expect_match(styled, bold(text), fixed = TRUE, label = text)
+    }
+    expect_no_match(styled, bold("ok"), fixed = TRUE)
+    expect_identical(cli::ansi_strip(styled), out)
+  })
+
+  # Some of the rows still print as such a table, and other columns as a data
+  # frame
+  expect_match(capture_output(print(x[1, ])), "i Flagged: ", fixed = TRUE)
+  expect_no_match(capture_output(print(x["ridge_bend"])), "Flagged")
 })
 
 test_that("diagnostics() of other objects is an error, or INLAvaan's", {
