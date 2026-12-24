@@ -1,3 +1,9 @@
+# inlavanilla (development version)
+
+* `diagnostics(fit, type = "flagged")` returns the checks that `summary()`
+  flags as a data frame, with a row for each check and parameter, its value and
+  the level that it is over.
+
 # inlavanilla 26.12.15
 
 * `dic()` gives the deviance information criterion (DIC) of a fit and its

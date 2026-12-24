@@ -54,12 +54,12 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #'
 #' @description
 #' The checks of each stage of the approximation, as numbers: a summary of the
-#' whole fit, or a table with one row per parameter. They are the checks of
-#' INLAvaan's `diagnostics()`, in the same order and under the same names, two
-#' of them under the names INLAvaan will use from its version 0.4.0
-#' (`hess_cond_cor`, and `unscanned_mass` for its `scan_end_mass`), followed by
-#' inlavanilla's own. The fit-time warning and the flags of
-#' [summary.inla_vanilla()] are computed from the same numbers, and
+#' whole fit, a table with one row per parameter, or a table of the flagged
+#' checks alone. They are the checks of INLAvaan's `diagnostics()`, in the same
+#' order and under the same names, two of them under the names INLAvaan will use
+#' from its version 0.4.0 (`hess_cond_cor`, and `unscanned_mass` for its
+#' `scan_end_mass`), followed by inlavanilla's own. The fit-time warning and the
+#' flags of [summary.inla_vanilla()] are computed from the same numbers, and
 #' [summary.inla_vanilla()] explains each check and the level at which it is
 #' flagged.
 #'
@@ -194,6 +194,18 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #' * `mean_gap`, `gamma1`, `tails` and `ridge_bend`, which
 #'   [summary.inla_vanilla()] describes.
 #'
+#' **Flagged checks** (`type = "flagged"`), a data frame with a row for each
+#' check and parameter that [summary.inla_vanilla()] flags, in the order of
+#' its lines and with the worst parameter of each check first. A fit with no
+#' flags gives no rows.
+#' * `check`: the check, under its name in the diagnostics above.
+#' * `parameter`: the parameter, or `NA` for the two checks of the whole fit,
+#'   `hess_cond_cor` and `vb_solve`.
+#' * `value`: the value of the check.
+#' * `level`: the level that its size is over (a value that is not finite is
+#'   flagged too). It is `NA` for `tails` and `vb_solve`, which are flagged
+#'   at 0 (`FALSE`) and 1.
+#'
 #' Some of INLAvaan's diagnostics are left out. `nsamp` counts posterior
 #' draws, which [sampling()] makes on demand rather than during the fit.
 #' `grad_num` and `grad_diff` compare an analytic gradient with finite
@@ -211,13 +223,15 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #'
 #' @param object An object of class `inla_vanilla`.
 #' @param type `"global"` (the default) for the diagnostics of the whole fit,
-#'   or `"param"` for those of each parameter.
+#'   `"param"` for those of each parameter, or `"flagged"` for the flagged
+#'   checks alone.
 #' @param ... Unused.
 #'
 #' @returns For `type = "global"`, a named numeric vector of class
 #'   `inla_vanilla_diagnostics`. For `type = "param"`, a data frame of class
 #'   `inla_vanilla_diagnostics_param`. Their `print()` methods use
-#'   INLAvaan's formats.
+#'   INLAvaan's formats. For `type = "flagged"`, a data frame of class
+#'   `inla_vanilla_diagnostics_flagged`.
 #'
 #' @references
 #' Jamil, H., & Rue, H. (2026). Approximate Bayesian inference for
@@ -244,6 +258,12 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #'
 #' # One row per parameter
 #' diagnostics(fit, type = "param")
+#'
+#' # The flagged checks alone: with four observations, the ridge of the mean
+#' # bends and the tails of the SD are heavy
+#' y <- y[1:4]
+#' fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)
+#' diagnostics(fit, type = "flagged")
 #' @export
 diagnostics <- function(object, ...) {
   UseMethod("diagnostics")
@@ -272,15 +292,70 @@ inlavaan_diagnostics <- function() {
 
 #' @rdname diagnostics
 #' @export
-diagnostics.inla_vanilla <- function(object, type = c("global", "param"), ...) {
-  type <- check_choice(type, c("global", "param"), "type")
+diagnostics.inla_vanilla <- function(
+  object,
+  type = c("global", "param", "flagged"),
+  ...
+) {
+  type <- check_choice(type, c("global", "param", "flagged"), "type")
   dg <- diagnostics_internal(
     fit_optim(object),
     object$diagnostics$vb,
     object$diagnostics$marginals,
     pars = object$mean_vb
   )
+  if (type == "flagged") {
+    return(flagged_checks(dg, is_gaussian(object)))
+  }
   dg[[type]]
+}
+
+# The flagged checks as a data frame, a row per check and parameter, from
+# param_flags() and check_flags(), so that it agrees with print() and
+# summary(). The checks are in the order of check_flags(), under their names in
+# `dg`, and the parameters worst first. The two checks of the whole fit have
+# no parameter, and the yes-or-no checks have no level.
+flagged_checks <- function(dg, gaussian) {
+  levels <- c(
+    grad_gap = warn_levels$grad_gap,
+    mode_shift_sigma = warn_levels$mode_shift,
+    vb_step_sigma = warn_levels$vb_step,
+    vb_solve = NA_real_,
+    hess_cond_cor = warn_levels$hess_cond,
+    vb_shift_sigma = warn_levels$vb_shift,
+    nmad = warn_levels$nmad,
+    unscanned_mass = warn_levels$unscanned_mass,
+    tails = NA_real_,
+    ridge_bend = summary_levels$ridge_bend,
+    mean_gap = summary_levels$mean_gap
+  )
+  by_param <- param_flags(dg, gaussian)
+  by_check <- check_flags(dg, gaussian)
+  whole_fit <- c(
+    vb_solve = by_check[["vb_check"]],
+    hess_cond_cor = by_check[["hess_cond"]]
+  )
+  rows <- lapply(names(levels), function(check) {
+    if (check %in% names(whole_fit)) {
+      flagged <- whole_fit[[check]]
+      parameter <- NA_character_[flagged]
+      value <- dg$global[[check]][flagged]
+    } else {
+      i <- which(by_param[, check])
+      i <- i[worst_first(abs(dg$param[[check]][i]))]
+      parameter <- dg$param$names[i]
+      value <- as.numeric(dg$param[[check]][i])
+    }
+    data.frame(
+      check = rep(check, length(value)),
+      parameter = parameter,
+      value = value,
+      level = rep(levels[[check]], length(value))
+    )
+  })
+  out <- do.call(rbind, rows)
+  class(out) <- c("inla_vanilla_diagnostics_flagged", "data.frame")
+  out
 }
 
 # The diagnostics of the mode search of a fit. A fit saved before 26.11.24
@@ -352,6 +427,18 @@ print.inla_vanilla_diagnostics_param <- function(x, digits = 4, ...) {
     } else {
       round(out[[nm]], digits)
     }
+  }
+  print.data.frame(out, ...)
+  invisible(x)
+}
+
+# The values span orders of magnitude (a mean gap beside a condition number),
+# so each one is formatted alone.
+#' @export
+print.inla_vanilla_diagnostics_flagged <- function(x, digits = 3, ...) {
+  out <- x
+  for (nm in intersect(c("value", "level"), names(out))) {
+    out[[nm]] <- trimws(formatC(out[[nm]], digits = digits, format = "g"))
   }
   print.data.frame(out, ...)
   invisible(x)
