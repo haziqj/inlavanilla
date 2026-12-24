@@ -4,6 +4,8 @@ vignette: >
   %\VignetteIndexEntry{Model comparison with LOO, WAIC and DIC}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
+bibliography: refs.bib
+csl: apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -28,15 +30,15 @@ options(
 
 ## Predictive accuracy from one fit
 
-Leave-one-out cross-validation (LOO) asks how well a model predicts each
-observation when that observation is left out of the fit. Summed over the
-observations, this is the expected log predictive density,
+Leave-one-out cross-validation [LOO\; @vehtari2017practical] asks how well a
+model predicts each observation when that observation is left out of the fit.
+Summed over the observations, this is the expected log predictive density,
 $\mathrm{elpd}_{\mathrm{loo}}$, and it compares models on the scale of the
 data, whatever their parameters.
 
 Refitting once per observation is slow. `loo()` gets the answer from the one
 fit, with no refits and no posterior draws: it expands each observation's
-log-likelihood to second order around the posterior (Alhyari et al., 2026).
+log-likelihood to second order around the posterior [@alhyari2026deterministic].
 `waic()` gives the widely applicable information criterion from the same
 expansion.
 
@@ -208,8 +210,8 @@ waic(fit_nb, loglik_nb)
 
 ## The DIC
 
-`dic()` gives the deviance information criterion (Spiegelhalter et al.,
-2002) from posterior draws. With $D(\vartheta) = -2 \log p(y \mid
+`dic()` gives the deviance information criterion [@spiegelhalter2002bayesian]
+from posterior draws. With $D(\vartheta) = -2 \log p(y \mid
 \vartheta)$ the deviance, the DIC is the posterior mean of $D$ plus the
 effective number of parameters $p_D$, which is that mean less the deviance
 at the posterior mean. A lower DIC is better. It takes the fit and `loglik`,
@@ -305,7 +307,7 @@ refits.
 out one observation at a time. For grouped data, sum each group's terms, so
 that `loglik` returns one term per group: `loo()` then leaves out a whole
 group at a time, and estimates how well the model predicts a new group
-(leave-one-cluster-out; Alhyari et al., 2026). Either way the units must be
+[leave-one-cluster-out\; @alhyari2026deterministic]. Either way the units must be
 conditionally independent given the parameters, so that the log-likelihood is
 the sum of the terms.
 
@@ -326,16 +328,5 @@ summary(loo_nb$pointwise[, "k"])
 
 ## References
 
-Alhyari, M., Jamil, H., Montcho, H., & Rue, H. (2026). *Deterministic
-leave-one-cluster-out cross-validation for multilevel Bayesian structural
-equation models* (arXiv:2609.00670 [stat.ME]). arXiv.
-<https://doi.org/10.48550/arXiv.2609.00670>
-
-Spiegelhalter, D. J., Best, N. G., Carlin, B. P., & van der Linde, A.
-(2002). Bayesian measures of model complexity and fit. *Journal of the Royal
-Statistical Society Series B: Statistical Methodology*, *64*(4), 583–639.
-<https://doi.org/10.1111/1467-9868.00353>
-
-Vehtari, A., Gelman, A., & Gabry, J. (2017). Practical Bayesian model
-evaluation using leave-one-out cross-validation and WAIC. *Statistics and
-Computing*, *27*(5), 1413–1432. <https://doi.org/10.1007/s11222-016-9696-4>
+::: {#refs}
+:::

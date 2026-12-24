@@ -3,6 +3,8 @@ title: "Latent variables"
 description: >
   Random effects, class memberships and other latent variables are integrated
   out of the log-posterior. Four ways to draw them back after the fit.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -71,7 +73,7 @@ intervals <- function(draws) {
 
 ## Gaussian latent variables
 
-The `Orthodont` data (Potthoff & Roy, 1964) hold a dental distance $y_{ij}$
+The `Orthodont` data [@potthoff1964generalized] hold a dental distance $y_{ij}$
 for 27 children at ages 8, 10, 12 and 14. Each child $i$ has their own level:
 
 $$
@@ -166,7 +168,7 @@ correlated random intercepts and slopes, and checks it against brms.
 
 A discrete latent variable has no density to draw from, but it has few
 values, and the model can be evaluated at each of them. The time between
-eruptions of the Old Faithful geyser (`faithful`; Azzalini & Bowman, 1990) is
+eruptions of the Old Faithful geyser [`faithful`\; @azzalini1990look] is
 short after a short eruption and long after a long one. A mixture of two
 normal distributions gives each waiting time $y_i$ a latent class $c_i$:
 
@@ -273,7 +275,7 @@ in this way.
 
 ## No closed form
 
-The `cbpp` data (Lesnoff et al., 2004) count cases of a cattle disease in 15
+The `cbpp` data [@lesnoff2004within] count cases of a cattle disease in 15
 herds over four periods. Herd $j$ has $y_{jt}$ cases among $n_{jt}$ animals
 in period $t$, and its own level on the logit scale:
 
@@ -373,7 +375,7 @@ per unit. Beyond that its size grows too fast.
 
 ## With RTMB
 
-[RTMB](https://github.com/kaskr/RTMB) (Kristensen, 2026) takes a different
+[RTMB](https://github.com/kaskr/RTMB) [@kristensen2026rtmb] takes a different
 route to the same integral. The model is written with the latent variables in
 it, as a *joint* negative log-density of $\theta$ and $u$, and `random = "u"`
 tells `RTMB::MakeADFun()` to integrate $u$ out by a Laplace approximation.
@@ -515,19 +517,5 @@ here, keeps them in step.
 
 ## References
 
-Azzalini, A., & Bowman, A. W. (1990). A look at some data on the Old Faithful
-geyser. *Applied Statistics*, *39*(3), 357–365.
-<https://doi.org/10.2307/2347385>
-
-Kristensen, K. (2026). *RTMB: R bindings for TMB* (Version 2.0) [Computer
-software]. <https://doi.org/10.32614/CRAN.package.RTMB>
-
-Lesnoff, M., Laval, G., Bonnet, P., Abdicho, S., Workalemahu, A., Kifle, D.,
-Peyraud, A., Lancelot, R., & Thiaucourt, F. (2004). Within-herd spread of
-contagious bovine pleuropneumonia in Ethiopian highlands. *Preventive
-Veterinary Medicine*, *64*(1), 27–40.
-<https://doi.org/10.1016/j.prevetmed.2004.03.005>
-
-Potthoff, R. F., & Roy, S. N. (1964). A generalized multivariate analysis of
-variance model useful especially for growth curve problems. *Biometrika*,
-*51*(3–4), 313–326. <https://doi.org/10.1093/biomet/51.3-4.313>
+::: {#refs}
+:::

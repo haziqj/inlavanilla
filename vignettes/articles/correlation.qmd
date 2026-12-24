@@ -3,6 +3,8 @@ title: "Correlation matrices"
 description: >
   A multivariate normal with an LKJ prior on its correlation matrix, written in
   terms of canonical partial correlations, checked against Stan.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -46,8 +48,8 @@ data(HolzingerSwineford1939, package = "lavaan")
 
 ## The data
 
-The Holzinger and Swineford (1939) data, from the lavaan package (Rosseel,
-2012), hold the scores of 301 seventh- and eighth-grade students on nine
+The @holzinger1939study data, from the lavaan package [@rosseel2012lavaan],
+hold the scores of 301 seventh- and eighth-grade students on nine
 ability tests. The tests are meant to measure three abilities, three tests
 each: visual ($x_1$ to $x_3$), textual ($x_4$ to $x_6$) and speed ($x_7$ to
 $x_9$).
@@ -72,7 +74,7 @@ with means $\mu$, standard deviations $\sigma$ and correlation matrix $\Omega$.
 Splitting $\Sigma$ this way gives each part its own prior. The means get
 $N(0, 10^2)$ priors and the standard deviations $\text{Exp}(1)$ priors, both
 weakly informative for scores with standard deviations near one. The
-correlation matrix gets the LKJ prior of Lewandowski et al. (2009),
+correlation matrix gets the LKJ prior of @lewandowski2009generating,
 
 $$
 p(\Omega) \propto \det(\Omega)^{\eta - 1}.
@@ -157,7 +159,7 @@ which is Stan's `lkj_corr_cholesky`. In the exponent, $2\eta - 2$ comes from
 $\det(\Omega)^{\eta - 1} = \prod_i L_{ii}^{2\eta - 2}$, and $d - i$ from the
 Jacobian. The normalising constant comes from the CPCs. Under the LKJ prior
 they are independent, with $(z_{ij} + 1)/2 \sim \text{Beta}(b_j, b_j)$ and
-$b_j = \eta + (d - 1 - j)/2$ (Lewandowski et al., 2009), so the constant is a
+$b_j = \eta + (d - 1 - j)/2$ [@lewandowski2009generating], so the constant is a
 product of Beta functions. With it, `fit$logml` is a proper log marginal
 likelihood, as it must be to compare, say, two values of $\eta$.
 
@@ -391,7 +393,8 @@ par(op)
 ## Reliability
 
 Draws give any function of the parameters, not only $\Omega$. A natural one
-here is the reliability of each three-test scale. Cronbach's (1951) $\alpha$
+here is the reliability of each three-test scale. Cronbach's
+[-@cronbach1951coefficient] $\alpha$
 for a scale of $k$ tests is
 
 $$
@@ -432,18 +435,5 @@ with six subjects in the [multilevel article](multilevel.html).
 
 ## References
 
-Cronbach, L. J. (1951). Coefficient alpha and the internal structure of
-tests. *Psychometrika*, *16*(3), 297–334. <https://doi.org/10.1007/BF02310555>
-
-Holzinger, K. J., & Swineford, F. (1939). *A study in factor analysis: The
-stability of a bi-factor solution* (Supplementary Educational Monographs, No.
-48). University of Chicago.
-
-Lewandowski, D., Kurowicka, D., & Joe, H. (2009). Generating random
-correlation matrices based on vines and extended onion method. *Journal of
-Multivariate Analysis*, *100*(9), 1989–2001.
-<https://doi.org/10.1016/j.jmva.2009.04.008>
-
-Rosseel, Y. (2012). lavaan: An R package for structural equation modeling.
-*Journal of Statistical Software*, *48*(2), 1–36.
-<https://doi.org/10.18637/jss.v048.i02>
+::: {#refs}
+:::

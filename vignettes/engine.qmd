@@ -4,6 +4,8 @@ vignette: >
   %\VignetteIndexEntry{Using the engine in your own package}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
+bibliography: refs.bib
+csl: apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -49,8 +51,8 @@ this release there are 13 of them:
 | `vanilla-progress.R` | the progress lines |
 | `vanilla-utils.R` | finite differences, errors and warnings, and the checks of arguments |
 
-The method is that of INLAvaan (Jamil & Rue, 2026a, 2026b), with no latent
-field and nothing specific to a model. Everything that users of inlavanilla see, such as `inla_vanilla()`, its
+The method is that of INLAvaan
+[@jamil2026approximate; @jamil2026implementation], with no latent field and nothing specific to a model. Everything that users of inlavanilla see, such as `inla_vanilla()`, its
 methods and its help pages, is in the other files of `R/`. The engine is
 internal code only: it exports nothing, has no roxygen and no S3 methods, and
 does not name the package it is in.
@@ -636,8 +638,8 @@ round(colMeans(draws), 3)
 ### LOO and WAIC
 
 `taylor_terms()` gives the terms of LOO and WAIC by a second-order Taylor
-expansion of each unit's log-likelihood around the posterior (Alhyari et al.,
-2026). Your code supplies, at `mean_vb` and for each unit, the
+expansion of each unit's log-likelihood around the posterior
+[@alhyari2026deterministic]. Your code supplies, at `mean_vb` and for each unit, the
 log-likelihood, the score and the Hessian, by whatever route it has:
 `taylor_terms(l, s, H = NULL, Omega, root = cov_root(Omega))`, where `s` is
 the matrix of scores with a row per unit, `H` the array of Hessians, and
@@ -777,16 +779,5 @@ ask at <https://github.com/haziqj/inlavanilla/issues>.
 
 ## References
 
-Alhyari, M., Jamil, H., Montcho, H., & Rue, H. (2026). *Deterministic
-leave-one-cluster-out cross-validation for multilevel Bayesian structural
-equation models* (arXiv:2609.00670 [stat.ME]). arXiv.
-<https://doi.org/10.48550/arXiv.2609.00670>
-
-Jamil, H., & Rue, H. (2026a). Approximate Bayesian inference for structural
-equation models using integrated nested Laplace approximations.
-*Psychometrika*. Advance online publication.
-<https://doi.org/10.1017/psy.2026.10170>
-
-Jamil, H., & Rue, H. (2026b). *Implementation and workflows for INLA-based
-approximate Bayesian structural equation modelling* (arXiv:2604.00671
-[stat.CO]). arXiv. <https://doi.org/10.48550/arXiv.2604.00671>
+::: {#refs}
+:::

@@ -1,8 +1,8 @@
 ---
 title: "Continuous-time structural equation models"
 author: "Junhwan Lee (edited by Haziq Jamil)"
-bibliography: refs.bib
-csl: apa.csl
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true

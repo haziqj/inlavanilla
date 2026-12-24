@@ -4,6 +4,8 @@ description: >
   The structural equation model of the Rcpp article written for RTMB, which
   differentiates R code automatically to give the gradient and the Hessian,
   and compared with R and C++ for speed and accuracy.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -26,12 +28,12 @@ options(
 )
 ```
 
-[RTMB](https://github.com/kaskr/RTMB) (Kristensen, 2026) differentiates a
+[RTMB](https://github.com/kaskr/RTMB) [@kristensen2026rtmb] differentiates a
 function written in R. `RTMB::MakeADFun()` runs the function once on RTMB's
 own type of number and records every operation. `obj$fn`, `obj$gr` and
 `obj$he` then replay that record, the *tape*, to give the value, the exact
 gradient and the exact Hessian at any parameter value. RTMB is the R
-interface to TMB (Kristensen et al., 2016), whose models are written as C++
+interface to TMB [@kristensen2016tmb], whose models are written as C++
 templates. RTMB needs neither C++ nor a compiler.
 
 This article writes the structural equation model of
@@ -50,8 +52,8 @@ data(PoliticalDemocracy, package = "lavaan")
 The data, the layout of the parameters, the starting values and the R
 log-posterior `logpost_r()` are those of the Rcpp article, and so are the C++
 log-posterior `logpost_cpp()` and its gradient `grad_cpp()`, written by hand
-from the closed-form gradient of a structural equation model (Neudecker &
-Satorra, 1991). As there, the R functions read the data, `Y`, from the
+from the closed-form gradient of a structural equation model
+[@neudecker1991linear]. As there, the R functions read the data, `Y`, from the
 workspace, and `lp_cpp()` and `gr_cpp()` pass it to the C++ functions.
 Expand the code to see them.
 
@@ -629,13 +631,5 @@ does it buy both.
 
 ## References
 
-Kristensen, K. (2026). *RTMB: R bindings for TMB* (Version 2.0) [Computer
-software]. <https://doi.org/10.32614/CRAN.package.RTMB>
-
-Kristensen, K., Nielsen, A., Berg, C. W., Skaug, H., & Bell, B. M. (2016).
-TMB: Automatic differentiation and Laplace approximation. *Journal of
-Statistical Software*, *70*(5), 1–21. <https://doi.org/10.18637/jss.v070.i05>
-
-Neudecker, H., & Satorra, A. (1991). Linear structural relations: Gradient
-and Hessian of the fitting function. *Statistics & Probability Letters*,
-*11*(1), 57–61. <https://doi.org/10.1016/0167-7152(91)90178-T>
+::: {#refs}
+:::

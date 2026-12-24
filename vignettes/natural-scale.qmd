@@ -4,6 +4,8 @@ vignette: >
   %\VignetteIndexEntry{Natural-scale summaries}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
+bibliography: refs.bib
+csl: apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -247,7 +249,7 @@ it back through the draws.
 ## Which scale to use
 
 The three transforms are the usual choices, and they are the ones R-INLA
-makes for its own hyperparameters (Rue et al., 2009). Of the 291
+makes for its own hyperparameters [@rue2009approximate]. Of the 291
 hyperparameters that R-INLA (version 26.11) keeps on a transformed scale, 265
 are on one of these: the log for 179 (precisions, shapes, ranges), the logit
 for 41 (probabilities), and for 45 correlations
@@ -318,8 +320,5 @@ add its own.
 
 ## References
 
-Rue, H., Martino, S., & Chopin, N. (2009). Approximate Bayesian inference for
-latent Gaussian models by using integrated nested Laplace approximations.
-*Journal of the Royal Statistical Society: Series B (Statistical
-Methodology)*, *71*(2), 319–392.
-<https://doi.org/10.1111/j.1467-9868.2008.00700.x>
+::: {#refs}
+:::

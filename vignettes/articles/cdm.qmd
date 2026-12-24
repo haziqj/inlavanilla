@@ -3,6 +3,8 @@ title: "Cognitive diagnostic models"
 description: >
   A DINA model for binary items, with the latent classes summed out, checked
   against Stan.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -45,7 +47,7 @@ data(items_ecpe, qmatrix_ecpe, package = "edmdata")
 ## The data
 
 The Examination for the Certificate of Proficiency in English (ECPE) data
-(Templin & Hoffman, 2013), from the edmdata package, hold the right or wrong
+[@templin2013obtaining], from the edmdata package, hold the right or wrong
 answers of 2,922 examinees to 28 grammar items. A Q-matrix records which of
 three attributes each item requires: morphosyntactic, cohesive and lexical
 rules.
@@ -241,6 +243,5 @@ t(sapply(1:3, function(i) {
 
 ## References
 
-Templin, J., & Hoffman, L. (2013). Obtaining diagnostic classification model
-estimates using Mplus. *Educational Measurement: Issues and Practice*,
-*32*(2), 37–50. <https://doi.org/10.1111/emip.12010>
+::: {#refs}
+:::

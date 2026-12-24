@@ -4,6 +4,8 @@ vignette: >
   %\VignetteIndexEntry{Get started with inlavanilla}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
+bibliography: refs.bib
+csl: apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -33,7 +35,8 @@ gives you approximate Bayesian inference for the parameters of your model:
 posterior marginals and draws, the marginal likelihood, and leave-one-out
 cross-validation. There is no sampler and no tuning, and small models take
 milliseconds. It runs the
-approximation pipeline of [INLAvaan](https://inlavaan.haziqj.ml/) on any
+approximation pipeline of [INLAvaan](https://inlavaan.haziqj.ml/)
+[@jamil2026approximate; @jamil2026implementation] on any
 log-posterior:
 
 1. **Joint Gaussian (Laplace).** Find the posterior mode and the curvature
@@ -531,11 +534,5 @@ serial if there is none. `cores = 1` is serial whatever the plan.
 
 ## References
 
-Jamil, H., & Rue, H. (2026a). Approximate Bayesian inference for structural
-equation models using integrated nested Laplace approximations.
-*Psychometrika*. Advance online publication.
-<https://doi.org/10.1017/psy.2026.10170>
-
-Jamil, H., & Rue, H. (2026b). *Implementation and workflows for INLA-based
-approximate Bayesian structural equation modelling* (arXiv:2604.00671
-[stat.CO]). arXiv. <https://doi.org/10.48550/arXiv.2604.00671>
+::: {#refs}
+:::

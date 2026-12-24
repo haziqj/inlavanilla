@@ -3,6 +3,8 @@ title: "Binary factor analysis"
 description: >
   A one-factor model for binary items, with the factor integrated out by
   Gauss-Hermite quadrature inside the log-posterior.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -40,7 +42,7 @@ library(inlavanilla)
 Person $i$ answers item $j$ with $y_{ij} = 1$ when a latent response
 $y^*_{ij} = \lambda_j \eta_i + \epsilon_{ij}$ exceeds the threshold
 $\tau_j$, with factor $\eta_i \sim N(0, 1)$. We use the *delta*
-parameterisation, as lavaan (Rosseel, 2012) calls it, which fixes
+parameterisation, as lavaan [@rosseel2012lavaan] calls it, which fixes
 $\operatorname{Var}(y^*_{ij}) = 1$. Then $\lambda_j$ is the correlation of
 $y^*_{ij}$ with the factor, $\tau_j = -\Phi^{-1}\{P(y_{ij} = 1)\}$, and
 
@@ -92,7 +94,7 @@ nrow(patterns)
 
 ## The quadrature
 
-The Golub and Welsch (1969) algorithm gives the nodes and weights for
+The @golub1969calculation algorithm gives the nodes and weights for
 $N(0, 1)$ as the eigenvalues and squared first components of the
 eigenvectors of a tridiagonal matrix. With 21 nodes, the rule integrates
 polynomials up to degree 41 exactly, among them the variance:
@@ -188,10 +190,5 @@ has the code.
 
 ## References
 
-Golub, G. H., & Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
-*Mathematics of Computation*, *23*(106), 221–230.
-<https://doi.org/10.1090/S0025-5718-69-99647-1>
-
-Rosseel, Y. (2012). lavaan: An R package for structural equation modeling.
-*Journal of Statistical Software*, *48*(2), 1–36.
-<https://doi.org/10.18637/jss.v048.i02>
+::: {#refs}
+:::

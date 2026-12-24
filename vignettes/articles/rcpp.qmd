@@ -4,6 +4,8 @@ description: >
   A structural equation model with 39 parameters, its log-posterior written
   first in R and then in C++ with Rcpp and RcppEigen, with an analytic
   gradient.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -51,7 +53,7 @@ data(PoliticalDemocracy, package = "lavaan")
 
 ## The model
 
-The `PoliticalDemocracy` data in lavaan come from Bollen (1989). For 75
+The `PoliticalDemocracy` data in lavaan come from @bollen1989structural. For 75
 developing countries they hold three indicators of industrialisation in 1960
 (`x1`–`x3`), and the same four indicators of political democracy in 1960
 (`y1`–`y4`) and 1965 (`y5`–`y8`). In the lavaan syntax that INLAvaan
@@ -417,8 +419,8 @@ double logpost_cpp(const Map<VectorXd> theta, const Map<MatrixXd> Y) {
 
 ### The gradient
 
-The gradient of the log-likelihood has a closed form (Neudecker & Satorra,
-1991), and costs about as much as the log-likelihood itself. Write $D$ for
+The gradient of the log-likelihood has a closed form [@neudecker1991linear],
+and costs about as much as the log-likelihood itself. Write $D$ for
 the $n \times 11$ matrix of data minus $\nu$ and $\Omega = \Sigma^{-1}$. The
 derivative of the log-likelihood is $\Omega D^\top \mathbf{1}$ with respect
 to $\nu$, and
@@ -788,9 +790,5 @@ the second a single step.
 
 ## References
 
-Bollen, K. A. (1989). *Structural equations with latent variables*. Wiley.
-<https://doi.org/10.1002/9781118619179>
-
-Neudecker, H., & Satorra, A. (1991). Linear structural relations: Gradient
-and Hessian of the fitting function. *Statistics & Probability Letters*,
-*11*(1), 57–61. <https://doi.org/10.1016/0167-7152(91)90178-T>
+::: {#refs}
+:::

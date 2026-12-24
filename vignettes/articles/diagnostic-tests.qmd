@@ -3,6 +3,8 @@ title: "Diagnostic tests without a gold standard"
 description: >
   Three latent class models for five schistosomiasis tests in Ghana, with the
   infection status summed out and a random effect integrated by quadrature.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -28,7 +30,7 @@ options(
 How accurate is a diagnostic test when no test is a gold standard? If every
 person takes several imperfect tests, their true infection status can be
 treated as a latent class, and the prevalence and each test's sensitivity and
-specificity estimated from the pattern of results. Koukounari et al. (2021)
+specificity estimated from the pattern of results. @koukounari2021latent
 compared three such latent class models for tests of schistosomiasis, fitted
 in JAGS. This article fits all three to one of their data sets with
 `inla_vanilla()`. The infection status sums out of the likelihood, so each
@@ -41,11 +43,11 @@ library(inlavanilla)
 
 ## The data
 
-Koukounari et al. (2009) tested 220 adults in three villages northwest of
+@koukounari2009sensitivities tested 220 adults in three villages northwest of
 Accra, Ghana, for *Schistosoma haematobium* infection with five tests: an
 antibody ELISA, an ultrasound scan of the urinary tract, a dipstick for blood
 in the urine, microscopy for eggs in the urine, and a test for circulating
-antigens. Table 2 of Koukounari et al. (2021) gives the counts of the 25
+antigens. Table 2 of @koukounari2021latent gives the counts of the 25
 patterns of results that occurred, out of $2^5 = 32$ possible:
 
 ```{r}
@@ -83,7 +85,7 @@ $$
 
 **Random effects (LCRE).** A person-level random effect $u_i \sim N(0, 1)$,
 shared by the five tests, makes them depend on each other beyond the
-infection status (Qu et al., 1996):
+infection status [@qu1996random]:
 
 $$
 P(y_{ij} = 1 \mid D_i = d, u_i) = \Phi(\beta_{jd} + \sigma_d u_i),
@@ -104,7 +106,7 @@ $$
 some uninfected people negative on every test, with probabilities $\eta_1$
 and $\eta_0$. Everyone else follows the conditionally independent model, with
 probabilities $w_{j1}$ of a positive result if infected and $w_{j0}$ of a
-negative one if not (Albert & Dodd, 2004):
+negative one if not [@albert2004cautionary]:
 
 $$
 p(y_i) = \tau \Bigl\{\eta_1 [y_i = 11111] + (1 - \eta_1) \prod_j
@@ -118,7 +120,7 @@ $\text{Sp}_j = \eta_0 + (1 - \eta_0) w_{j0}$.
 
 ## Priors and parameters
 
-All the probabilities get uniform priors, as in Koukounari et al. (2021): the
+All the probabilities get uniform priors, as in @koukounari2021latent: the
 prevalence, the sensitivities and specificities, and the finite mixture's
 $\eta$s and $w$s. They go on the logit scale, where a uniform prior on a
 probability is a standard logistic density on its logit, `dlogis()`.
@@ -322,7 +324,7 @@ draws <- lapply(names(fits), function(m) {
 names(draws) <- names(fits)
 ```
 
-Next to the posterior means of Koukounari et al. (2021, Table 1):
+Next to the posterior means of @koukounari2021latent [Table 1]:
 
 ```{r}
 #| label: compare
@@ -405,8 +407,8 @@ round(logml - max(logml), 2)
 ```
 
 The conditionally independent and random effects models are 0.15 nats
-apart, so the data cannot tell them apart, as Koukounari et al. (2021) found
-with goodness-of-fit tests and Albert and Dodd (2004) warned. The finite
+apart, so the data cannot tell them apart, as @koukounari2021latent found
+with goodness-of-fit tests and @albert2004cautionary warned. The finite
 mixture trails by 2.5 nats, a Bayes factor of about 13. Yet the first two
 disagree on the sensitivities.
 That is the case for collecting a gold standard on some of the people: a
@@ -416,23 +418,5 @@ pins the sensitivities down whatever the dependence between the tests.
 
 ## References
 
-Albert, P. S., & Dodd, L. E. (2004). A cautionary note on the robustness of
-latent class models for estimating diagnostic error without a gold standard.
-*Biometrics*, *60*(2), 427–435.
-<https://doi.org/10.1111/j.0006-341X.2004.00187.x>
-
-Koukounari, A., Jamil, H., Erosheva, E., Shiff, C., & Moustaki, I. (2021).
-Latent class analysis: Insights about design and analysis of schistosomiasis
-diagnostic studies. *PLOS Neglected Tropical Diseases*, *15*(2), Article
-e0009042. <https://doi.org/10.1371/journal.pntd.0009042>
-
-Koukounari, A., Webster, J. P., Donnelly, C. A., Bray, B. C., Naples, J.,
-Bosompem, K., & Shiff, C. (2009). Sensitivities and specificities of
-diagnostic tests and infection prevalence of *Schistosoma haematobium*
-estimated from data on adults in villages northwest of Accra, Ghana. *The
-American Journal of Tropical Medicine and Hygiene*, *80*(3), 435–441.
-<https://doi.org/10.4269/ajtmh.2009.80.435>
-
-Qu, Y., Tan, M., & Kutner, M. H. (1996). Random effects models in latent
-class analysis for evaluating accuracy of diagnostic tests. *Biometrics*,
-*52*(3), 797–810. <https://doi.org/10.2307/2533043>
+::: {#refs}
+:::

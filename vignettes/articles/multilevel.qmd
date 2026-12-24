@@ -3,6 +3,8 @@ title: "Multilevel models"
 description: >
   A linear mixed model with the random effects integrated out and drawn back
   afterwards, checked against brms.
+bibliography: ../refs.bib
+csl: ../apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -33,7 +35,7 @@ linear mixed model the integral is in closed form.
 
 This article fits a model with correlated random intercepts and slopes, draws
 the random effects from the fit afterwards, and compares both with
-[brms](https://paulbuerkner.com/brms/) (Bürkner, 2017), which samples the full
+[brms](https://paulbuerkner.com/brms/) [@burkner2017brms], which samples the full
 model, random effects included, with Stan.
 
 ```{r}
@@ -44,7 +46,7 @@ data(sleepstudy, package = "lme4")
 
 ## The model
 
-The `sleepstudy` data (Belenky et al., 2003; Bates et al., 2015) record the
+The `sleepstudy` data [@belenky2003patterns; @bates2015fitting] record the
 reaction times $y_{ij}$ of 18 subjects over 10 days of sleep deprivation. Each
 subject $j$ has their own intercept and slope:
 
@@ -328,16 +330,5 @@ components, and says so when they do not.
 
 ## References
 
-Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting linear
-mixed-effects models using lme4. *Journal of Statistical Software*, *67*(1),
-1–48. <https://doi.org/10.18637/jss.v067.i01>
-
-Belenky, G., Wesensten, N. J., Thorne, D. R., Thomas, M. L., Sing, H. C.,
-Redmond, D. P., Russo, M. B., & Balkin, T. J. (2003). Patterns of performance
-degradation and restoration during sleep restriction and subsequent recovery:
-A sleep dose-response study. *Journal of Sleep Research*, *12*(1), 1–12.
-<https://doi.org/10.1046/j.1365-2869.2003.00337.x>
-
-Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using
-Stan. *Journal of Statistical Software*, *80*(1), 1–28.
-<https://doi.org/10.18637/jss.v080.i01>
+::: {#refs}
+:::
