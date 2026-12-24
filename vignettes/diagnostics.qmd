@@ -83,6 +83,7 @@ tripped check is a prompt to look again, and silence is not a certificate of
 accuracy. In the simulations of @jamil2026approximate [Section 4.4], the VB
 shift and NMAD track the loss of accuracy, and the paper reports a calibration of
 the expected error against them in its Supplementary Material.
+
 ## A healthy fit
 
 Poisson counts with a Gamma(2, 1) prior on the rate, on the log scale:
