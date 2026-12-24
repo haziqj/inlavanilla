@@ -47,7 +47,7 @@ Suggests:
     testthat (>= 3.1.7)
 VignetteBuilder:
     quarto
-Config/Needs/website: haziqj/INLAvaan, edmdata, lavaan, lme4, Rcpp, RcppEigen, RTMB
+Config/Needs/website: haziqj/INLAvaan, edmdata, ggplot2, lavaan, lme4, Rcpp, RcppEigen, RTMB
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

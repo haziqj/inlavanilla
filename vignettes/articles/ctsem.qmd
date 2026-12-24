@@ -1,7 +1,9 @@
 ---
-title: "CTSEM"
-description: >
-  Efficient Bayesian inference for random-intercept continuous-time cross-lagged models using an exact marginal likelihood.
+title: "Continuous-time structural equation models"
+author:
+  - name: Junhwan Lee
+  - name: Haziq Jamil
+    role: Editor
 knitr:
   opts_chunk:
     collapse: true
@@ -26,10 +28,12 @@ options(
 
 Continuous-time structural equation models (CTSEM) describe the dynamics of latent processes in continuous time and link them to observations. For example, stress levels cannot be directly observed but can be inferred from questionnaire responses measuring how anxious an individual feels. In practice, such observations, whether collected through questionnaires or wearable devices, are often irregularly spaced in time, making CTSEMs particularly suitable for modeling these data. However, as the number of individuals and observations per individual increase, the computational cost of Bayesian inference can become substantial. To address this computational challenge, this article presents an efficient approach to likelihood evaluation by exploiting the Gaussian Markov structure of the latent processes, enabling fast Bayesian inference with INLA.
 
-## 1. Model
+## Model
+
 Consider a random-intercept continuous-time cross-lagged model with two items and two latent processes. The cross-lagged structure allows the two latent processes to influence each other over time, while the random intercepts account for individual differences in responses. For example, anxiety and feelings of being overwhelmed may influence each other over time. Moreover, even at the same latent level of anxiety, some individuals may consistently report higher levels of anxiety than others. The random-intercept captures such individual-specific differences. Note that the code provided here is only applicable to models with two observed items and a 2-dimensional latent state.
 
-### 1.1. Observation model
+### Observation model
+
 For individual $s$ at time $t$, the observation model is given by
 $$
 \vec{y}_s(t) = \vec{\nu} + \vec{u}_s + \vec{\eta}_s(t) + \vec{\epsilon}_s(t),
@@ -44,11 +48,12 @@ where
 * $\vec{\epsilon}_s(t) \sim \mathcal{N}_2(\vec{0}, R)$
   is the measurement error.
 
-### 1.2. Latent model
+### Latent model
+
 Assume that the latent states follow a bivariate Ornstein-Uhlenbeck (OU) process given by
 
 $$
-d\vec{\eta}_s(t) = A\vec{\eta}_s(t)dt + Gd {W}_s(t),
+d\vec{\eta}_s(t) = A\vec{\eta}_s(t)\,dt + G\,d\vec{W}_s(t),
 $$
 
 where 
@@ -67,9 +72,10 @@ G =
 \end{pmatrix}.
 $$
 
-The matrices $A$ and $G$ represent the drift and diffusion coefficients of the latent process, respectively. Here, $\sigma_1$ and $\sigma_2$ are the diffusion standard deviations, and $\rho_G$ is the diffusion correlation.
+The matrices $A$ and $G$ represent the drift and diffusion coefficients of the latent process, respectively, and $\vec{W}_s(t)$ is a standard bivariate Wiener process. Here, $\sigma_1$ and $\sigma_2$ are the diffusion standard deviations, and $\rho_G$ is the diffusion correlation. Each individual's process starts from its stationary distribution, which is the option `stationary = TRUE` in `ctsem`.
 
-## 2. Prior and initialization
+## Prior and initialization
+
 Following the prior specification in the `ctsem` package, standard normal priors are assigned to all raw parameters, with an additional penalty for extreme correlations. All raw parameters are initialized to zero. The transformations from the raw parameters to the model parameters are given below, where $s(x)=\log(1+e^x)$.
 
 | Raw parameter | Model parameter | Transformation |
@@ -85,9 +91,9 @@ Following the prior specification in the `ctsem` package, standard normal priors
 | $\theta_9$ (`sd2`) | Measurement SD $\tau_2$ | $10^{-10}+5s(2\theta_9)$ |
 | $\theta_{10}$ (`nu1`) | Intercept $\nu_1$ | $10\theta_{10}$ |
 | $\theta_{11}$ (`nu2`) | Intercept $\nu_2$ | $10\theta_{11}$ |
-| $\theta_{12}$ (`u11`) | Random intercept SD $\omega_1$ | $10^{-10}+5s(2\theta_{12})$ |
+| $\theta_{12}$ (`u11`) | Random intercept SD $\omega_1$ | $10^{-9}+10s(2\theta_{12}-1)$ |
 | $\theta_{13}$ (`u21`) | Random intercept correlation $\rho_\Phi$ | $\tanh(\theta_{13})$ |
-| $\theta_{14}$ (`u22`) | Random intercept SD $\omega_2$ | $10^{-10}+5s(2\theta_{14})$ |
+| $\theta_{14}$ (`u22`) | Random intercept SD $\omega_2$ | $10^{-9}+10s(2\theta_{14}-1)$ |
 
 ```{r}
 #| label: prior
@@ -116,7 +122,7 @@ ctsem_drift <- function(theta) {
 ctsem_likelihood_parameters <- function(theta) {
   c <- RTMB::ADoverload("c")
   diffusion_sd <- 1e-10 + 10 * RTMB::logspace_add(0, 2 * theta[c(5, 7)])
-  intercept_sd <- 1e-10 + 5 * RTMB::logspace_add(0, 2 * theta[c(12, 14)])
+  intercept_sd <- 1e-9 + 10 * RTMB::logspace_add(0, 2 * theta[c(12, 14)] - 1)
   measurement_sd <- 1e-10 + 5 * RTMB::logspace_add(0, 2 * theta[8:9])
   diffusion_rho <- tanh(theta[6])
   diffusion_sech <- exp(log(2) - RTMB::logspace_add(theta[6], -theta[6]))
@@ -130,7 +136,8 @@ ctsem_likelihood_parameters <- function(theta) {
 }
 ```
 
-## 3. Data preparation
+## Data preparation
+
 The data must satisfy the following requirements:
 
 * No missing values.
@@ -144,18 +151,21 @@ The data must satisfy the following requirements:
 
 The simulated dataset `ctstantestdat` provided by the `ctsem` package is used in this article. In this case, only rows containing missing values are removed, as all other requirements are already satisfied.
 
-```{r, warning = FALSE, message = FALSE}
+```{r}
 #| label: data
-library(ctsem)
-data <- as.data.frame(ctsem::ctstantestdat[, c("id", "time", "Y1", "Y2")])
-data <- na.omit(data)
+# Saved from ctsem, so that this page does not need the package:
+# data <- as.data.frame(ctsem::ctstantestdat[, c("id", "time", "Y1", "Y2")])
+# data <- na.omit(data)
+load("ctsem-data.RData")
 print(head(data))
 ```
 
-## 4. Likelihood
+## Likelihood
+
 With the data prepared and the priors specified, define the log-likelihood function.
 
-### 4.1. Helper functions
+### Helper functions
+
 First, define the following helper functions required for log-likelihood evaluation:
 
 * `logdet_pd`: Computes the log-determinant of a $2\times 2$ matrix.
@@ -196,7 +206,8 @@ stationary_covariance <- function(A, G) {
 }
 ```
 
-### 4.2. Log-likelihood
+### Log-likelihood
+
 By integrating out the latent states and random-intercept, the subject-specific likelihood is given by the following Gaussian density:
 $$
 \vec{y}_s \mid \theta \sim \mathcal{N}_{2T}
@@ -208,84 +219,83 @@ Q_s^{-1}
 \right),
 $$
 
-where $Q_s$ is the block-tridiagonal precision matrix of the latent process. The subject-specific log-likelihood is evaluated by `loglik_sub` and summed over all subjects within `loglik_data`. Given the data, `loglik_data` returns the overall log-likelihood function, `loglik`, which can be evaluated at any valid parameter vector.
+where $Q_s$ is the block-tridiagonal precision matrix of the latent process. The subject-specific log-likelihood is evaluated by `loglik_sub` and summed over all subjects within `loglik`, which takes the parameter vector and the data.
 
 ```{r}
 #| label: likelihood
-loglik_data <- function(data) {
+loglik <- function(theta, data) {
   subjects <- lapply(split(data, data$id), function(d) {
     list(y = as.matrix(d[, c("Y1", "Y2")]), time = d$time)
   })
 
-  function(theta) {
-    pars <- ctsem_likelihood_parameters(theta)
-    nu <- pars$nu
-    A <- pars$A
-    P <- stationary_covariance(A, pars$G)
-    P_inv <- RTMB::solve(P)
-    Phi_inv <- RTMB::solve(pars$Phi)
-    R_inv <- RTMB::solve(pars$R)
-    logdet_P <- logdet_pd(P)
-    logdet_Phi <- logdet_pd(pars$Phi)
-    logdet_R <- logdet_pd(pars$R)
+  pars <- ctsem_likelihood_parameters(theta)
+  nu <- pars$nu
+  A <- pars$A
+  P <- stationary_covariance(A, pars$G)
+  P_inv <- RTMB::solve(P)
+  Phi_inv <- RTMB::solve(pars$Phi)
+  R_inv <- RTMB::solve(pars$R)
+  logdet_P <- logdet_pd(P)
+  logdet_Phi <- logdet_pd(pars$Phi)
+  logdet_R <- logdet_pd(pars$R)
 
-    loglik_sub <- function(subject) {
-      y <- subject$y
-      time <- subject$time
-      T <- nrow(y)
-      residual <- cbind(y[, 1] - nu[1], y[, 2] - nu[2])
+  loglik_sub <- function(subject) {
+    y <- subject$y
+    time <- subject$time
+    T <- nrow(y)
+    residual <- cbind(y[, 1] - nu[1], y[, 2] - nu[2])
 
-      diagonal <- rep(list(R_inv), T)
-      diagonal[[1]] <- diagonal[[1]] + P_inv
-      lower <- vector("list", T - 1)
-      logdet_Q <- -logdet_P
-      for (j in 2:T) {
-        F <- as.matrix(Matrix::expm(A * (time[j] - time[j - 1])))
-        V <- P - F %*% P %*% t(F)
-        V <- (V + t(V)) / 2
-        V_inv <- RTMB::solve(V)
-        V_inv_F <- V_inv %*% F
+    diagonal <- rep(list(R_inv), T)
+    diagonal[[1]] <- diagonal[[1]] + P_inv
+    lower <- vector("list", T - 1)
+    logdet_Q <- -logdet_P
+    for (j in 2:T) {
+      F <- as.matrix(Matrix::expm(A * (time[j] - time[j - 1])))
+      V <- P - F %*% P %*% t(F)
+      V <- (V + t(V)) / 2
+      V_inv <- RTMB::solve(V)
+      V_inv_F <- V_inv %*% F
 
-        diagonal[[j - 1]] <- diagonal[[j - 1]] + crossprod(F, V_inv_F)
-        diagonal[[j]] <- diagonal[[j]] + V_inv
-        lower[[j - 1]] <- -V_inv_F
-        logdet_Q <- logdet_Q - logdet_pd(V)
-      }
-
-      h <- lapply(seq_len(T), function(j) R_inv %*% residual[j, ])
-      rhs <- lapply(h, function(h_j) cbind(h_j, R_inv))
-      factor <- blocktriLDL(diagonal, lower, rhs)
-      S <- factor$quadratic
-
-      C <- Phi_inv + T * R_inv - S[2:3, 2:3, drop = FALSE]
-      C <- (C + t(C)) / 2
-      b <- Reduce(`+`, h) - S[2:3, 1, drop = FALSE]
-
-      logdet_Sigma <- T * logdet_R - logdet_Q + factor$logdet + logdet_Phi + logdet_pd(C)
-      quadratic <- Reduce(`+`, lapply(seq_len(T), function(j) {
-        sum(residual[j, ] * h[[j]])
-        })) - S[1, 1] - drop(crossprod(b, RTMB::solve(C, b)))
-
-      -T * log(2 * pi) - 0.5 * (logdet_Sigma + quadratic)
+      diagonal[[j - 1]] <- diagonal[[j - 1]] + crossprod(F, V_inv_F)
+      diagonal[[j]] <- diagonal[[j]] + V_inv
+      lower[[j - 1]] <- -V_inv_F
+      logdet_Q <- logdet_Q - logdet_pd(V)
     }
 
-    Reduce(`+`, lapply(subjects, loglik_sub), init = 0)
+    h <- lapply(seq_len(T), function(j) R_inv %*% residual[j, ])
+    rhs <- lapply(h, function(h_j) cbind(h_j, R_inv))
+    factor <- blocktriLDL(diagonal, lower, rhs)
+    S <- factor$quadratic
+
+    C <- Phi_inv + T * R_inv - S[2:3, 2:3, drop = FALSE]
+    C <- (C + t(C)) / 2
+    b <- Reduce(`+`, h) - S[2:3, 1, drop = FALSE]
+
+    logdet_Sigma <- T * logdet_R - logdet_Q + factor$logdet + logdet_Phi + logdet_pd(C)
+    quadratic <- Reduce(`+`, lapply(seq_len(T), function(j) {
+      sum(residual[j, ] * h[[j]])
+      })) - S[1, 1] - drop(crossprod(b, RTMB::solve(C, b)))
+
+    -T * log(2 * pi) - 0.5 * (logdet_Sigma + quadratic)
   }
+
+  Reduce(`+`, lapply(subjects, loglik_sub), init = 0)
 }
 
-loglik <- loglik_data(data)
-print(loglik(init))
+print(loglik(init, data))
 ```
 
-For instance, evaluating `loglik` at the initial values yields a log-likelihood of `r sprintf("%.3f", loglik(init))`.
+For instance, evaluating `loglik` at the initial values yields a log-likelihood of `r sprintf("%.3f", loglik(init, data))`.
 
-## 5. Log-posterior
-The log-posterior is obatined by adding the log-likelihood and the log-prior. The function `is_stable` checks whether the drift matrix is Hurwitz stable. `stable_logpost` evaluates the log-posterior if the drift matrix is stable, and returns $-\infty$ otherwise. 
+## Log-posterior
+
+The log-posterior is obtained by adding the log-likelihood and the log-prior. The function `is_stable` checks whether the drift matrix is Hurwitz stable. `stable_logpost` evaluates the log-posterior if the drift matrix is stable, and returns $-\infty$ otherwise. `stable_gradient` does the same for the gradient, returning `NaN`, so that `inla_vanilla()` can tell that the point is outside the stable region.
+
 ```{r}
 #| label: posterior
 # Log-posterior
 logpost <- function(theta) {
-  loglik(theta) + logprior(theta)
+  loglik(theta, data) + logprior(theta)
 }
 
 # Checking Hurwitz stability of A
@@ -294,37 +304,141 @@ is_stable <- function(theta) {
 }
 stopifnot("Initial drift must be Hurwitz stable" = is_stable(init))
 
-# Set-up time
-timing_setup <- system.time({
-  logpost_ad <- RTMB::MakeTape(logpost, unname(init))
-  gradient <- logpost_ad$jacfun()
-  hessian <- gradient$jacfun()
-})
+# Automatic differentiation with RTMB
+logpost_ad <- RTMB::MakeTape(logpost, unname(init))
+gradient <- logpost_ad$jacfun()
+hessian <- gradient$jacfun()
 
 # Output log-posterior only if A is Hurwitz stable
 stable_logpost <- function(theta) {
   if (is_stable(theta)) logpost_ad(theta) else -Inf
 }
+
+# Its gradient, not finite where the log-posterior is -Inf
+stable_gradient <- function(theta) {
+  if (is_stable(theta)) gradient(theta) else rep(NaN, length(theta))
+}
 ```
 
-`timing_setup` records the time required to set up automatic differentiation using RTMB. 
+Setting up the derivatives with RTMB takes only a fraction of a second.
 
-## 6. Estimation with inlavanilla
-Given the log-posterior function, `inla_vanilla` function from the `inlavanilla` package is used to estimate the 14 model parameters on the raw scale.
+## Estimation with inlavanilla
+
+Given the log-posterior function, the `inla_vanilla()` function from the `inlavanilla` package is used to estimate the 14 model parameters on the raw scale.
 
 ```{r}
 #| label: estimation
 library(inlavanilla)
-timing_fit <- system.time({
-  fit <- inlavanilla::inla_vanilla(
-    stable_logpost, init, grad = gradient, hess = hessian, vb_correction = TRUE
-  )
-})
+fit <- inla_vanilla(
+  logpost = stable_logpost, 
+  init = init, 
+  grad = stable_gradient,
+  hess = hessian
+)
 
-print(fit$summary)
-
-cat(sprintf("RTMB setup: %.3f seconds\n", timing_setup[["elapsed"]]))
-cat(sprintf("INLA fit: %.3f seconds\n", timing_fit[["elapsed"]]))
+print(fit)
 ```
 
-The RTMB setup took `r sprintf("%.3f", timing_setup[["elapsed"]])` seconds, and INLA estimation took `r sprintf("%.3f", timing_fit[["elapsed"]])` seconds.
+### Diagnostics
+
+The last line of the output says that `summary()` flags two checks. Both compare values that `inla_vanilla()` stores for each parameter:
+
+```{r}
+#| label: diagnostics
+checks <- fit$diagnostics$marginals[, c("ridge_bend", "mean_gap")]
+signif(checks, 2)
+```
+
+* **Ridge bend** (flagged above 0.25). Each marginal is found by scanning the log-posterior along a straight line through the mode. If the region of high posterior density is curved, the line leaves it, and the marginal comes out too narrow. The ridge bend is the log-density that the line misses two standard deviations from the mode. It is flagged for `r sum(checks$ridge_bend > 0.25)` of the 14 parameters, so their standard deviations may be more than 10% too small.
+* **Mean gap** (flagged above 0.1 in absolute value). `inla_vanilla()` estimates each posterior mean in two ways, from the fitted marginal and from the VB correction. The mean gap is the difference between the two, in standard deviations. A large gap is a sign that the posterior is far from Gaussian, and either mean may be off. It is flagged for `r knitr::combine_words(sprintf("\x60%s\x60", rownames(checks)[abs(checks$mean_gap) > 0.1]))`.
+
+These checks are about the shape of the posterior, not about the optimisation, which converged. The data are 30 individuals with about 10 observations each, which is not much for 14 parameters. The measurement error (`sd1` and `sd2`) and random-intercept (`u11` and `u22`) standard deviations are the hardest to pin down. As a raw parameter of this kind decreases, its standard deviation approaches zero and the likelihood levels off, which leaves a long left tail that only the prior ends. The article on [diagnostics](diagnostics.html) explains all the checks.
+
+### Comparison with MCMC
+
+To see what the default fit misses, the same model was sampled with the NUTS sampler of `ctsem`, on its Julia engine, with the same priors and the same stationary start:
+
+```{r}
+#| label: ctsem
+#| eval: false
+model <- ctModel(
+  type = "ct",
+  manifestNames = c("Y1", "Y2"),
+  latentNames = c("eta1", "eta2"),
+  LAMBDA = diag(2),
+  DRIFT = matrix(c("A11", "A12", "A21", "A22"), 2, byrow = TRUE),
+  DIFFUSION = matrix(c("g11", 0, "g21", "g22"), 2, byrow = TRUE),
+  MANIFESTVAR = matrix(c("sd1", 0, 0, "sd2"), 2),
+  MANIFESTMEANS = matrix(c("nu1", "nu2"), 2),
+  T0MEANS = matrix(0, 2),
+  CINT = matrix(0, 2)
+)
+fit_ctsem <- ctFit(
+  data, model, stationary = TRUE, priors = TRUE, sample = TRUE
+)
+```
+
+The posterior is the same one: at the points checked, the log-posterior of `ctsem` and `logpost` above agree to at least four decimal places. The sampling was done ahead of time (`lab/ctsem-article.R` in the package source), with longer chains than the default. So was a second fit with `inla_vanilla(..., marginal_scan = "laplace")`, which finds the best values of the other parameters again at every point of the scan, and so follows the curved ridge instead of a straight line.
+
+```{r}
+#| label: reference
+load("ctsem-mcmc.RData")
+```
+
+The `r format(ref$draws, big.mark = ",")` draws of `ctsem` have a largest $\hat{R}$ of `r sprintf("%.3f", ref$rhat)`, a smallest effective sample size of `r format(round(ref$ess), big.mark = ",")` and `r if (ref$divergences == 0) "no" else ref$divergences` divergences. In the plot, the grey areas are the MCMC posteriors, and the coloured lines are the two approximations: the default linear scan and the Laplace scan.
+
+```{r}
+#| label: densities
+#| fig.height: 6.5
+library(ggplot2)
+
+draws <- as.data.frame(sampling(fit, nsamp = 1e5))
+curves <- function(dens, method) {
+  do.call(rbind, lapply(names(init), function(p) {
+    # Leave out the far tails, to keep the bulk of each posterior visible
+    margin <- c(-1.5, 0.5) * ref$summary[p, "sd"]
+    keep <- findInterval(dens[[p]]$x, range(draws[[p]]) + margin) == 1
+    data.frame(
+      parameter = factor(p, names(init)), method = method,
+      x = dens[[p]]$x[keep], y = dens[[p]]$y[keep]
+    )
+  }))
+}
+mcmc <- curves(ref$density, "MCMC (ctsem)")
+approx <- rbind(
+  curves(lapply(draws, density, n = 512), "Linear scan (default)"),
+  curves(ref$laplace$density, "Laplace scan")
+)
+approx$method <- factor(approx$method, unique(approx$method))
+
+ggplot(mapping = aes(x, y)) +
+  geom_area(aes(fill = method), mcmc, alpha = 0.7) +
+  geom_line(aes(colour = method), approx, linewidth = 0.7) +
+  facet_wrap(~parameter, scales = "free", ncol = 4) +
+  scale_x_continuous(n.breaks = 4) +
+  scale_fill_manual(values = "grey60") +
+  scale_colour_manual(values = c("#B5772E", "#00969B")) +
+  labs(x = NULL, y = NULL, fill = NULL, colour = NULL) +
+  theme_minimal() +
+  guides(fill = guide_legend(order = 1), colour = guide_legend(order = 2)) +
+  theme(
+    legend.position = "top", axis.text.y = element_blank(),
+    panel.spacing.x = unit(1.2, "lines")
+  )
+```
+
+The linear scan finds the peak of every posterior, but it is too narrow wherever the ridge is curved. It misses much of the right tail of `A11` and of the left tails of `sd2`, `u11` and `u22`. The table gives the standard deviation from each scan divided by that from MCMC, for the five parameters where the linear scan is furthest off. A value of 0.5 means half the standard deviation it should be.
+
+```{r}
+#| label: sd-ratio
+sd_ratio <- cbind(
+  linear = fit$summary[, "SD"],
+  laplace = ref$laplace$summary$sd
+) / ref$summary$sd
+worst <- c("A11", "sd1", "sd2", "u11", "u22")
+round(t(sd_ratio[worst, ]), 2)
+```
+
+The Laplace scan recovers most of what is missing. The two fits share the same mode, the same Hessian and the same skew-normal family, and differ only in the path of the scan. So the loss comes from the straight line, a shortcut that makes the default fast, and not from the Laplace approximation itself. What remains is in the far tails of `sd1`, `sd2` and `u22`, which reach beyond the four standard deviations that either scan covers.
+
+The Laplace scan has a price. It took about `r signif(ref$laplace$seconds, 2)` seconds here, compared with a second or two for the linear scan and `r round(ref$seconds)` seconds for the draws of `ctsem`. The ridge bend tells when the difference matters. It flagged `A11`, `sd2`, `u11` and `u22` without any MCMC, and missed only `sd1` among the five, whose thin tail lies outside the scan. When it is flagged, the intervals of the default fit are likely to be too short, and `marginal_scan = "laplace"` or MCMC should be used to report them.
