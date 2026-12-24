@@ -1,9 +1,6 @@
 ---
 title: "Continuous-time structural equation models"
-author:
-  - name: Junhwan Lee
-  - name: Haziq Jamil
-    role: Editor
+author: "Junhwan Lee (edited by Haziq Jamil)"
 bibliography: refs.bib
 csl: apa.csl
 knitr:
