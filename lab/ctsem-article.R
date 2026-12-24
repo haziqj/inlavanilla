@@ -36,7 +36,7 @@ save(data, file = data_file, compress = "xz")
 code <- tempfile(fileext = ".R")
 knitr::purl(article, code, documentation = 1, quiet = TRUE)
 lines <- readLines(code)
-lines <- lines[seq_len(grep("label: diagnostics", lines)[1] - 1)]
+lines <- lines[seq_len(grep("label: laplace", lines)[1] - 1)]
 exprs <- parse(text = lines)
 is_load <- vapply(exprs, function(e) identical(e[[1]], quote(load)), NA)
 eval(exprs[!is_load], globalenv())

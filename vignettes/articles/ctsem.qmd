@@ -341,22 +341,39 @@ print(fit)
 
 ### Diagnostics
 
-The last line of the output says that `summary()` flags two checks. Both compare values that `inla_vanilla()` stores for each parameter:
+The last line of the output says that two checks are flagged. The *ridge bend* is flagged for `r sum(fit$diagnostics$marginals$ridge_bend > 0.25)` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(abs(fit$diagnostics$marginals$mean_gap) > 0.1)`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
+
+There are three ways to improve the fit:
+
+1. **Use stronger priors.** With 30 individuals, the data say little about some of the standard deviations, and only the prior ends their long tails. A stronger prior shortens them, but it also changes the model.
+2. **Use the Laplace scan.** It optimises the other parameters again at every point of the scan, so it follows the curve, at a higher cost.
+3. **Change the parameterisation.** The approximation works best when the log-posterior is close to quadratic in the parameters that `logpost` takes.
+
+Here we keep the priors and the parameterisation of `ctsem`, and try the second:
 
 ```{r}
-#| label: diagnostics
-checks <- fit$diagnostics$marginals[, c("ridge_bend", "mean_gap")]
-signif(checks, 2)
+#| label: laplace
+#| eval: false
+fit_laplace <- inla_vanilla(
+  logpost = stable_logpost,
+  init = init,
+  grad = stable_gradient,
+  hess = hessian,
+  marginal_scan = "laplace"
+)
 ```
 
-* **Ridge bend** (flagged above 0.25). Each marginal is found by scanning the log-posterior along a straight line through the mode. If the region of high posterior density is curved, the line leaves it, and the marginal comes out too narrow. The ridge bend is the log-density that the line misses two standard deviations from the mode. It is flagged for `r sum(checks$ridge_bend > 0.25)` of the 14 parameters, so their standard deviations may be more than 10% too small.
-* **Mean gap** (flagged above 0.1 in absolute value). `inla_vanilla()` estimates each posterior mean in two ways, from the fitted marginal and from the VB correction. The mean gap is the difference between the two, in standard deviations. A large gap is a sign that the posterior is far from Gaussian, and either mean may be off. It is flagged for `r knitr::combine_words(sprintf("\x60%s\x60", rownames(checks)[abs(checks$mean_gap) > 0.1]))`.
+```{r}
+#| label: laplace-seconds
+#| include: false
+load("ctsem-mcmc.RData")
+```
 
-These checks are about the shape of the posterior, not about the optimisation, which converged. The data are 30 individuals with about 10 observations each, which is not much for 14 parameters. The measurement error (`sd1` and `sd2`) and random-intercept (`u11` and `u22`) standard deviations are the hardest to pin down. As a raw parameter of this kind decreases, its standard deviation approaches zero and the likelihood levels off, which leaves a long left tail that only the prior ends. The article on [diagnostics](diagnostics.html) explains all the checks.
+This took about `r signif(ref$laplace$seconds, 2)` seconds, compared with a second or two for the default fit, so it was run ahead of time, as were the MCMC draws below (`lab/ctsem-article.R` in the package source).
 
 ### Comparison with MCMC
 
-To see what the default fit misses, the same model was sampled with the NUTS sampler of `ctsem`, on its Julia engine, with the same priors and the same stationary start:
+What does the fast default miss? We sampled the same posterior with the NUTS sampler of `ctsem`:
 
 ```{r}
 #| label: ctsem
@@ -378,18 +395,18 @@ fit_ctsem <- ctFit(
 )
 ```
 
-The posterior is the same one: at the points checked, the log-posterior of `ctsem` and `logpost` above agree to at least four decimal places. The sampling was done ahead of time (`lab/ctsem-article.R` in the package source), with longer chains than the default. So was a second fit with `inla_vanilla(..., marginal_scan = "laplace")`, which finds the best values of the other parameters again at every point of the scan, and so follows the curved ridge instead of a straight line.
-
 ```{r}
 #| label: reference
 load("ctsem-mcmc.RData")
 ```
 
-The `r format(ref$draws, big.mark = ",")` draws of `ctsem` have a largest $\hat{R}$ of `r sprintf("%.3f", ref$rhat)`, a smallest effective sample size of `r format(round(ref$ess), big.mark = ",")` and `r if (ref$divergences == 0) "no" else ref$divergences` divergences. In the plot, the grey areas are the MCMC posteriors, and the coloured lines are the two approximations: the default linear scan and the Laplace scan.
+In the plot, the grey areas are the MCMC posteriors, and the lines are the two approximations.
 
 ```{r}
 #| label: densities
 #| fig.height: 6.5
+#| code-fold: true
+#| code-summary: "Code for the plot"
 library(ggplot2)
 
 draws <- as.data.frame(sampling(fit, nsamp = 1e5))
@@ -427,7 +444,7 @@ ggplot(mapping = aes(x, y)) +
   )
 ```
 
-The linear scan finds the peak of every posterior, but it is too narrow wherever the ridge is curved. It misses much of the right tail of `A11` and of the left tails of `sd2`, `u11` and `u22`. The table gives the standard deviation from each scan divided by that from MCMC, for the five parameters where the linear scan is furthest off. A value of 0.5 means half the standard deviation it should be.
+The linear scan finds the peak of every posterior, but misses part of the tails: the right tail of `A11`, and the left tails of `sd1`, `sd2`, `u11` and `u22`. For these five, the table gives the standard deviation from each scan as a proportion of that from MCMC.
 
 ```{r}
 #| label: sd-ratio
@@ -439,6 +456,4 @@ worst <- c("A11", "sd1", "sd2", "u11", "u22")
 round(t(sd_ratio[worst, ]), 2)
 ```
 
-The Laplace scan recovers most of what is missing. The two fits share the same mode, the same Hessian and the same skew-normal family, and differ only in the path of the scan. So the loss comes from the straight line, a shortcut that makes the default fast, and not from the Laplace approximation itself. What remains is in the far tails of `sd1`, `sd2` and `u22`, which reach beyond the four standard deviations that either scan covers.
-
-The Laplace scan has a price. It took about `r signif(ref$laplace$seconds, 2)` seconds here, compared with a second or two for the linear scan and `r round(ref$seconds)` seconds for the draws of `ctsem`. The ridge bend tells when the difference matters. It flagged `A11`, `sd2`, `u11` and `u22` without any MCMC, and missed only `sd1` among the five, whose thin tail lies outside the scan. When it is flagged, the intervals of the default fit are likely to be too short, and `marginal_scan = "laplace"` or MCMC should be used to report them.
+The default fit understates these standard deviations by `r round(100 * (1 - max(sd_ratio[worst, "linear"])))`% to `r round(100 * (1 - min(sd_ratio[worst, "linear"])))`%, so its intervals are too short. The Laplace scan recovers most of the loss for `A11` and `u11`, and about half of it for `sd2` and `u22`. The ridge bend flagged all of these but `sd1` without any MCMC, so check it before reporting intervals from the default fit.
