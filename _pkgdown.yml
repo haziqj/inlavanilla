@@ -26,6 +26,8 @@ navbar:
         href: articles/binary-cfa.html
       - text: Diagnostic tests without a gold standard
         href: articles/diagnostic-tests.html
+      - text: Continuous-time SEM
+        href: articles/ctsem.html
 
 articles:
 - title: Get started
@@ -38,6 +40,7 @@ articles:
   - articles/correlation
   - articles/binary-cfa
   - articles/diagnostic-tests
+  - articles/ctsem
 - title: Articles
   navbar: ~
   contents:

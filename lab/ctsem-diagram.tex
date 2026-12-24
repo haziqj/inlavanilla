@@ -1,0 +1,78 @@
+% Path diagram of the article "Continuous-time structural equation models"
+% (vignettes/articles/ctsem.qmd), model 1 of the CT-SEM model zoo.
+% From the package root:
+%   pdflatex -output-directory /tmp lab/ctsem-diagram.tex
+%   pdftocairo -svg /tmp/ctsem-diagram.pdf vignettes/articles/ctsem-diagram.svg
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{zooOrange}{HTML}{D9730D}
+\definecolor{zooSoft}{HTML}{6B7280}
+\definecolor{zooGrey}{HTML}{E3E3E3}
+
+\tikzset{
+  zoo/.style={font=\scriptsize,>={Latex[length=1.5mm,width=1.2mm]}},
+  lat/.style={circle,draw,thick,minimum size=6mm,inner sep=0pt,fill=white},
+  obs/.style={rectangle,draw,thick,minimum size=5mm,inner sep=0pt,fill=white},
+  ran/.style={circle,draw,thick,fill=zooGrey,minimum size=6mm,inner sep=0pt},
+  dyn/.style={->,thick,draw=zooOrange},
+  mea/.style={->,semithick},
+  rie/.style={->,semithick,draw=gray!65},
+  lbl/.style={font=\tiny,text=zooSoft},
+}
+
+% Column positions of three occasions with unequal gaps, then dots
+\def\xa{0}\def\xb{2.4}\def\xc{3.9}\def\xd{4.95}
+
+% \zrow{prefix}{y}{label}: one latent process over three occasions
+\newcommand{\zrow}[3]{%
+  \node[lat] (#1a) at (\xa,#2) {#3};
+  \node[lat] (#1b) at (\xb,#2) {#3};
+  \node[lat] (#1c) at (\xc,#2) {#3};
+  \node (#1d) at (\xd,#2) {$\cdots$};
+  \draw[dyn] (#1a) -- (#1b);
+  \draw[dyn] (#1b) -- (#1c);
+  \draw[dyn] (#1c) -- (#1d);}
+
+% \zcross{p}{q}: cross-lagged X between two latent rows
+\newcommand{\zcross}[2]{%
+  \draw[dyn] (#1a) -- (#2b); \draw[dyn] (#2a) -- (#1b);
+  \draw[dyn] (#1b) -- (#2c); \draw[dyn] (#2b) -- (#1c);}
+
+% \zobs{prefix}{latent prefix}{y}{label}: one item per occasion
+\newcommand{\zobs}[4]{%
+  \node[obs] (#1a) at (\xa,#3) {#4}; \draw[mea] (#2a) -- (#1a);
+  \node[obs] (#1b) at (\xb,#3) {#4}; \draw[mea] (#2b) -- (#1b);
+  \node[obs] (#1c) at (\xc,#3) {#4}; \draw[mea] (#2c) -- (#1c);}
+
+% \zfan{node}{(x,y)}{label}{target prefix}: random intercept on all items
+\newcommand{\zfan}[4]{%
+  \node[ran] (#1) at #2 {#3};
+  \draw[rie] (#1) -- (#4a); \draw[rie] (#1) -- (#4b);
+  \draw[rie] (#1) -- (#4c);}
+
+% \ztime{y}: occasion labels and unequal gaps
+\newcommand{\ztime}[1]{%
+  \node[lbl] at (\xa,#1) {$t_1$};
+  \node[lbl] at (\xb,#1) {$t_2$};
+  \node[lbl] at (\xc,#1) {$t_3$};
+  \draw[<->,>={Latex[length=1mm,width=0.8mm]},draw=gray!55,thin]
+    (\xa,#1-0.27) -- node[below=-1.5pt,lbl] {$\Delta_2$} (\xb,#1-0.27);
+  \draw[<->,>={Latex[length=1mm,width=0.8mm]},draw=gray!55,thin]
+    (\xb,#1-0.27) -- node[below=-1.5pt,lbl] {$\Delta_3$} (\xc,#1-0.27);}
+
+\begin{document}
+\begin{tikzpicture}[zoo]
+  \zrow{p}{0.5}{$\eta_1$}
+  \zrow{q}{-0.5}{$\eta_2$}
+  \zcross{p}{q}
+  \zobs{y}{p}{1.35}{$y_1$}
+  \zobs{z}{q}{-1.35}{$y_2$}
+  \zfan{u1}{(1.95,2.25)}{$u_1$}{y}
+  \zfan{u2}{(1.95,-2.25)}{$u_2$}{z}
+  \ztime{-2.95}
+\end{tikzpicture}
+\end{document}
