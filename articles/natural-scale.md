@@ -49,9 +49,9 @@ logpost <- function(theta) {
 }
 fit <- inla_vanilla(logpost, init = c(log_rate = 0), silent = TRUE)
 fit
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.35 · Converged in 7 iterations (18ms)
+#> Log marginal likelihood: -12.35 · Converged in 7 iterations (19ms)
 #> 
 #>          Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 rate  1.875  0.485  1.048  1.834  2.940  1.758
@@ -182,9 +182,9 @@ logpost_bvn <- function(theta) {
 init <- c(mu1 = 5, mu2 = 3, log_sigma1 = 0, log_sigma2 = 0, atanh_rho = 0)
 fit_bvn <- inla_vanilla(logpost_bvn, init, silent = TRUE)
 fit_bvn
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -39.67 · Converged in 33 iterations (47ms)
+#> Log marginal likelihood: -39.67 · Converged in 33 iterations (56ms)
 #> 
 #>             Mean      SD    2.5%     50%   97.5%    Mode
 #> 1 mu1     5.0058  0.0493  4.9091  5.0058  5.1024  5.0058
@@ -276,14 +276,15 @@ draws.
 ## Which scale to use
 
 The three transforms are the usual choices, and they are the ones R-INLA
-makes for its own hyperparameters (Rue et al., 2009). Of the 291
-hyperparameters that R-INLA (version 26.11) keeps on a transformed
-scale, 265 are on one of these: the log for 179 (precisions, shapes,
-ranges), the logit for 41 (probabilities), and for 45 correlations
-\\\log\\(1 + \rho) / (1 - \rho)\\\\, which is twice Fisher’s \\z\\. They
-are good scales for this method for the reason they are good for INLA:
-on them a posterior is usually close to Gaussian, and each skew-normal
-has only the remaining skewness to pick up.
+makes for its own hyperparameters ([Rue et al.,
+2009](#ref-rue2009approximate)). Of the 291 hyperparameters that R-INLA
+(version 26.11) keeps on a transformed scale, 265 are on one of these:
+the log for 179 (precisions, shapes, ranges), the logit for 41
+(probabilities), and for 45 correlations \\\log\\(1 + \rho) / (1 -
+\rho)\\\\, which is twice Fisher’s \\z\\. They are good scales for this
+method for the reason they are good for INLA: on them a posterior is
+usually close to Gaussian, and each skew-normal has only the remaining
+skewness to pick up.
 
 A few points on choosing:
 
@@ -331,9 +332,9 @@ fit_off <- inla_vanilla(
   silent = TRUE
 )
 fit_off
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.35 · Converged in 7 iterations (5ms)
+#> Log marginal likelihood: -12.35 · Converged in 7 iterations (6ms)
 #> 
 #>              Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 log_rate  0.595  0.263  0.047  0.607  1.078  0.631
@@ -363,8 +364,8 @@ yet add its own.
 
 Rue, H., Martino, S., & Chopin, N. (2009). Approximate Bayesian
 inference for latent Gaussian models by using integrated nested Laplace
-approximations. *Journal of the Royal Statistical Society: Series B
-(Statistical Methodology)*, *71*(2), 319–392.
+approximations. *Journal of the Royal Statistical Society Series B:
+Statistical Methodology*, *71*(2), 319–392.
 <https://doi.org/10.1111/j.1467-9868.2008.00700.x>
 
 [^1]: For the log, the mean and SD come in closed form, from the moment

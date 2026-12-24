@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,7 @@
 </tr>
 </tbody>
 </table>
-<p>The method is that of INLAvaan (Jamil &amp; Rue, 2026a, 2026b), with no latent field and nothing specific to a model. Everything that users of inlavanilla see, such as <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code>, its methods and its help pages, is in the other files of <code>R/</code>. The engine is internal code only: it exports nothing, has no roxygen and no S3 methods, and does not name the package it is in.</p>
+<p>The method is that of INLAvaan <span class="citation" data-cites="jamil2026approximate jamil2026implementation">(<a href="#ref-jamil2026approximate" role="doc-biblioref">Jamil &amp; Rue, 2026a</a>, <a href="#ref-jamil2026implementation" role="doc-biblioref">2026b</a>)</span>, with no latent field and nothing specific to a model. Everything that users of inlavanilla see, such as <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code>, its methods and its help pages, is in the other files of <code>R/</code>. The engine is internal code only: it exports nothing, has no roxygen and no S3 methods, and does not name the package it is in.</p>
 <p>Why copy the engine, and not import it? inlavanilla is not on CRAN, and the engine is not exported, so a package on CRAN cannot import it. A copy makes your package self-contained: it runs without inlavanilla, and takes a new release of the engine only when you choose. INLAvaan holds engine files in this way.</p>
 </section><section class="level2"><h2 id="copying-the-engine">Copying the engine<a class="anchor" aria-label="anchor" href="#copying-the-engine"></a>
 </h2>
@@ -469,9 +469,9 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">core</span> <span class="op">&lt;-</span> <span class="fu">vanilla_core</span><span class="op">(</span><span class="va">lp</span>, <span class="va">gr</span>, init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b0 <span class="op">=</span> <span class="fl">0</span>, b1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 8 iterations     [9ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.25σ  [11ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 2 skew-normal posterior marginals     [7ms]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 8 iterations     [11ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.25σ  [13ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 2 skew-normal posterior marginals     [8ms]</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="what-it-returns">What it returns<a class="anchor" aria-label="anchor" href="#what-it-returns"></a>
 </h3>
@@ -491,7 +491,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <span><span class="co">#&gt;  $ restart      : NULL</span></span>
 <span><span class="co">#&gt;  $ diagnostics  :List of 3</span></span>
 <span><span class="co">#&gt;  $ scan         :List of 4</span></span>
-<span><span class="co">#&gt;  $ timing       : Named num [1:6] 0.001 0.011 0.011 0.008 0 ...</span></span>
+<span><span class="co">#&gt;  $ timing       : Named num [1:6] 0.001 0.013 0.015 0.009 0.001 ...</span></span>
 <span><span class="co">#&gt;  $ counts       : Named int [1:3] 65 37 0</span></span>
 <span><span class="co">#&gt;  $ vb_correction: chr "onestep"</span></span>
 <span><span class="co">#&gt;  $ marginals    : chr "skewnorm"</span></span>
@@ -688,7 +688,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <span><span class="fu">diagnostic_problems</span><span class="op">(</span><span class="va">dg</span>, <span class="cn">FALSE</span>, <span class="va">core</span><span class="op">$</span><span class="va">has_grad</span>, <span class="va">poisson_advice</span><span class="op">)</span></span>
 <span><span class="co">#&gt; character(0)</span></span>
 <span><span class="co">#&gt; attr(,"envir")</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x560212389ab8&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;environment: 0x561b096f12b0&gt;</span></span></code></pre></div>
 </div>
 <p>A healthy fit has no problems. When there are some, raise them with <code>warn(c(header, problems), class = ..., .envir = attr(problems, "envir"))</code>, as the example below does. inlavanilla’s own wording is <code>inlavanilla_advice</code> in its file <code>R/diagnostics.R</code>.</p>
 </section><section class="level3"><h3 id="draws-and-the-skew-normal-functions">Draws and the skew-normal functions<a class="anchor" aria-label="anchor" href="#draws-and-the-skew-normal-functions"></a>
@@ -739,7 +739,7 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 </tbody>
 </table></section><section class="level3"><h3 id="loo-and-waic">LOO and WAIC<a class="anchor" aria-label="anchor" href="#loo-and-waic"></a>
 </h3>
-<p><code>taylor_terms()</code> gives the terms of LOO and WAIC by a second-order Taylor expansion of each unit’s log-likelihood around the posterior (Alhyari et al., 2026). Your code supplies, at <code>mean_vb</code> and for each unit, the log-likelihood, the score and the Hessian, by whatever route it has: <code>taylor_terms(l, s, H = NULL, Omega, root = cov_root(Omega))</code>, where <code>s</code> is the matrix of scores with a row per unit, <code>H</code> the array of Hessians, and <code>root</code> any matrix <span class="math inline">\(A\)</span> with <span class="math inline">\(A A^\top = \Omega\)</span>, by default <code>cov_root(Omega)</code>, which gives the same terms whichever root is taken. With derivatives already in whitened coordinates, give <code>Omega = root = diag(m)</code>.</p>
+<p><code>taylor_terms()</code> gives the terms of LOO and WAIC by a second-order Taylor expansion of each unit’s log-likelihood around the posterior <span class="citation" data-cites="alhyari2026deterministic">(<a href="#ref-alhyari2026deterministic" role="doc-biblioref">Alhyari et al., 2026</a>)</span>. Your code supplies, at <code>mean_vb</code> and for each unit, the log-likelihood, the score and the Hessian, by whatever route it has: <code>taylor_terms(l, s, H = NULL, Omega, root = cov_root(Omega))</code>, where <code>s</code> is the matrix of scores with a row per unit, <code>H</code> the array of Hessians, and <code>root</code> any matrix <span class="math inline">\(A\)</span> with <span class="math inline">\(A A^\top = \Omega\)</span>, by default <code>cov_root(Omega)</code>, which gives the same terms whichever root is taken. With derivatives already in whitened coordinates, give <code>Omega = root = diag(m)</code>.</p>
 <p>Then <code>taylor_loo(terms)</code> and <code>taylor_waic(terms)</code> give the estimates. Where a unit has no second-order term (for the LOO, a leverage of 1 or more), each falls back to the first order for every unit by itself: its <code>order</code> is then 1, and <code>first_order</code> lists the units that sent it there.</p>
 <p><code>taylor_trace(terms, what)</code>, with <code>what</code> either <code>"loo"</code> or <code>"waic"</code>, is a cheaper estimate for when only the diagonal of each unit’s Hessian is known. It uses the scores and each unit’s total leverage <span class="math inline">\(k_u = -\operatorname{tr}(\Omega H_u)\)</span> alone, so call <code>taylor_terms()</code> with <code>H = NULL</code> and then set <code>terms$k_sum</code> to <span class="math inline">\(k_u\)</span>: with the derivatives in whitened coordinates, <code>terms$k_sum &lt;- -rowSums(D)</code>, where <code>D</code> holds the diagonal of each unit’s Hessian, a row per unit. Its <code>over</code> lists the units whose leverages add up to 1 or more, for which the estimate may be poor. inlavanilla’s <code><a href="../reference/loo.html">loo()</a></code> takes this route for <code>hessian = "diagonal"</code>.</p>
 <div class="cell">
@@ -857,9 +857,17 @@ MD5: aa682883cae63b63b2f41b94c94f019d</code></pre>
 <p><code><a href="../reference/use_vanilla.html">use_vanilla()</a></code> and <code><a href="../reference/vanilla_status.html">vanilla_status()</a></code> warn when the <code>License</code> of your package does not allow the engine’s. If your package cannot be under the GPL, ask at <a href="https://github.com/haziqj/inlavanilla/issues" class="external-link uri">https://github.com/haziqj/inlavanilla/issues</a>.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Alhyari, M., Jamil, H., Montcho, H., &amp; Rue, H. (2026). <em>Deterministic leave-one-cluster-out cross-validation for multilevel Bayesian structural equation models</em> (arXiv:2609.00670 [stat.ME]). arXiv. <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link uri">https://doi.org/10.48550/arXiv.2609.00670</a></p>
-<p>Jamil, H., &amp; Rue, H. (2026a). Approximate Bayesian inference for structural equation models using integrated nested Laplace approximations. <em>Psychometrika</em>. Advance online publication. <a href="https://doi.org/10.1017/psy.2026.10170" class="external-link uri">https://doi.org/10.1017/psy.2026.10170</a></p>
-<p>Jamil, H., &amp; Rue, H. (2026b). <em>Implementation and workflows for INLA-based approximate Bayesian structural equation modelling</em> (arXiv:2604.00671 [stat.CO]). arXiv. <a href="https://doi.org/10.48550/arXiv.2604.00671" class="external-link uri">https://doi.org/10.48550/arXiv.2604.00671</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-alhyari2026deterministic" class="csl-entry" role="listitem">
+Alhyari, M., Jamil, H., Montcho, H., &amp; Rue, H. (2026). <em>Deterministic leave-one-cluster-out cross-validation for multilevel <span>Bayesian</span> structural equation models</em> (arXiv:2609.00670 [stat.ME]). arXiv. <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link">https://doi.org/10.48550/arXiv.2609.00670</a>
+</div>
+<div id="ref-jamil2026approximate" class="csl-entry" role="listitem">
+Jamil, H., &amp; Rue, H. (2026a). Approximate <span>Bayesian</span> inference for structural equation models using integrated nested <span>Laplace</span> approximations. <em>Psychometrika</em>. Advance online publication. <a href="https://doi.org/10.1017/psy.2026.10170" class="external-link">https://doi.org/10.1017/psy.2026.10170</a>
+</div>
+<div id="ref-jamil2026implementation" class="csl-entry" role="listitem">
+Jamil, H., &amp; Rue, H. (2026b). <em>Implementation and workflows for <span>INLA</span>-based approximate <span>Bayesian</span> structural equation modelling</em> (arXiv:2604.00671 [stat.CO]). arXiv. <a href="https://doi.org/10.48550/arXiv.2604.00671" class="external-link">https://doi.org/10.48550/arXiv.2604.00671</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

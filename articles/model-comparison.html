@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,8 +100,8 @@
 
     <section class="level2"><h2 id="predictive-accuracy-from-one-fit">Predictive accuracy from one fit<a class="anchor" aria-label="anchor" href="#predictive-accuracy-from-one-fit"></a>
 </h2>
-<p>Leave-one-out cross-validation (LOO) asks how well a model predicts each observation when that observation is left out of the fit. Summed over the observations, this is the expected log predictive density, <span class="math inline">\(\mathrm{elpd}_{\mathrm{loo}}\)</span>, and it compares models on the scale of the data, whatever their parameters.</p>
-<p>Refitting once per observation is slow. <code><a href="../reference/loo.html">loo()</a></code> gets the answer from the one fit, with no refits and no posterior draws: it expands each observation’s log-likelihood to second order around the posterior (Alhyari et al., 2026). <code><a href="../reference/loo.html">waic()</a></code> gives the widely applicable information criterion from the same expansion.</p>
+<p>Leave-one-out cross-validation <span class="citation" data-cites="vehtari2017practical">(LOO; <a href="#ref-vehtari2017practical" role="doc-biblioref">Vehtari et al., 2017</a>)</span> asks how well a model predicts each observation when that observation is left out of the fit. Summed over the observations, this is the expected log predictive density, <span class="math inline">\(\mathrm{elpd}_{\mathrm{loo}}\)</span>, and it compares models on the scale of the data, whatever their parameters.</p>
+<p>Refitting once per observation is slow. <code><a href="../reference/loo.html">loo()</a></code> gets the answer from the one fit, with no refits and no posterior draws: it expands each observation’s log-likelihood to second order around the posterior <span class="citation" data-cites="alhyari2026deterministic">(<a href="#ref-alhyari2026deterministic" role="doc-biblioref">Alhyari et al., 2026</a>)</span>. <code><a href="../reference/loo.html">waic()</a></code> gives the widely applicable information criterion from the same expansion.</p>
 <p>Both need the log-likelihood one observation at a time, which <code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> never sees. So write the model in three pieces:</p>
 <ol type="1">
 <li>
@@ -141,9 +141,9 @@
 <span></span>
 <span><span class="va">init_pois</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit_pois</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_pois</span>, <span class="va">init_pois</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 29 iterations    [13ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.025σ [18ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [23ms]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 29 iterations    [15ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.025σ [23ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [28ms]</span></span></code></pre></div>
 </div>
 <p><code><a href="../reference/loo.html">loo()</a></code> takes the fit and <code>loglik</code>:</p>
 <div class="cell" data-layout-align="center">
@@ -272,7 +272,7 @@
 </div>
 </section><section class="level2"><h2 id="the-dic">The DIC<a class="anchor" aria-label="anchor" href="#the-dic"></a>
 </h2>
-<p><code><a href="../reference/dic.html">dic()</a></code> gives the deviance information criterion (Spiegelhalter et al., 2002) from posterior draws. With <span class="math inline">\(D(\vartheta) = -2 \log p(y \mid
+<p><code><a href="../reference/dic.html">dic()</a></code> gives the deviance information criterion <span class="citation" data-cites="spiegelhalter2002bayesian">(<a href="#ref-spiegelhalter2002bayesian" role="doc-biblioref"><span class="nocase">Spiegelhalter et al.</span>, 2002</a>)</span> from posterior draws. With <span class="math inline">\(D(\vartheta) = -2 \log p(y \mid
 \vartheta)\)</span> the deviance, the DIC is the posterior mean of <span class="math inline">\(D\)</span> plus the effective number of parameters <span class="math inline">\(p_D\)</span>, which is that mean less the deviance at the posterior mean. A lower DIC is better. It takes the fit and <code>loglik</code>, as <code><a href="../reference/loo.html">loo()</a></code> does:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
@@ -330,7 +330,7 @@ p(\vartheta \mid y_{-i}) \, d\vartheta.
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>refits <span class="op">=</span> <span class="va">time_refit</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, loo <span class="op">=</span> <span class="va">time_loo</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; refits    loo </span></span>
-<span><span class="co">#&gt;  4.712  0.004</span></span>
+<span><span class="co">#&gt;  5.924  0.005</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>refits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">elpd_refit</span><span class="op">)</span>, loo <span class="op">=</span> <span class="va">loo_nb</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="st">"elpd_loo"</span>, <span class="st">"Estimate"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    refits       loo </span></span>
 <span><span class="co">#&gt; -202.6061 -202.1444</span></span></code></pre></div>
@@ -361,7 +361,7 @@ p(\vartheta \mid y_{-i}) \, d\vartheta.
 <p>The two agree loom by loom, to within 0.05 nats, and their totals differ by 0.5, a tenth of the standard error. <code><a href="../reference/loo.html">loo()</a></code> took a fraction of the time of the 54 refits.</p>
 </section><section class="level2"><h2 id="leaving-out-what">Leaving out what?<a class="anchor" aria-label="anchor" href="#leaving-out-what"></a>
 </h2>
-<p><code>loglik</code> decides the unit that is left out. One term per observation leaves out one observation at a time. For grouped data, sum each group’s terms, so that <code>loglik</code> returns one term per group: <code><a href="../reference/loo.html">loo()</a></code> then leaves out a whole group at a time, and estimates how well the model predicts a new group (leave-one-cluster-out; Alhyari et al., 2026). Either way the units must be conditionally independent given the parameters, so that the log-likelihood is the sum of the terms.</p>
+<p><code>loglik</code> decides the unit that is left out. One term per observation leaves out one observation at a time. For grouped data, sum each group’s terms, so that <code>loglik</code> returns one term per group: <code><a href="../reference/loo.html">loo()</a></code> then leaves out a whole group at a time, and estimates how well the model predicts a new group <span class="citation" data-cites="alhyari2026deterministic">(leave-one-cluster-out; <a href="#ref-alhyari2026deterministic" role="doc-biblioref">Alhyari et al., 2026</a>)</span>. Either way the units must be conditionally independent given the parameters, so that the log-likelihood is the sum of the terms.</p>
 </section><section class="level2"><h2 id="influential-observations">Influential observations<a class="anchor" aria-label="anchor" href="#influential-observations"></a>
 </h2>
 <p>Each unit’s <code>k</code>, in <code>pointwise[, "k"]</code>, is the largest share of the posterior precision it carries in any direction of the parameter space. A value close to 1 means that the unit alone pins down some combination of the parameters. At <span class="math inline">\(k \ge 1\)</span> the rest of the data and the prior cannot identify that combination without it, the second-order term does not exist, and <code><a href="../reference/loo.html">loo()</a></code> falls back to the first-order expansion for every unit, with a warning. Here no loom comes close:</p>
@@ -373,9 +373,17 @@ p(\vartheta \mid y_{-i}) \, d\vartheta.
 </div>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Alhyari, M., Jamil, H., Montcho, H., &amp; Rue, H. (2026). <em>Deterministic leave-one-cluster-out cross-validation for multilevel Bayesian structural equation models</em> (arXiv:2609.00670 [stat.ME]). arXiv. <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link uri">https://doi.org/10.48550/arXiv.2609.00670</a></p>
-<p>Spiegelhalter, D. J., Best, N. G., Carlin, B. P., &amp; van der Linde, A. (2002). Bayesian measures of model complexity and fit. <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em>, <em>64</em>(4), 583–639. <a href="https://doi.org/10.1111/1467-9868.00353" class="external-link uri">https://doi.org/10.1111/1467-9868.00353</a></p>
-<p>Vehtari, A., Gelman, A., &amp; Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. <em>Statistics and Computing</em>, <em>27</em>(5), 1413–1432. <a href="https://doi.org/10.1007/s11222-016-9696-4" class="external-link uri">https://doi.org/10.1007/s11222-016-9696-4</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-alhyari2026deterministic" class="csl-entry" role="listitem">
+Alhyari, M., Jamil, H., Montcho, H., &amp; Rue, H. (2026). <em>Deterministic leave-one-cluster-out cross-validation for multilevel <span>Bayesian</span> structural equation models</em> (arXiv:2609.00670 [stat.ME]). arXiv. <a href="https://doi.org/10.48550/arXiv.2609.00670" class="external-link">https://doi.org/10.48550/arXiv.2609.00670</a>
+</div>
+<div id="ref-spiegelhalter2002bayesian" class="csl-entry" role="listitem">
+<span class="nocase">Spiegelhalter, D. J., Best, N. G., Carlin, B. P., &amp; van der Linde, A.</span> (2002). <span>Bayesian</span> measures of model complexity and fit. <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em>, <em>64</em>(4), 583–639. <a href="https://doi.org/10.1111/1467-9868.00353" class="external-link">https://doi.org/10.1111/1467-9868.00353</a>
+</div>
+<div id="ref-vehtari2017practical" class="csl-entry" role="listitem">
+Vehtari, A., Gelman, A., &amp; Gabry, J. (2017). Practical <span>Bayesian</span> model evaluation using leave-one-out cross-validation and <span>WAIC</span>. <em>Statistics and Computing</em>, <em>27</em>(5), 1413–1432. <a href="https://doi.org/10.1007/s11222-016-9696-4" class="external-link">https://doi.org/10.1007/s11222-016-9696-4</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

@@ -9,8 +9,9 @@ linear mixed model the integral is in closed form.
 
 This article fits a model with correlated random intercepts and slopes,
 draws the random effects from the fit afterwards, and compares both with
-[brms](https://paulbuerkner.com/brms/) (Bürkner, 2017), which samples
-the full model, random effects included, with Stan.
+[brms](https://paulbuerkner.com/brms/) ([Bürkner,
+2017](#ref-burkner2017brms)), which samples the full model, random
+effects included, with Stan.
 
 ``` r
 
@@ -20,9 +21,10 @@ data(sleepstudy, package = "lme4")
 
 ## The model
 
-The `sleepstudy` data (Belenky et al., 2003; Bates et al., 2015) record
-the reaction times \\y\_{ij}\\ of 18 subjects over 10 days of sleep
-deprivation. Each subject \\j\\ has their own intercept and slope:
+The `sleepstudy` data ([Bates et al., 2015](#ref-bates2015fitting);
+[Belenky et al., 2003](#ref-belenky2003patterns)) record the reaction
+times \\y\_{ij}\\ of 18 subjects over 10 days of sleep deprivation. Each
+subject \\j\\ has their own intercept and slope:
 
 \\ y\_{ij} = \beta_0 + u\_{0j} + (\beta_1 + u\_{1j})\\\text{day}\_{ij} +
 \epsilon\_{ij}, \qquad \begin{pmatrix} u\_{0j} \\ u\_{1j} \end{pmatrix}
@@ -97,13 +99,13 @@ init <- c(
   atanh_rho = 0, log_sigma = log(25)
 )
 fit <- inla_vanilla(make_logpost(ys, xs), init)
-#> ✔ Found the posterior mode in 20 iterations    [111ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.31σ  [91ms]
-#> ✔ Fitted 6 skew-normal posterior marginals     [114ms]
+#> ✔ Found the posterior mode in 20 iterations    [116ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.31σ  [109ms]
+#> ✔ Fitted 6 skew-normal posterior marginals     [122ms]
 fit
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -894.66 · Converged in 20 iterations (341ms)
+#> Log marginal likelihood: -894.66 · Converged in 20 iterations (378ms)
 #> 
 #>             Mean     SD     2.5%      50%    97.5%     Mode
 #> 1 b0     251.35   6.84   237.93   251.35   264.75   251.36 
@@ -116,6 +118,7 @@ fit
 #> ℹ Natural scale: tau0 = exp(log_tau0), tau1 = exp(log_tau1), rho =
 #>   tanh(atanh_rho), sigma = exp(log_sigma).
 #> ! 1 check flagged by `summary()`.
+#> ℹ `diagnostics(fit, type = "flagged")` lists it.
 ```
 
 The fit is made on the unconstrained scale, and the standard deviations
@@ -299,9 +302,9 @@ determined:
 
 keep <- 1:6
 fit_6 <- inla_vanilla(make_logpost(ys[keep], xs[keep]), init)
-#> ✔ Found the posterior mode in 20 iterations    [39ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.42σ  [26ms]
-#> ✔ Fitted 6 skew-normal posterior marginals     [60ms]
+#> ✔ Found the posterior mode in 20 iterations    [42ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.42σ  [32ms]
+#> ✔ Fitted 6 skew-normal posterior marginals     [76ms]
 set.seed(1)
 draws_6 <- sampling(fit_6, nsamp = 20000)
 round(compare(draws_6, ref$subjects_6), 3)
@@ -325,11 +328,11 @@ ridge bend:
 ``` r
 
 summary(fit_6)
-#> ── INLAvanilla v26.12.15 summary ────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -322.686 · Converged in 20 iterations (137ms)
+#> Log marginal likelihood: -322.686 · Converged in 20 iterations (163ms)
 #> Laplace -322.994 + VB term 0.31
-#> 743 logpost calls: mode 41ms, VB 27ms, marginals 61ms
+#> 743 logpost calls: mode 44ms, VB 34ms, marginals 77ms
 #> 
 #> ── Posterior marginals ──
 #> 

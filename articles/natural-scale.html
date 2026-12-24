@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,9 +159,9 @@
 <span><span class="op">}</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>log_rate <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, silent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -12.35 · Converged in 7 iterations (18ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -12.35 · Converged in 7 iterations (19ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;          Mean     SD   2.5%    50%  97.5%   Mode</span></span>
 <span><span class="co">#&gt; 1 rate  1.875  0.485  1.048  1.834  2.940  1.758</span></span>
@@ -255,9 +255,9 @@
 <span><span class="va">init</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mu1 <span class="op">=</span> <span class="fl">5</span>, mu2 <span class="op">=</span> <span class="fl">3</span>, log_sigma1 <span class="op">=</span> <span class="fl">0</span>, log_sigma2 <span class="op">=</span> <span class="fl">0</span>, atanh_rho <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">fit_bvn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_bvn</span>, <span class="va">init</span>, silent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">fit_bvn</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -39.67 · Converged in 33 iterations (47ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -39.67 · Converged in 33 iterations (56ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;             Mean      SD    2.5%     50%   97.5%    Mode</span></span>
 <span><span class="co">#&gt; 1 mu1     5.0058  0.0493  4.9091  5.0058  5.1024  5.0058</span></span>
@@ -324,7 +324,7 @@
 <p>This is also the answer for anything that is not a one-to-one map of a single parameter. A covariance matrix, for one, ties its entries together, and no entry can be mapped back on its own. The <a href="correlation.html">correlation matrices article</a> builds one from unconstrained parameters and reads it back through the draws.</p>
 </section></section><section class="level2"><h2 id="which-scale-to-use">Which scale to use<a class="anchor" aria-label="anchor" href="#which-scale-to-use"></a>
 </h2>
-<p>The three transforms are the usual choices, and they are the ones R-INLA makes for its own hyperparameters (Rue et al., 2009). Of the 291 hyperparameters that R-INLA (version 26.11) keeps on a transformed scale, 265 are on one of these: the log for 179 (precisions, shapes, ranges), the logit for 41 (probabilities), and for 45 correlations <span class="math inline">\(\log\{(1 + \rho) / (1 - \rho)\}\)</span>, which is twice Fisher’s <span class="math inline">\(z\)</span>. They are good scales for this method for the reason they are good for INLA: on them a posterior is usually close to Gaussian, and each skew-normal has only the remaining skewness to pick up.</p>
+<p>The three transforms are the usual choices, and they are the ones R-INLA makes for its own hyperparameters <span class="citation" data-cites="rue2009approximate">(<a href="#ref-rue2009approximate" role="doc-biblioref">Rue et al., 2009</a>)</span>. Of the 291 hyperparameters that R-INLA (version 26.11) keeps on a transformed scale, 265 are on one of these: the log for 179 (precisions, shapes, ranges), the logit for 41 (probabilities), and for 45 correlations <span class="math inline">\(\log\{(1 + \rho) / (1 - \rho)\}\)</span>, which is twice Fisher’s <span class="math inline">\(z\)</span>. They are good scales for this method for the reason they are good for INLA: on them a posterior is usually close to Gaussian, and each skew-normal has only the remaining skewness to pick up.</p>
 <p>A few points on choosing:</p>
 <ul>
 <li>
@@ -349,9 +349,9 @@
 <span>  silent <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit_off</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -12.35 · Converged in 7 iterations (5ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -12.35 · Converged in 7 iterations (6ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;              Mean     SD   2.5%    50%  97.5%   Mode</span></span>
 <span><span class="co">#&gt; 1 log_rate  0.595  0.263  0.047  0.607  1.078  0.631</span></span></code></pre></div>
@@ -369,7 +369,11 @@
 <p>Only these three transforms are recognised for now, and a model cannot yet add its own.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Rue, H., Martino, S., &amp; Chopin, N. (2009). Approximate Bayesian inference for latent Gaussian models by using integrated nested Laplace approximations. <em>Journal of the Royal Statistical Society: Series B (Statistical Methodology)</em>, <em>71</em>(2), 319–392. <a href="https://doi.org/10.1111/j.1467-9868.2008.00700.x" class="external-link uri">https://doi.org/10.1111/j.1467-9868.2008.00700.x</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-rue2009approximate" class="csl-entry" role="listitem">
+Rue, H., Martino, S., &amp; Chopin, N. (2009). Approximate <span>Bayesian</span> inference for latent <span>Gaussian</span> models by using integrated nested <span>Laplace</span> approximations. <em>Journal of the Royal Statistical Society Series B: Statistical Methodology</em>, <em>71</em>(2), 319–392. <a href="https://doi.org/10.1111/j.1467-9868.2008.00700.x" class="external-link">https://doi.org/10.1111/j.1467-9868.2008.00700.x</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

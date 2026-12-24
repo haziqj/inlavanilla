@@ -22,10 +22,10 @@ data(items_ecpe, qmatrix_ecpe, package = "edmdata")
 ## The data
 
 The Examination for the Certificate of Proficiency in English (ECPE)
-data (Templin & Hoffman, 2013), from the edmdata package, hold the right
-or wrong answers of 2,922 examinees to 28 grammar items. A Q-matrix
-records which of three attributes each item requires: morphosyntactic,
-cohesive and lexical rules.
+data ([Templin & Hoffman, 2013](#ref-templin2013obtaining)), from the
+edmdata package, hold the right or wrong answers of 2,922 examinees to
+28 grammar items. A Q-matrix records which of three attributes each item
+requires: morphosyntactic, cohesive and lexical rules.
 
 ``` r
 
@@ -111,9 +111,9 @@ init <- c(
   setNames(rep(0, 7), paste0("pi", classes[-1]))
 )
 fit <- inla_vanilla(logpost, init, vb_correction = "full")
-#> ✔ Found the posterior mode in 191 iterations   [26.1s]
-#> ✔ Applied VB mean correction; max |δ| = 0.51σ  [20.7s]
-#> ✔ Fitted 63 skew-normal posterior marginals    [8.0s]
+#> ✔ Found the posterior mode in 191 iterations   [35.3s]
+#> ✔ Applied VB mean correction; max |δ| = 0.51σ  [28.0s]
+#> ✔ Fitted 63 skew-normal posterior marginals    [11.2s]
 ```
 
 Draws give the parameters on the probability scale, and the share of

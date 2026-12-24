@@ -46,9 +46,10 @@ intervals <- function(draws) {
 
 ## Gaussian latent variables
 
-The `Orthodont` data (Potthoff & Roy, 1964) hold a dental distance
-\\y\_{ij}\\ for 27 children at ages 8, 10, 12 and 14. Each child \\i\\
-has their own level:
+The `Orthodont` data ([Potthoff & Roy,
+1964](#ref-potthoff1964generalized)) hold a dental distance \\y\_{ij}\\
+for 27 children at ages 8, 10, 12 and 14. Each child \\i\\ has their own
+level:
 
 \\ y\_{ij} = \beta_0 + \beta_1 (\text{age}\_j - 11) + u_i +
 \epsilon\_{ij}, \qquad u_i \sim N(0, \tau^2), \qquad \epsilon\_{ij} \sim
@@ -96,13 +97,13 @@ fit_growth <- inla_vanilla(
   logpost_growth,
   c(b0 = 24, b1 = 0.5, log_tau = 0, log_sigma = 0)
 )
-#> ✔ Found the posterior mode in 18 iterations    [11ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.21σ  [14ms]
-#> ✔ Fitted 4 skew-normal posterior marginals     [29ms]
+#> ✔ Found the posterior mode in 18 iterations    [12ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.21σ  [17ms]
+#> ✔ Fitted 4 skew-normal posterior marginals     [33ms]
 fit_growth
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -241.09 · Converged in 18 iterations (73ms)
+#> Log marginal likelihood: -241.09 · Converged in 18 iterations (85ms)
 #> 
 #>             Mean      SD     2.5%      50%    97.5%     Mode
 #> 1 b0     24.023   0.430   23.179   24.023   24.866   24.023 
@@ -161,10 +162,10 @@ against brms.
 
 A discrete latent variable has no density to draw from, but it has few
 values, and the model can be evaluated at each of them. The time between
-eruptions of the Old Faithful geyser (`faithful`; Azzalini & Bowman,
-1990) is short after a short eruption and long after a long one. A
-mixture of two normal distributions gives each waiting time \\y_i\\ a
-latent class \\c_i\\:
+eruptions of the Old Faithful geyser (`faithful`; [Azzalini & Bowman,
+1990](#ref-azzalini1990look)) is short after a short eruption and long
+after a long one. A mixture of two normal distributions gives each
+waiting time \\y_i\\ a latent class \\c_i\\:
 
 \\ y_i \mid c_i = k \sim N(\mu_k, \sigma_k^2), \qquad P(c_i = 2) = \pi,
 \qquad \mu_2 = \mu_1 + \delta,\\ \delta \> 0. \\
@@ -210,13 +211,13 @@ fit_mix <- inla_vanilla(
     logit_p = 0
   )
 )
-#> ✔ Found the posterior mode in 20 iterations    [13ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [8ms]
-#> ✔ Fitted 5 skew-normal posterior marginals     [20ms]
+#> ✔ Found the posterior mode in 20 iterations    [16ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [10ms]
+#> ✔ Fitted 5 skew-normal posterior marginals     [26ms]
 fit_mix
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1050.49 · Converged in 20 iterations (67ms)
+#> Log marginal likelihood: -1050.49 · Converged in 20 iterations (84ms)
 #> 
 #>              Mean      SD     2.5%      50%    97.5%     Mode
 #> 1 mu1     54.649   0.713   53.296   54.633   56.094   54.599 
@@ -281,10 +282,10 @@ examinees over 8 classes in this way.
 
 ## No closed form
 
-The `cbpp` data (Lesnoff et al., 2004) count cases of a cattle disease
-in 15 herds over four periods. Herd \\j\\ has \\y\_{jt}\\ cases among
-\\n\_{jt}\\ animals in period \\t\\, and its own level on the logit
-scale:
+The `cbpp` data ([Lesnoff et al., 2004](#ref-lesnoff2004within)) count
+cases of a cattle disease in 15 herds over four periods. Herd \\j\\ has
+\\y\_{jt}\\ cases among \\n\_{jt}\\ animals in period \\t\\, and its own
+level on the logit scale:
 
 \\ y\_{jt} \sim \operatorname{Binomial}\left(n\_{jt},\\
 \operatorname{logit}^{-1}(\beta_t + u_j)\right), \qquad u_j \sim N(0,
@@ -334,13 +335,13 @@ logpost_cbpp <- function(theta) {
 
 init <- c(b1 = -1.5, b2 = -2, b3 = -2, b4 = -2, log_tau = log(0.5))
 fit_cbpp <- inla_vanilla(logpost_cbpp, init)
-#> ✔ Found the posterior mode in 15 iterations    [127ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.15σ  [98ms]
-#> ✔ Fitted 5 skew-normal posterior marginals     [122ms]
+#> ✔ Found the posterior mode in 15 iterations    [148ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.15σ  [111ms]
+#> ✔ Fitted 5 skew-normal posterior marginals     [146ms]
 fit_cbpp
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -104.92 · Converged in 15 iterations (359ms)
+#> Log marginal likelihood: -104.92 · Converged in 15 iterations (420ms)
 #> 
 #>          Mean     SD    2.5%     50%   97.5%    Mode
 #> 1 b1   -1.399  0.238  -1.884  -1.393  -0.948  -1.381
@@ -396,14 +397,15 @@ variables per unit. Beyond that its size grows too fast.
 
 ## With RTMB
 
-[RTMB](https://github.com/kaskr/RTMB) (Kristensen, 2026) takes a
-different route to the same integral. The model is written with the
-latent variables in it, as a *joint* negative log-density of \\\theta\\
-and \\u\\, and `random = "u"` tells `RTMB::MakeADFun()` to integrate
-\\u\\ out by a Laplace approximation. Each call of `obj$fn(theta)` finds
-the mode of \\u\\ given \\\theta\\ and the curvature there. That mode
-and curvature are a Gaussian approximation of \\p(u \mid \theta, y)\\,
-which is what `fun` needs.
+[RTMB](https://github.com/kaskr/RTMB) ([Kristensen,
+2026](#ref-kristensen2026rtmb)) takes a different route to the same
+integral. The model is written with the latent variables in it, as a
+*joint* negative log-density of \\\theta\\ and \\u\\, and `random = "u"`
+tells `RTMB::MakeADFun()` to integrate \\u\\ out by a Laplace
+approximation. Each call of `obj$fn(theta)` finds the mode of \\u\\
+given \\\theta\\ and the curvature there. That mode and curvature are a
+Gaussian approximation of \\p(u \mid \theta, y)\\, which is what `fun`
+needs.
 
 The `cbpp` model again, with nothing integrated by hand:
 
@@ -429,9 +431,9 @@ fit_rtmb <- inla_vanilla(
   init,
   grad = function(theta) -as.vector(obj$gr(unname(theta)))
 )
-#> ✔ Found the posterior mode in 16 iterations    [30ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [184ms]
-#> ✔ Fitted 5 skew-normal posterior marginals     [67ms]
+#> ✔ Found the posterior mode in 16 iterations    [33ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [17ms]
+#> ✔ Fitted 5 skew-normal posterior marginals     [110ms]
 round(rbind(grid = coef(fit_cbpp), RTMB = coef(fit_rtmb)), 3)
 #>          b1     b2     b3     b4   tau
 #> grid -1.399 -2.397 -2.539 -3.011 0.727

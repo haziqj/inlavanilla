@@ -4,9 +4,9 @@ How accurate is a diagnostic test when no test is a gold standard? If
 every person takes several imperfect tests, their true infection status
 can be treated as a latent class, and the prevalence and each test’s
 sensitivity and specificity estimated from the pattern of results.
-Koukounari et al. (2021) compared three such latent class models for
-tests of schistosomiasis, fitted in JAGS. This article fits all three to
-one of their data sets with
+Koukounari et al. ([2021](#ref-koukounari2021latent)) compared three
+such latent class models for tests of schistosomiasis, fitted in JAGS.
+This article fits all three to one of their data sets with
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md).
 The infection status sums out of the likelihood, so each model has a
 dozen or so parameters, and each fit takes under a second.
@@ -18,13 +18,14 @@ library(inlavanilla)
 
 ## The data
 
-Koukounari et al. (2009) tested 220 adults in three villages northwest
-of Accra, Ghana, for *Schistosoma haematobium* infection with five
-tests: an antibody ELISA, an ultrasound scan of the urinary tract, a
-dipstick for blood in the urine, microscopy for eggs in the urine, and a
-test for circulating antigens. Table 2 of Koukounari et al. (2021) gives
-the counts of the 25 patterns of results that occurred, out of \\2^5 =
-32\\ possible:
+Koukounari et al. ([2009](#ref-koukounari2009sensitivities)) tested 220
+adults in three villages northwest of Accra, Ghana, for *Schistosoma
+haematobium* infection with five tests: an antibody ELISA, an ultrasound
+scan of the urinary tract, a dipstick for blood in the urine, microscopy
+for eggs in the urine, and a test for circulating antigens. Table 2 of
+Koukounari et al. ([2021](#ref-koukounari2021latent)) gives the counts
+of the 25 patterns of results that occurred, out of \\2^5 = 32\\
+possible:
 
 ``` r
 
@@ -63,7 +64,7 @@ are independent:
 
 **Random effects (LCRE).** A person-level random effect \\u_i \sim N(0,
 1)\\, shared by the five tests, makes them depend on each other beyond
-the infection status (Qu et al., 1996):
+the infection status ([Qu et al., 1996](#ref-qu1996random)):
 
 \\ P(y\_{ij} = 1 \mid D_i = d, u_i) = \Phi(\beta\_{jd} + \sigma_d u_i),
 \qquad p(y_i) = \sum\_{d=0}^1 P(D_i = d) \int \prod\_{j=1}^5 P(y\_{ij}
@@ -80,7 +81,7 @@ test, and some uninfected people negative on every test, with
 probabilities \\\eta_1\\ and \\\eta_0\\. Everyone else follows the
 conditionally independent model, with probabilities \\w\_{j1}\\ of a
 positive result if infected and \\w\_{j0}\\ of a negative one if not
-(Albert & Dodd, 2004):
+([Albert & Dodd, 2004](#ref-albert2004cautionary)):
 
 \\ p(y_i) = \tau \Bigl\\\eta_1 \[y_i = 11111\] + (1 - \eta_1) \prod_j
 w\_{j1}^{y\_{ij}} (1 - w\_{j1})^{1 - y\_{ij}}\Bigr\\ + (1 - \tau)
@@ -92,11 +93,12 @@ so that \\\text{Se}\_j = \eta_1 + (1 - \eta_1) w\_{j1}\\ and
 
 ## Priors and parameters
 
-All the probabilities get uniform priors, as in Koukounari et
-al. (2021): the prevalence, the sensitivities and specificities, and the
-finite mixture’s \\\eta\\s and \\w\\s. They go on the logit scale, where
-a uniform prior on a probability is a standard logistic density on its
-logit, [`dlogis()`](https://rdrr.io/r/stats/Logistic.html).
+All the probabilities get uniform priors, as in Koukounari et al.
+([2021](#ref-koukounari2021latent)): the prevalence, the sensitivities
+and specificities, and the finite mixture’s \\\eta\\s and \\w\\s. They
+go on the logit scale, where a uniform prior on a probability is a
+standard logistic density on its logit,
+[`dlogis()`](https://rdrr.io/r/stats/Logistic.html).
 
 The random effects model is parameterised by the prevalence, the
 sensitivities and specificities, and \\\log \sigma_d\\, rather than by
@@ -243,9 +245,9 @@ start <- c(
   setNames(rep(qlogis(0.7), 5), paste0("logit_Sp_", tests))
 )
 fit_lc <- inla_vanilla(lp_lc, start, vb_correction = "full")
-#> ✔ Found the posterior mode in 30 iterations    [29ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.38σ  [42ms]
-#> ✔ Fitted 11 skew-normal posterior marginals    [52ms]
+#> ✔ Found the posterior mode in 30 iterations    [36ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.38σ  [62ms]
+#> ✔ Fitted 11 skew-normal posterior marginals    [69ms]
 fit_lcre <- inla_vanilla(
   lp_lcre,
   c(start, log_sigma1 = log(0.3), log_sigma0 = log(0.3)),
@@ -260,9 +262,9 @@ start_fm <- c(
   setNames(rep(qlogis(0.7), 5), paste0("logit_w0_", tests))
 )
 fit_fm <- inla_vanilla(lp_fm, start_fm, vb_correction = "full")
-#> ✔ Found the posterior mode in 25 iterations    [50ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.42σ  [108ms]
-#> ✔ Fitted 13 skew-normal posterior marginals    [68ms]
+#> ✔ Found the posterior mode in 25 iterations    [55ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.42σ  [131ms]
+#> ✔ Fitted 13 skew-normal posterior marginals    [80ms]
 ```
 
 The random effects fit runs with `silent = TRUE`. Its posterior is far
@@ -278,7 +280,7 @@ The seconds each fit took:
 fits <- list(LC = fit_lc, LCRE = fit_lcre, FM = fit_fm)
 round(sapply(fits, function(f) f$timing[["total"]]), 2)
 #>   LC LCRE   FM 
-#> 0.14 1.89 0.24
+#> 0.19 2.16 0.28
 ```
 
 ## Results
@@ -309,7 +311,8 @@ draws <- lapply(names(fits), function(m) {
 names(draws) <- names(fits)
 ```
 
-Next to the posterior means of Koukounari et al. (2021, Table 1):
+Next to the posterior means of Koukounari et al.
+([2021](#ref-koukounari2021latent), Table 1):
 
 ``` r
 
@@ -424,12 +427,13 @@ round(logml - max(logml), 2)
 ```
 
 The conditionally independent and random effects models are 0.15 nats
-apart, so the data cannot tell them apart, as Koukounari et al. (2021)
-found with goodness-of-fit tests and Albert and Dodd (2004) warned. The
-finite mixture trails by 2.5 nats, a Bayes factor of about 13. Yet the
-first two disagree on the sensitivities. That is the case for collecting
-a gold standard on some of the people: a person whose infection status
-is known contributes only the term of their class, \\P(D_i = d) \\ p(y_i
+apart, so the data cannot tell them apart, as Koukounari et al.
+([2021](#ref-koukounari2021latent)) found with goodness-of-fit tests and
+Albert & Dodd ([2004](#ref-albert2004cautionary)) warned. The finite
+mixture trails by 2.5 nats, a Bayes factor of about 13. Yet the first
+two disagree on the sensitivities. That is the case for collecting a
+gold standard on some of the people: a person whose infection status is
+known contributes only the term of their class, \\P(D_i = d) \\ p(y_i
 \mid D_i = d)\\, instead of the sum over both, and pins the
 sensitivities down whatever the dependence between the tests.
 

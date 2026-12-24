@@ -27,7 +27,7 @@ parameters as init does."><meta property="og:image" content="https://haziqj.ml/i
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -269,6 +269,8 @@ can read "Not converged: VB did not settle": the VB mean from <code>logpost</cod
 values alone is then approximate, and supplying <code>grad</code> is the fix.
 Printing the fit ends with a line for its warnings and one counting the
 checks flagged here, each shown only when there are any.
+<code>diagnostics(fit, type = "flagged")</code> returns the flagged checks and
+parameters as a data frame.
 <code><a href="../articles/diagnostics.html">vignette("diagnostics", package = "inlavanilla")</a></code> explains every check
 with examples.</p>
 <p>With <code>vb_correction = "none"</code> there is no VB mean: the VB columns of

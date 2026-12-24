@@ -29,9 +29,10 @@ engine. In this release there are 13 of them:
 | `vanilla-progress.R` | the progress lines |
 | `vanilla-utils.R` | finite differences, errors and warnings, and the checks of arguments |
 
-The method is that of INLAvaan (Jamil & Rue, 2026a, 2026b), with no
-latent field and nothing specific to a model. Everything that users of
-inlavanilla see, such as
+The method is that of INLAvaan ([Jamil & Rue,
+2026a](#ref-jamil2026approximate),
+[2026b](#ref-jamil2026implementation)), with no latent field and nothing
+specific to a model. Everything that users of inlavanilla see, such as
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md),
 its methods and its help pages, is in the other files of `R/`. The
 engine is internal code only: it exports nothing, has no roxygen and no
@@ -384,9 +385,9 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations     [9ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [11ms]
-#> ✔ Fitted 2 skew-normal posterior marginals     [7ms]
+#> ✔ Found the posterior mode in 8 iterations     [11ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [13ms]
+#> ✔ Fitted 2 skew-normal posterior marginals     [8ms]
 ```
 
 ### What it returns
@@ -408,7 +409,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0.001 0.011 0.011 0.008 0 ...
+#>  $ timing       : Named num [1:6] 0.001 0.013 0.015 0.009 0.001 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -666,7 +667,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x560212389ab8>
+#> <environment: 0x561b096f12b0>
 ```
 
 A healthy fit has no problems. When there are some, raise them with
@@ -701,13 +702,14 @@ round(colMeans(draws), 3)
 
 `taylor_terms()` gives the terms of LOO and WAIC by a second-order
 Taylor expansion of each unit’s log-likelihood around the posterior
-(Alhyari et al., 2026). Your code supplies, at `mean_vb` and for each
-unit, the log-likelihood, the score and the Hessian, by whatever route
-it has: `taylor_terms(l, s, H = NULL, Omega, root = cov_root(Omega))`,
-where `s` is the matrix of scores with a row per unit, `H` the array of
-Hessians, and `root` any matrix \\A\\ with \\A A^\top = \Omega\\, by
-default `cov_root(Omega)`, which gives the same terms whichever root is
-taken. With derivatives already in whitened coordinates, give
+([Alhyari et al., 2026](#ref-alhyari2026deterministic)). Your code
+supplies, at `mean_vb` and for each unit, the log-likelihood, the score
+and the Hessian, by whatever route it has:
+`taylor_terms(l, s, H = NULL, Omega, root = cov_root(Omega))`, where `s`
+is the matrix of scores with a row per unit, `H` the array of Hessians,
+and `root` any matrix \\A\\ with \\A A^\top = \Omega\\, by default
+`cov_root(Omega)`, which gives the same terms whichever root is taken.
+With derivatives already in whitened coordinates, give
 `Omega = root = diag(m)`.
 
 Then `taylor_loo(terms)` and `taylor_waic(terms)` give the estimates.

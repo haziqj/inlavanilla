@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,7 +99,7 @@
 
 
     <p><code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> knows nothing about levels or clusters: it sees one log-posterior and a vector of parameters. A multilevel model fits in that mould when the random effects are integrated out inside <code>logpost</code>, so that the parameters are only the fixed effects and the variance components. For a linear mixed model the integral is in closed form.</p>
-<p>This article fits a model with correlated random intercepts and slopes, draws the random effects from the fit afterwards, and compares both with <a href="https://paulbuerkner.com/brms/" class="external-link">brms</a> (Bürkner, 2017), which samples the full model, random effects included, with Stan.</p>
+<p>This article fits a model with correlated random intercepts and slopes, draws the random effects from the fit afterwards, and compares both with <a href="https://paulbuerkner.com/brms/" class="external-link">brms</a> <span class="citation" data-cites="burkner2017brms">(<a href="#ref-burkner2017brms" role="doc-biblioref">Bürkner, 2017</a>)</span>, which samples the full model, random effects included, with Stan.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://haziqj.ml/inlavanilla/">inlavanilla</a></span><span class="op">)</span></span>
@@ -107,7 +107,7 @@
 </div>
 <section class="level2"><h2 id="the-model">The model<a class="anchor" aria-label="anchor" href="#the-model"></a>
 </h2>
-<p>The <code>sleepstudy</code> data (Belenky et al., 2003; Bates et al., 2015) record the reaction times <span class="math inline">\(y_{ij}\)</span> of 18 subjects over 10 days of sleep deprivation. Each subject <span class="math inline">\(j\)</span> has their own intercept and slope:</p>
+<p>The <code>sleepstudy</code> data <span class="citation" data-cites="belenky2003patterns bates2015fitting">(<a href="#ref-bates2015fitting" role="doc-biblioref">Bates et al., 2015</a>; <a href="#ref-belenky2003patterns" role="doc-biblioref">Belenky et al., 2003</a>)</span> record the reaction times <span class="math inline">\(y_{ij}\)</span> of 18 subjects over 10 days of sleep deprivation. Each subject <span class="math inline">\(j\)</span> has their own intercept and slope:</p>
 <p><span class="math display">\[
 y_{ij} = \beta_0 + u_{0j} + (\beta_1 + u_{1j})\,\text{day}_{ij} +
 \epsilon_{ij},
@@ -172,13 +172,13 @@ y_j \sim N\left(X_j \beta,\; X_j G X_j^\top + \sigma^2 I\right),
 <span>  atanh_rho <span class="op">=</span> <span class="fl">0</span>, log_sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">25</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="fu">make_logpost</span><span class="op">(</span><span class="va">ys</span>, <span class="va">xs</span><span class="op">)</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 20 iterations    [111ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.31σ  [91ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [114ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 20 iterations    [116ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.31σ  [109ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [122ms]</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -894.66 · Converged in 20 iterations (341ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -894.66 · Converged in 20 iterations (378ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;             Mean     SD     2.5%      50%    97.5%     Mode</span></span>
 <span><span class="co">#&gt; 1 b0     251.35   6.84   237.93   251.35   264.75   251.36 </span></span>
@@ -190,7 +190,8 @@ y_j \sim N\left(X_j \beta,\; X_j G X_j^\top + \sigma^2 I\right),
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ℹ Natural scale: tau0 = exp(log_tau0), tau1 = exp(log_tau1), rho =</span></span>
 <span><span class="co">#&gt;   tanh(atanh_rho), sigma = exp(log_sigma).</span></span>
-<span><span class="co">#&gt; ! 1 check flagged by `summary()`.</span></span></code></pre></div>
+<span><span class="co">#&gt; ! 1 check flagged by `summary()`.</span></span>
+<span><span class="co">#&gt; ℹ `diagnostics(fit, type = "flagged")` lists it.</span></span></code></pre></div>
 </div>
 <p>The fit is made on the unconstrained scale, and the standard deviations and the correlation are named for the scale they are on, so they are reported on their natural scale, as <code>tau0</code>, <code>tau1</code>, <code>rho</code> and <code>sigma</code> (see the article on <a href="natural-scale.html">natural-scale summaries</a>). The draws are on that scale too:</p>
 <div class="cell" data-layout-align="center">
@@ -347,9 +348,9 @@ m_j = V_j X_j^\top (y_j - X_j \beta) / \sigma^2.
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span></span>
 <span><span class="va">fit_6</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="fu">make_logpost</span><span class="op">(</span><span class="va">ys</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="va">xs</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 20 iterations    [39ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.42σ  [26ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [60ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 20 iterations    [42ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.42σ  [32ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 6 skew-normal posterior marginals     [76ms]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">draws_6</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sampling.html">sampling</a></span><span class="op">(</span><span class="va">fit_6</span>, nsamp <span class="op">=</span> <span class="fl">20000</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">compare</span><span class="op">(</span><span class="va">draws_6</span>, <span class="va">ref</span><span class="op">$</span><span class="va">subjects_6</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -365,11 +366,11 @@ m_j = V_j X_j^\top (y_j - X_j \beta) / \sigma^2.
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 summary ────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 summary ────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -322.686 · Converged in 20 iterations (137ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -322.686 · Converged in 20 iterations (163ms)</span></span>
 <span><span class="co">#&gt; Laplace -322.994 + VB term 0.31</span></span>
-<span><span class="co">#&gt; 743 logpost calls: mode 41ms, VB 27ms, marginals 61ms</span></span>
+<span><span class="co">#&gt; 743 logpost calls: mode 44ms, VB 34ms, marginals 77ms</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Posterior marginals ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -416,9 +417,17 @@ m_j = V_j X_j^\top (y_j - X_j \beta) / \sigma^2.
 <p>The approximation holds up well when the data identify the variance components, and says so when they do not.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting linear mixed-effects models using lme4. <em>Journal of Statistical Software</em>, <em>67</em>(1), 1–48. <a href="https://doi.org/10.18637/jss.v067.i01" class="external-link uri">https://doi.org/10.18637/jss.v067.i01</a></p>
-<p>Belenky, G., Wesensten, N. J., Thorne, D. R., Thomas, M. L., Sing, H. C., Redmond, D. P., Russo, M. B., &amp; Balkin, T. J. (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: A sleep dose-response study. <em>Journal of Sleep Research</em>, <em>12</em>(1), 1–12. <a href="https://doi.org/10.1046/j.1365-2869.2003.00337.x" class="external-link uri">https://doi.org/10.1046/j.1365-2869.2003.00337.x</a></p>
-<p>Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. <em>Journal of Statistical Software</em>, <em>80</em>(1), 1–28. <a href="https://doi.org/10.18637/jss.v080.i01" class="external-link uri">https://doi.org/10.18637/jss.v080.i01</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bates2015fitting" class="csl-entry" role="listitem">
+Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting linear mixed-effects models using <span class="nocase">lme4</span>. <em>Journal of Statistical Software</em>, <em>67</em>(1), 1–48. <a href="https://doi.org/10.18637/jss.v067.i01" class="external-link">https://doi.org/10.18637/jss.v067.i01</a>
+</div>
+<div id="ref-belenky2003patterns" class="csl-entry" role="listitem">
+Belenky, G., Wesensten, N. J., Thorne, D. R., Thomas, M. L., Sing, H. C., Redmond, D. P., Russo, M. B., &amp; Balkin, T. J. (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: A sleep dose-response study. <em>Journal of Sleep Research</em>, <em>12</em>(1), 1–12. <a href="https://doi.org/10.1046/j.1365-2869.2003.00337.x" class="external-link">https://doi.org/10.1046/j.1365-2869.2003.00337.x</a>
+</div>
+<div id="ref-burkner2017brms" class="csl-entry" role="listitem">
+Bürkner, P.-C. (2017). <span class="nocase">brms</span>: An <span>R</span> package for <span>Bayesian</span> multilevel models using <span>Stan</span>. <em>Journal of Statistical Software</em>, <em>80</em>(1), 1–28. <a href="https://doi.org/10.18637/jss.v080.i01" class="external-link">https://doi.org/10.18637/jss.v080.i01</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

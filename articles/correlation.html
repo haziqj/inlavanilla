@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +107,7 @@
 </div>
 <section class="level2"><h2 id="the-data">The data<a class="anchor" aria-label="anchor" href="#the-data"></a>
 </h2>
-<p>The Holzinger and Swineford (1939) data, from the lavaan package (Rosseel, 2012), hold the scores of 301 seventh- and eighth-grade students on nine ability tests. The tests are meant to measure three abilities, three tests each: visual (<span class="math inline">\(x_1\)</span> to <span class="math inline">\(x_3\)</span>), textual (<span class="math inline">\(x_4\)</span> to <span class="math inline">\(x_6\)</span>) and speed (<span class="math inline">\(x_7\)</span> to <span class="math inline">\(x_9\)</span>).</p>
+<p>The <span class="citation" data-cites="holzinger1939study">Holzinger &amp; Swineford (<a href="#ref-holzinger1939study" role="doc-biblioref">1939</a>)</span> data, from the lavaan package <span class="citation" data-cites="rosseel2012lavaan">(<a href="#ref-rosseel2012lavaan" role="doc-biblioref">Rosseel, 2012</a>)</span>, hold the scores of 301 seventh- and eighth-grade students on nine ability tests. The tests are meant to measure three abilities, three tests each: visual (<span class="math inline">\(x_1\)</span> to <span class="math inline">\(x_3\)</span>), textual (<span class="math inline">\(x_4\)</span> to <span class="math inline">\(x_6\)</span>) and speed (<span class="math inline">\(x_7\)</span> to <span class="math inline">\(x_9\)</span>).</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">HolzingerSwineford1939</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -131,7 +131,7 @@ x_i \sim N_9(\mu, \Sigma),
 \qquad
 \Sigma = \operatorname{diag}(\sigma) \, \Omega \, \operatorname{diag}(\sigma),
 \]</span></p>
-<p>with means <span class="math inline">\(\mu\)</span>, standard deviations <span class="math inline">\(\sigma\)</span> and correlation matrix <span class="math inline">\(\Omega\)</span>. Splitting <span class="math inline">\(\Sigma\)</span> this way gives each part its own prior. The means get <span class="math inline">\(N(0, 10^2)\)</span> priors and the standard deviations <span class="math inline">\(\text{Exp}(1)\)</span> priors, both weakly informative for scores with standard deviations near one. The correlation matrix gets the LKJ prior of Lewandowski et al. (2009),</p>
+<p>with means <span class="math inline">\(\mu\)</span>, standard deviations <span class="math inline">\(\sigma\)</span> and correlation matrix <span class="math inline">\(\Omega\)</span>. Splitting <span class="math inline">\(\Sigma\)</span> this way gives each part its own prior. The means get <span class="math inline">\(N(0, 10^2)\)</span> priors and the standard deviations <span class="math inline">\(\text{Exp}(1)\)</span> priors, both weakly informative for scores with standard deviations near one. The correlation matrix gets the LKJ prior of <span class="citation" data-cites="lewandowski2009generating">Lewandowski et al. (<a href="#ref-lewandowski2009generating" role="doc-biblioref">2009</a>)</span>,</p>
 <p><span class="math display">\[
 p(\Omega) \propto \det(\Omega)^{\eta - 1}.
 \]</span></p>
@@ -182,7 +182,7 @@ L_{ii} = \sqrt{1 - \textstyle\sum_{k&lt;i} L_{ik}^2},
 <p><span class="math display">\[
 p(L) \propto \prod_{i=2}^{d} L_{ii}^{\, d - i + 2\eta - 2},
 \]</span></p>
-<p>which is Stan’s <code>lkj_corr_cholesky</code>. In the exponent, <span class="math inline">\(2\eta - 2\)</span> comes from <span class="math inline">\(\det(\Omega)^{\eta - 1} = \prod_i L_{ii}^{2\eta - 2}\)</span>, and <span class="math inline">\(d - i\)</span> from the Jacobian. The normalising constant comes from the CPCs. Under the LKJ prior they are independent, with <span class="math inline">\((z_{ij} + 1)/2 \sim \text{Beta}(b_j, b_j)\)</span> and <span class="math inline">\(b_j = \eta + (d - 1 - j)/2\)</span> (Lewandowski et al., 2009), so the constant is a product of Beta functions. With it, <code>fit$logml</code> is a proper log marginal likelihood, as it must be to compare, say, two values of <span class="math inline">\(\eta\)</span>.</p>
+<p>which is Stan’s <code>lkj_corr_cholesky</code>. In the exponent, <span class="math inline">\(2\eta - 2\)</span> comes from <span class="math inline">\(\det(\Omega)^{\eta - 1} = \prod_i L_{ii}^{2\eta - 2}\)</span>, and <span class="math inline">\(d - i\)</span> from the Jacobian. The normalising constant comes from the CPCs. Under the LKJ prior they are independent, with <span class="math inline">\((z_{ij} + 1)/2 \sim \text{Beta}(b_j, b_j)\)</span> and <span class="math inline">\(b_j = \eta + (d - 1 - j)/2\)</span> <span class="citation" data-cites="lewandowski2009generating">(<a href="#ref-lewandowski2009generating" role="doc-biblioref">Lewandowski et al., 2009</a>)</span>, so the constant is a product of Beta functions. With it, <code>fit$logml</code> is a proper log marginal likelihood, as it must be to compare, say, two values of <span class="math inline">\(\eta\)</span>.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Shape b_j of each CPC's Beta distribution, in the order of w</span></span>
@@ -249,11 +249,11 @@ p(L) \propto \prod_{i=2}^{d} L_{ii}^{\, d - i + 2\eta - 2},
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">36</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"atanh_z"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">9</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sequence.html" class="external-link">sequence</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 34 iterations    [1.3s]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.39σ  [1.3s]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 54 skew-normal posterior marginals    [1.6s]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 34 iterations    [1.7s]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.39σ  [1.8s]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 54 skew-normal posterior marginals    [2.2s]</span></span></code></pre></div>
 </div>
-<p>The fit takes about 4 seconds, and <code>summary(fit)</code> flags nothing. The parameters are named for the scale they are on, <code>log_sigma_x1</code> and <code>atanh_z21</code>, so the fit reports the standard deviations and the CPCs themselves (see the article on <a href="natural-scale.html">natural-scale summaries</a>). The first six CPCs:</p>
+<p>The fit takes about 6 seconds, and <code>summary(fit)</code> flags nothing. The parameters are named for the scale they are on, <code>log_sigma_x1</code> and <code>atanh_z21</code>, so the fit reports the standard deviations and the CPCs themselves (see the article on <a href="natural-scale.html">natural-scale summaries</a>). The first six CPCs:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">summary</span><span class="op">[</span><span class="fl">19</span><span class="op">:</span><span class="fl">24</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -391,7 +391,7 @@ p(L) \propto \prod_{i=2}^{d} L_{ii}^{\, d - i + 2\eta - 2},
 </div>
 </section><section class="level2"><h2 id="reliability">Reliability<a class="anchor" aria-label="anchor" href="#reliability"></a>
 </h2>
-<p>Draws give any function of the parameters, not only <span class="math inline">\(\Omega\)</span>. A natural one here is the reliability of each three-test scale. Cronbach’s (1951) <span class="math inline">\(\alpha\)</span> for a scale of <span class="math inline">\(k\)</span> tests is</p>
+<p>Draws give any function of the parameters, not only <span class="math inline">\(\Omega\)</span>. A natural one here is the reliability of each three-test scale. Cronbach’s <span class="citation" data-cites="cronbach1951coefficient">(<a href="#ref-cronbach1951coefficient" role="doc-biblioref">1951</a>)</span> <span class="math inline">\(\alpha\)</span> for a scale of <span class="math inline">\(k\)</span> tests is</p>
 <p><span class="math display">\[
 \alpha = \frac{k}{k - 1} \left( 1 -
 \frac{\sum_j \Sigma_{jj}}{\sum_j \sum_l \Sigma_{jl}} \right),
@@ -423,10 +423,20 @@ p(L) \propto \prod_{i=2}^{d} L_{ii}^{\, d - i + 2\eta - 2},
 <p>Over 300 students for 54 parameters is plenty. With far fewer observations per parameter the marginals come out too narrow, as for the fixed effects with six subjects in the <a href="multilevel.html">multilevel article</a>.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <em>Psychometrika</em>, <em>16</em>(3), 297–334. <a href="https://doi.org/10.1007/BF02310555" class="external-link uri">https://doi.org/10.1007/BF02310555</a></p>
-<p>Holzinger, K. J., &amp; Swineford, F. (1939). <em>A study in factor analysis: The stability of a bi-factor solution</em> (Supplementary Educational Monographs, No. 48). University of Chicago.</p>
-<p>Lewandowski, D., Kurowicka, D., &amp; Joe, H. (2009). Generating random correlation matrices based on vines and extended onion method. <em>Journal of Multivariate Analysis</em>, <em>100</em>(9), 1989–2001. <a href="https://doi.org/10.1016/j.jmva.2009.04.008" class="external-link uri">https://doi.org/10.1016/j.jmva.2009.04.008</a></p>
-<p>Rosseel, Y. (2012). lavaan: An R package for structural equation modeling. <em>Journal of Statistical Software</em>, <em>48</em>(2), 1–36. <a href="https://doi.org/10.18637/jss.v048.i02" class="external-link uri">https://doi.org/10.18637/jss.v048.i02</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-cronbach1951coefficient" class="csl-entry" role="listitem">
+Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <em>Psychometrika</em>, <em>16</em>(3), 297–334. <a href="https://doi.org/10.1007/BF02310555" class="external-link">https://doi.org/10.1007/BF02310555</a>
+</div>
+<div id="ref-holzinger1939study" class="csl-entry" role="listitem">
+Holzinger, K. J., &amp; Swineford, F. (1939). <em>A study in factor analysis: The stability of a bi-factor solution</em> (Supplementary Educational Monographs No. 48). University of Chicago.
+</div>
+<div id="ref-lewandowski2009generating" class="csl-entry" role="listitem">
+Lewandowski, D., Kurowicka, D., &amp; Joe, H. (2009). Generating random correlation matrices based on vines and extended onion method. <em>Journal of Multivariate Analysis</em>, <em>100</em>(9), 1989–2001. <a href="https://doi.org/10.1016/j.jmva.2009.04.008" class="external-link">https://doi.org/10.1016/j.jmva.2009.04.008</a>
+</div>
+<div id="ref-rosseel2012lavaan" class="csl-entry" role="listitem">
+Rosseel, Y. (2012). <span class="nocase">lavaan</span>: An <span>R</span> package for structural equation modeling. <em>Journal of Statistical Software</em>, <em>48</em>(2), 1–36. <a href="https://doi.org/10.18637/jss.v048.i02" class="external-link">https://doi.org/10.18637/jss.v048.i02</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

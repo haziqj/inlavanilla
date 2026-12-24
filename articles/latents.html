@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,7 +145,7 @@ p(u \mid y) = \int p(u \mid \theta, y)\, p(\theta \mid y)\, d\theta.
 </div>
 <section class="level2"><h2 id="gaussian-latent-variables">Gaussian latent variables<a class="anchor" aria-label="anchor" href="#gaussian-latent-variables"></a>
 </h2>
-<p>The <code>Orthodont</code> data (Potthoff &amp; Roy, 1964) hold a dental distance <span class="math inline">\(y_{ij}\)</span> for 27 children at ages 8, 10, 12 and 14. Each child <span class="math inline">\(i\)</span> has their own level:</p>
+<p>The <code>Orthodont</code> data <span class="citation" data-cites="potthoff1964generalized">(<a href="#ref-potthoff1964generalized" role="doc-biblioref">Potthoff &amp; Roy, 1964</a>)</span> hold a dental distance <span class="math inline">\(y_{ij}\)</span> for 27 children at ages 8, 10, 12 and 14. Each child <span class="math inline">\(i\)</span> has their own level:</p>
 <p><span class="math display">\[
 y_{ij} = \beta_0 + \beta_1 (\text{age}_j - 11) + u_i + \epsilon_{ij},
 \qquad u_i \sim N(0, \tau^2),
@@ -188,13 +188,13 @@ y_{ij} = \beta_0 + \beta_1 (\text{age}_j - 11) + u_i + \epsilon_{ij},
 <span>  <span class="va">logpost_growth</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b0 <span class="op">=</span> <span class="fl">24</span>, b1 <span class="op">=</span> <span class="fl">0.5</span>, log_tau <span class="op">=</span> <span class="fl">0</span>, log_sigma <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 18 iterations    [11ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.21σ  [14ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 4 skew-normal posterior marginals     [29ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 18 iterations    [12ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.21σ  [17ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 4 skew-normal posterior marginals     [33ms]</span></span>
 <span><span class="va">fit_growth</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -241.09 · Converged in 18 iterations (73ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -241.09 · Converged in 18 iterations (85ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;             Mean      SD     2.5%      50%    97.5%     Mode</span></span>
 <span><span class="co">#&gt; 1 b0     24.023   0.430   23.179   24.023   24.866   24.023 </span></span>
@@ -240,7 +240,7 @@ m_i = \frac{v}{\sigma^2} \sum_{j} \left(y_{ij} - \beta_0 -
 <p>The article on <a href="multilevel.html">multilevel models</a> uses this recipe for correlated random intercepts and slopes, and checks it against brms.</p>
 </section><section class="level2"><h2 id="discrete-latent-variables">Discrete latent variables<a class="anchor" aria-label="anchor" href="#discrete-latent-variables"></a>
 </h2>
-<p>A discrete latent variable has no density to draw from, but it has few values, and the model can be evaluated at each of them. The time between eruptions of the Old Faithful geyser (<code>faithful</code>; Azzalini &amp; Bowman, 1990) is short after a short eruption and long after a long one. A mixture of two normal distributions gives each waiting time <span class="math inline">\(y_i\)</span> a latent class <span class="math inline">\(c_i\)</span>:</p>
+<p>A discrete latent variable has no density to draw from, but it has few values, and the model can be evaluated at each of them. The time between eruptions of the Old Faithful geyser <span class="citation" data-cites="azzalini1990look">(<code>faithful</code>; <a href="#ref-azzalini1990look" role="doc-biblioref">Azzalini &amp; Bowman, 1990</a>)</span> is short after a short eruption and long after a long one. A mixture of two normal distributions gives each waiting time <span class="math inline">\(y_i\)</span> a latent class <span class="math inline">\(c_i\)</span>:</p>
 <p><span class="math display">\[
 y_i \mid c_i = k \sim N(\mu_k, \sigma_k^2),
 \qquad P(c_i = 2) = \pi,
@@ -282,13 +282,13 @@ y_i \mid c_i = k \sim N(\mu_k, \sigma_k^2),
 <span>    logit_p <span class="op">=</span> <span class="fl">0</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 20 iterations    [13ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.14σ  [8ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 5 skew-normal posterior marginals     [20ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 20 iterations    [16ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.14σ  [10ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 5 skew-normal posterior marginals     [26ms]</span></span>
 <span><span class="va">fit_mix</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -1050.49 · Converged in 20 iterations (67ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -1050.49 · Converged in 20 iterations (84ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;              Mean      SD     2.5%      50%    97.5%     Mode</span></span>
 <span><span class="co">#&gt; 1 mu1     54.649   0.713   53.296   54.633   56.094   54.599 </span></span>
@@ -341,7 +341,7 @@ P(c_i = 2 \mid y_i, \theta) =
 <p>With several binary attributes there is a class for every pattern, and the sum runs over all of them. The article on <a href="cdm.html">cognitive diagnostic models</a> classifies examinees over 8 classes in this way.</p>
 </section><section class="level2"><h2 id="no-closed-form">No closed form<a class="anchor" aria-label="anchor" href="#no-closed-form"></a>
 </h2>
-<p>The <code>cbpp</code> data (Lesnoff et al., 2004) count cases of a cattle disease in 15 herds over four periods. Herd <span class="math inline">\(j\)</span> has <span class="math inline">\(y_{jt}\)</span> cases among <span class="math inline">\(n_{jt}\)</span> animals in period <span class="math inline">\(t\)</span>, and its own level on the logit scale:</p>
+<p>The <code>cbpp</code> data <span class="citation" data-cites="lesnoff2004within">(<a href="#ref-lesnoff2004within" role="doc-biblioref">Lesnoff et al., 2004</a>)</span> count cases of a cattle disease in 15 herds over four periods. Herd <span class="math inline">\(j\)</span> has <span class="math inline">\(y_{jt}\)</span> cases among <span class="math inline">\(n_{jt}\)</span> animals in period <span class="math inline">\(t\)</span>, and its own level on the logit scale:</p>
 <p><span class="math display">\[
 y_{jt} \sim \operatorname{Binomial}\left(n_{jt},\
 \operatorname{logit}^{-1}(\beta_t + u_j)\right),
@@ -378,13 +378,13 @@ p(y_j \mid \theta) = \int f_j(z)\, \phi(z)\, dz
 <span></span>
 <span><span class="va">init</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b1 <span class="op">=</span> <span class="op">-</span><span class="fl">1.5</span>, b2 <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, b3 <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, b4 <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, log_tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit_cbpp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_cbpp</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 15 iterations    [127ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.15σ  [98ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 5 skew-normal posterior marginals     [122ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 15 iterations    [148ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.15σ  [111ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 5 skew-normal posterior marginals     [146ms]</span></span>
 <span><span class="va">fit_cbpp</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -104.92 · Converged in 15 iterations (359ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -104.92 · Converged in 15 iterations (420ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;          Mean     SD    2.5%     50%   97.5%    Mode</span></span>
 <span><span class="co">#&gt; 1 b1   -1.399  0.238  -1.884  -1.393  -0.948  -1.381</span></span>
@@ -430,7 +430,7 @@ P(z_j \text{ in strip } k \mid y_j, \theta) \approx
 <p>Nothing here is approximated beyond the strips, so these draws are the reference for the next section. A grid works for one or two latent variables per unit. Beyond that its size grows too fast.</p>
 </section><section class="level2"><h2 id="with-rtmb">With RTMB<a class="anchor" aria-label="anchor" href="#with-rtmb"></a>
 </h2>
-<p><a href="https://github.com/kaskr/RTMB" class="external-link">RTMB</a> (Kristensen, 2026) takes a different route to the same integral. The model is written with the latent variables in it, as a <em>joint</em> negative log-density of <span class="math inline">\(\theta\)</span> and <span class="math inline">\(u\)</span>, and <code>random = "u"</code> tells <code>RTMB::MakeADFun()</code> to integrate <span class="math inline">\(u\)</span> out by a Laplace approximation. Each call of <code>obj$fn(theta)</code> finds the mode of <span class="math inline">\(u\)</span> given <span class="math inline">\(\theta\)</span> and the curvature there. That mode and curvature are a Gaussian approximation of <span class="math inline">\(p(u \mid \theta, y)\)</span>, which is what <code>fun</code> needs.</p>
+<p><a href="https://github.com/kaskr/RTMB" class="external-link">RTMB</a> <span class="citation" data-cites="kristensen2026rtmb">(<a href="#ref-kristensen2026rtmb" role="doc-biblioref">Kristensen, 2026</a>)</span> takes a different route to the same integral. The model is written with the latent variables in it, as a <em>joint</em> negative log-density of <span class="math inline">\(\theta\)</span> and <span class="math inline">\(u\)</span>, and <code>random = "u"</code> tells <code>RTMB::MakeADFun()</code> to integrate <span class="math inline">\(u\)</span> out by a Laplace approximation. Each call of <code>obj$fn(theta)</code> finds the mode of <span class="math inline">\(u\)</span> given <span class="math inline">\(\theta\)</span> and the curvature there. That mode and curvature are a Gaussian approximation of <span class="math inline">\(p(u \mid \theta, y)\)</span>, which is what <code>fun</code> needs.</p>
 <p>The <code>cbpp</code> model again, with nothing integrated by hand:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
@@ -454,9 +454,9 @@ P(z_j \text{ in strip } k \mid y_j, \theta) \approx
 <span>  <span class="va">init</span>,</span>
 <span>  grad <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">theta</span><span class="op">)</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">obj</span><span class="op">$</span><span class="fu">gr</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 16 iterations    [30ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.14σ  [184ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 5 skew-normal posterior marginals     [67ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 16 iterations    [33ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.14σ  [17ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 5 skew-normal posterior marginals     [110ms]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_cbpp</span><span class="op">)</span>, RTMB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_rtmb</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          b1     b2     b3     b4   tau</span></span>
 <span><span class="co">#&gt; grid -1.399 -2.397 -2.539 -3.011 0.727</span></span>
@@ -526,10 +526,20 @@ P(z_j \text{ in strip } k \mid y_j, \theta) \approx
 <p>In every case <code>fun</code> and <code>logpost</code> must describe the same model. Building both on one helper, as <code>unpack()</code>, <code>log_joint()</code> and <code>herd_loglik()</code> are here, keeps them in step.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Azzalini, A., &amp; Bowman, A. W. (1990). A look at some data on the Old Faithful geyser. <em>Applied Statistics</em>, <em>39</em>(3), 357–365. <a href="https://doi.org/10.2307/2347385" class="external-link uri">https://doi.org/10.2307/2347385</a></p>
-<p>Kristensen, K. (2026). <em>RTMB: R bindings for TMB</em> (Version 2.0) [Computer software]. <a href="https://doi.org/10.32614/CRAN.package.RTMB" class="external-link uri">https://doi.org/10.32614/CRAN.package.RTMB</a></p>
-<p>Lesnoff, M., Laval, G., Bonnet, P., Abdicho, S., Workalemahu, A., Kifle, D., Peyraud, A., Lancelot, R., &amp; Thiaucourt, F. (2004). Within-herd spread of contagious bovine pleuropneumonia in Ethiopian highlands. <em>Preventive Veterinary Medicine</em>, <em>64</em>(1), 27–40. <a href="https://doi.org/10.1016/j.prevetmed.2004.03.005" class="external-link uri">https://doi.org/10.1016/j.prevetmed.2004.03.005</a></p>
-<p>Potthoff, R. F., &amp; Roy, S. N. (1964). A generalized multivariate analysis of variance model useful especially for growth curve problems. <em>Biometrika</em>, <em>51</em>(3–4), 313–326. <a href="https://doi.org/10.1093/biomet/51.3-4.313" class="external-link uri">https://doi.org/10.1093/biomet/51.3-4.313</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-azzalini1990look" class="csl-entry" role="listitem">
+Azzalini, A., &amp; Bowman, A. W. (1990). A look at some data on the <span>Old</span> <span>Faithful</span> geyser. <em>Applied Statistics</em>, <em>39</em>(3), 357–365. <a href="https://doi.org/10.2307/2347385" class="external-link">https://doi.org/10.2307/2347385</a>
+</div>
+<div id="ref-kristensen2026rtmb" class="csl-entry" role="listitem">
+Kristensen, K. (2026). <em><span>RTMB</span>: <span>R</span> bindings for <span>TMB</span></em> (Version 2.0) [Computer software]. <a href="https://doi.org/10.32614/CRAN.package.RTMB" class="external-link">https://doi.org/10.32614/CRAN.package.RTMB</a>
+</div>
+<div id="ref-lesnoff2004within" class="csl-entry" role="listitem">
+Lesnoff, M., Laval, G., Bonnet, P., Abdicho, S., Workalemahu, A., Kifle, D., Peyraud, A., Lancelot, R., &amp; Thiaucourt, F. (2004). Within-herd spread of contagious bovine pleuropneumonia in <span>Ethiopian</span> highlands. <em>Preventive Veterinary Medicine</em>, <em>64</em>(1), 27–40. <a href="https://doi.org/10.1016/j.prevetmed.2004.03.005" class="external-link">https://doi.org/10.1016/j.prevetmed.2004.03.005</a>
+</div>
+<div id="ref-potthoff1964generalized" class="csl-entry" role="listitem">
+Potthoff, R. F., &amp; Roy, S. N. (1964). A generalized multivariate analysis of variance model useful especially for growth curve problems. <em>Biometrika</em>, <em>51</em>(3–4), 313–326. <a href="https://doi.org/10.1093/biomet/51.3-4.313" class="external-link">https://doi.org/10.1093/biomet/51.3-4.313</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

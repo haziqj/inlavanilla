@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +107,7 @@
 </div>
 <section class="level2"><h2 id="the-data">The data<a class="anchor" aria-label="anchor" href="#the-data"></a>
 </h2>
-<p>The Examination for the Certificate of Proficiency in English (ECPE) data (Templin &amp; Hoffman, 2013), from the edmdata package, hold the right or wrong answers of 2,922 examinees to 28 grammar items. A Q-matrix records which of three attributes each item requires: morphosyntactic, cohesive and lexical rules.</p>
+<p>The Examination for the Certificate of Proficiency in English (ECPE) data <span class="citation" data-cites="templin2013obtaining">(<a href="#ref-templin2013obtaining" role="doc-biblioref">Templin &amp; Hoffman, 2013</a>)</span>, from the edmdata package, hold the right or wrong answers of 2,922 examinees to 28 grammar items. A Q-matrix records which of three attributes each item requires: morphosyntactic, cohesive and lexical rules.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass</a></span><span class="op">(</span><span class="va">items_ecpe</span><span class="op">)</span></span>
@@ -174,9 +174,9 @@ P(y_{ij} = 1 \mid c)^{y_{ij}} \{1 - P(y_{ij} = 1 \mid c)\}^{1 - y_{ij}}.
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"pi"</span>, <span class="va">classes</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, <span class="va">init</span>, vb_correction <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 191 iterations   [26.1s]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.51σ  [20.7s]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 63 skew-normal posterior marginals    [8.0s]</span></span></code></pre></div>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 191 iterations   [35.3s]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.51σ  [28.0s]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 63 skew-normal posterior marginals    [11.2s]</span></span></code></pre></div>
 </div>
 <p>Draws give the parameters on the probability scale, and the share of examinees who have mastered each attribute, <span class="math inline">\(\sum_c \pi_c \alpha_{ck}\)</span>:</p>
 <div class="cell" data-layout-align="center">
@@ -283,7 +283,11 @@ P(y_{ij} = 1 \mid c)^{y_{ij}} \{1 - P(y_{ij} = 1 \mid c)\}^{1 - y_{ij}}.
 </div>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Templin, J., &amp; Hoffman, L. (2013). Obtaining diagnostic classification model estimates using Mplus. <em>Educational Measurement: Issues and Practice</em>, <em>32</em>(2), 37–50. <a href="https://doi.org/10.1111/emip.12010" class="external-link uri">https://doi.org/10.1111/emip.12010</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-templin2013obtaining" class="csl-entry" role="listitem">
+Templin, J., &amp; Hoffman, L. (2013). Obtaining diagnostic classification model estimates using <span>Mplus</span>. <em>Educational Measurement: Issues and Practice</em>, <em>32</em>(2), 37–50. <a href="https://doi.org/10.1111/emip.12010" class="external-link">https://doi.org/10.1111/emip.12010</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

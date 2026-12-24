@@ -374,14 +374,14 @@ fit <- inla_vanilla(
   grad = stable_gradient,
   hess = hessian
 )
-#> ✔ Found the posterior mode in 11 iterations    [943ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.92σ  [236ms]
-#> ✔ Fitted 14 skew-normal posterior marginals    [799ms]
+#> ✔ Found the posterior mode in 11 iterations    [867ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.92σ  [226ms]
+#> ✔ Fitted 14 skew-normal posterior marginals    [797ms]
 
 print(fit)
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1135.76 · Converged in 11 iterations (2.0s)
+#> Log marginal likelihood: -1135.76 · Converged in 11 iterations (1.9s)
 #> 
 #>            Mean      SD     2.5%      50%    97.5%     Mode
 #>  1 A11   1.193   0.273    0.736    1.164    1.801    1.099 
@@ -400,6 +400,7 @@ print(fit)
 #> 14 u22  -0.238   0.209   -0.711   -0.212    0.099   -0.151 
 #> 
 #> ! 2 checks flagged by `summary()`.
+#> ℹ `diagnostics(fit, type = "flagged")` lists them.
 ```
 
 ### Diagnostics
@@ -555,5 +556,5 @@ time dynamic modeling. *Psychological Methods*, *23*(4), 774–799.
 
 Jamil, H., & Rue, H. (2026). Approximate Bayesian inference for
 structural equation models using integrated nested Laplace
-approximations. *Psychometrika*.
+approximations. *Psychometrika*. Advance online publication.
 <https://doi.org/10.1017/psy.2026.10170>

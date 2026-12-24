@@ -222,6 +222,8 @@ read "Not converged: VB did not settle": the VB mean from `logpost`
 values alone is then approximate, and supplying `grad` is the fix.
 Printing the fit ends with a line for its warnings and one counting the
 checks flagged here, each shown only when there are any.
+`diagnostics(fit, type = "flagged")` returns the flagged checks and
+parameters as a data frame.
 [`vignette("diagnostics", package = "inlavanilla")`](https://haziqj.ml/inlavanilla/articles/diagnostics.md)
 explains every check with examples.
 

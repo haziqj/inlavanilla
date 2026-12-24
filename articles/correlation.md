@@ -23,11 +23,12 @@ data(HolzingerSwineford1939, package = "lavaan")
 
 ## The data
 
-The Holzinger and Swineford (1939) data, from the lavaan package
-(Rosseel, 2012), hold the scores of 301 seventh- and eighth-grade
-students on nine ability tests. The tests are meant to measure three
-abilities, three tests each: visual (\\x_1\\ to \\x_3\\), textual
-(\\x_4\\ to \\x_6\\) and speed (\\x_7\\ to \\x_9\\).
+The Holzinger & Swineford ([1939](#ref-holzinger1939study)) data, from
+the lavaan package ([Rosseel, 2012](#ref-rosseel2012lavaan)), hold the
+scores of 301 seventh- and eighth-grade students on nine ability tests.
+The tests are meant to measure three abilities, three tests each: visual
+(\\x_1\\ to \\x_3\\), textual (\\x_4\\ to \\x_6\\) and speed (\\x_7\\ to
+\\x_9\\).
 
 ``` r
 
@@ -57,7 +58,7 @@ matrix \\\Omega\\. Splitting \\\Sigma\\ this way gives each part its own
 prior. The means get \\N(0, 10^2)\\ priors and the standard deviations
 \\\text{Exp}(1)\\ priors, both weakly informative for scores with
 standard deviations near one. The correlation matrix gets the LKJ prior
-of Lewandowski et al. (2009),
+of Lewandowski et al. ([2009](#ref-lewandowski2009generating)),
 
 \\ p(\Omega) \propto \det(\Omega)^{\eta - 1}. \\
 
@@ -137,9 +138,10 @@ comes from \\\det(\Omega)^{\eta - 1} = \prod_i L\_{ii}^{2\eta - 2}\\,
 and \\d - i\\ from the Jacobian. The normalising constant comes from the
 CPCs. Under the LKJ prior they are independent, with \\(z\_{ij} + 1)/2
 \sim \text{Beta}(b_j, b_j)\\ and \\b_j = \eta + (d - 1 - j)/2\\
-(Lewandowski et al., 2009), so the constant is a product of Beta
-functions. With it, `fit$logml` is a proper log marginal likelihood, as
-it must be to compare, say, two values of \\\eta\\.
+([Lewandowski et al., 2009](#ref-lewandowski2009generating)), so the
+constant is a product of Beta functions. With it, `fit$logml` is a
+proper log marginal likelihood, as it must be to compare, say, two
+values of \\\eta\\.
 
 ``` r
 
@@ -226,12 +228,12 @@ init <- c(
   setNames(rep(0, 36), paste0("atanh_z", rep(2:9, 1:8), sequence(1:8)))
 )
 fit <- inla_vanilla(logpost, init)
-#> ✔ Found the posterior mode in 34 iterations    [1.3s]
-#> ✔ Applied VB mean correction; max |δ| = 0.39σ  [1.3s]
-#> ✔ Fitted 54 skew-normal posterior marginals    [1.6s]
+#> ✔ Found the posterior mode in 34 iterations    [1.7s]
+#> ✔ Applied VB mean correction; max |δ| = 0.39σ  [1.8s]
+#> ✔ Fitted 54 skew-normal posterior marginals    [2.2s]
 ```
 
-The fit takes about 4 seconds, and `summary(fit)` flags nothing. The
+The fit takes about 6 seconds, and `summary(fit)` flags nothing. The
 parameters are named for the scale they are on, `log_sigma_x1` and
 `atanh_z21`, so the fit reports the standard deviations and the CPCs
 themselves (see the article on [natural-scale
@@ -410,7 +412,8 @@ par(op)
 
 Draws give any function of the parameters, not only \\\Omega\\. A
 natural one here is the reliability of each three-test scale. Cronbach’s
-(1951) \\\alpha\\ for a scale of \\k\\ tests is
+([1951](#ref-cronbach1951coefficient)) \\\alpha\\ for a scale of \\k\\
+tests is
 
 \\ \alpha = \frac{k}{k - 1} \left( 1 - \frac{\sum_j \Sigma\_{jj}}{\sum_j
 \sum_l \Sigma\_{jl}} \right), \\
@@ -459,7 +462,7 @@ tests. *Psychometrika*, *16*(3), 297–334.
 
 Holzinger, K. J., & Swineford, F. (1939). *A study in factor analysis:
 The stability of a bi-factor solution* (Supplementary Educational
-Monographs, No. 48). University of Chicago.
+Monographs No. 48). University of Chicago.
 
 Lewandowski, D., Kurowicka, D., & Joe, H. (2009). Generating random
 correlation matrices based on vines and extended onion method. *Journal

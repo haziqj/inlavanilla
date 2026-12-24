@@ -26,11 +26,11 @@ data(PoliticalDemocracy, package = "lavaan")
 
 ## The model
 
-The `PoliticalDemocracy` data in lavaan come from Bollen (1989). For 75
-developing countries they hold three indicators of industrialisation in
-1960 (`x1`–`x3`), and the same four indicators of political democracy in
-1960 (`y1`–`y4`) and 1965 (`y5`–`y8`). In the lavaan syntax that
-INLAvaan takes, the model is:
+The `PoliticalDemocracy` data in lavaan come from Bollen
+([1989](#ref-bollen1989structural)). For 75 developing countries they
+hold three indicators of industrialisation in 1960 (`x1`–`x3`), and the
+same four indicators of political democracy in 1960 (`y1`–`y4`) and 1965
+(`y5`–`y8`). In the lavaan syntax that INLAvaan takes, the model is:
 
 ``` r
 
@@ -222,11 +222,11 @@ fit_inlavaan <- INLAvaan::asem(
   meanstructure = TRUE,
   verbose = FALSE
 )
-#> ✔ Found the posterior mode in 81 iterations    [373ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.54σ  [138ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [587ms]
+#> ✔ Found the posterior mode in 81 iterations    [472ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.54σ  [192ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [801ms]
 #> ⠙ Drawing from the posterior and summarising.
-#> ✔ Summarised 1,000 draws from the posterior    [419ms]
+#> ✔ Summarised 1,000 draws from the posterior    [512ms]
 #> ℹ Computed posterior fit measures: PPP, DIC.
 int <- INLAvaan::get_inlavaan_internal(fit_inlavaan)
 ```
@@ -280,7 +280,7 @@ time_per_call <- function(f, n) {
 }
 us_r <- time_per_call(function() logpost_r(init), n = 1000)
 us_r
-#> [1] 70
+#> [1] 79
 ```
 
 With `vb_correction = "none"`,
@@ -291,8 +291,8 @@ skew-normal marginals:
 ``` r
 
 fit_r <- inla_vanilla(logpost_r, init, vb_correction = "none")
-#> ✔ Found the posterior mode in 82 iterations    [568ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [469ms]
+#> ✔ Found the posterior mode in 82 iterations    [608ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [522ms]
 fit_r$counts
 #> logpost    grad    hess 
 #>   11633       0       0
@@ -409,11 +409,12 @@ double logpost_cpp(const Map<VectorXd> theta, const Map<MatrixXd> Y) {
 
 ### The gradient
 
-The gradient of the log-likelihood has a closed form (Neudecker &
-Satorra, 1991), and costs about as much as the log-likelihood itself.
-Write \\D\\ for the \\n \times 11\\ matrix of data minus \\\nu\\ and
-\\\Omega = \Sigma^{-1}\\. The derivative of the log-likelihood is
-\\\Omega D^\top \mathbf{1}\\ with respect to \\\nu\\, and
+The gradient of the log-likelihood has a closed form ([Neudecker &
+Satorra, 1991](#ref-neudecker1991linear)), and costs about as much as
+the log-likelihood itself. Write \\D\\ for the \\n \times 11\\ matrix of
+data minus \\\nu\\ and \\\Omega = \Sigma^{-1}\\. The derivative of the
+log-likelihood is \\\Omega D^\top \mathbf{1}\\ with respect to \\\nu\\,
+and
 
 \\ G = \tfrac{1}{2} \left( \Omega D^\top D \\ \Omega - n \Omega \right)
 \\
@@ -548,10 +549,10 @@ us_cpp <- time_per_call(function() logpost_cpp(init, Y), n = 10000)
 us_grad <- time_per_call(function() grad_cpp(init, Y), n = 10000)
 c(R = us_r, `C++` = us_cpp, `C++ gradient` = us_grad)
 #>            R          C++ C++ gradient 
-#>         70.0          7.1          7.3
+#>         79.0          8.8          8.6
 ```
 
-The C++ log-posterior is about 10 times faster than the R one, and the
+The C++ log-posterior is about 9 times faster than the R one, and the
 analytic gradient costs about the same as one log-posterior, where
 finite differences need 40.
 
@@ -563,22 +564,22 @@ the workspace, as `logpost_r()` does, and passes it to `logpost_cpp()`:
 
 lp_cpp <- function(theta) logpost_cpp(theta, Y)
 fit_cpp <- inla_vanilla(lp_cpp, init)
-#> ✔ Found the posterior mode in 82 iterations    [80ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.61σ  [61ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [139ms]
+#> ✔ Found the posterior mode in 82 iterations    [99ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.61σ  [81ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [168ms]
 ```
 
-It took 15,309 calls. In R, at 70 microseconds a call, these would take
-about 1.1 seconds. With the gradient, through `gr_cpp()`, which does the
+It took 15,309 calls. In R, at 79 microseconds a call, these would take
+about 1.2 seconds. With the gradient, through `gr_cpp()`, which does the
 same for `grad_cpp()`:
 
 ``` r
 
 gr_cpp <- function(theta) grad_cpp(theta, Y)
 fit <- inla_vanilla(lp_cpp, init, grad = gr_cpp)
-#> ✔ Found the posterior mode in 87 iterations    [8ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.54σ  [4ms]
-#> ✔ Fitted 39 skew-normal posterior marginals    [113ms]
+#> ✔ Found the posterior mode in 87 iterations    [12ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.54σ  [5ms]
+#> ✔ Fitted 39 skew-normal posterior marginals    [129ms]
 ```
 
 [`inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/inla_vanilla.md)
@@ -591,13 +592,13 @@ Here neither does. The calls and times (in seconds) of the three fits:
 fits <- list(`R, no VB` = fit_r, `C++` = fit_cpp, `C++ and gradient` = fit)
 t(sapply(fits, function(f) c(f$counts, round(f$timing, 2))))
 #>                  logpost grad hess init laplace   vb marginals diagnostics
-#> R, no VB           11633    0    0    0    0.57 0.00      0.47           0
-#> C++                15309    0    0    0    0.08 0.06      0.14           0
-#> C++ and gradient    1127  559    0    0    0.01 0.00      0.11           0
+#> R, no VB           11633    0    0    0    0.61 0.00      0.52           0
+#> C++                15309    0    0    0    0.10 0.08      0.17           0
+#> C++ and gradient    1127  559    0    0    0.01 0.02      0.13           0
 #>                  total
-#> R, no VB          1.05
-#> C++               0.29
-#> C++ and gradient  0.13
+#> R, no VB          1.14
+#> C++               0.36
+#> C++ and gradient  0.16
 ```
 
 With a gradient, the VB correction takes it at \\2m + 1 = 79\\ points,
@@ -664,11 +665,11 @@ load it.
 ``` r
 
 summary(fit)
-#> ── INLAvanilla v26.12.15 summary ────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1686.790 · Converged in 87 iterations (131ms)
+#> Log marginal likelihood: -1686.790 · Converged in 87 iterations (162ms)
 #> Laplace -1687.471 + VB term 0.68
-#> 1127 logpost and 559 grad calls: mode 9ms, VB 5ms, marginals 114ms
+#> 1127 logpost and 559 grad calls: mode 13ms, VB 16ms, marginals 130ms
 #> 
 #> ── Posterior marginals ──
 #> 

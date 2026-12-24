@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,7 +105,7 @@
 </div>
 <section class="level2"><h2 id="the-model">The model<a class="anchor" aria-label="anchor" href="#the-model"></a>
 </h2>
-<p>Person <span class="math inline">\(i\)</span> answers item <span class="math inline">\(j\)</span> with <span class="math inline">\(y_{ij} = 1\)</span> when a latent response <span class="math inline">\(y^*_{ij} = \lambda_j \eta_i + \epsilon_{ij}\)</span> exceeds the threshold <span class="math inline">\(\tau_j\)</span>, with factor <span class="math inline">\(\eta_i \sim N(0, 1)\)</span>. We use the <em>delta</em> parameterisation, as lavaan (Rosseel, 2012) calls it, which fixes <span class="math inline">\(\operatorname{Var}(y^*_{ij}) = 1\)</span>. Then <span class="math inline">\(\lambda_j\)</span> is the correlation of <span class="math inline">\(y^*_{ij}\)</span> with the factor, <span class="math inline">\(\tau_j = -\Phi^{-1}\{P(y_{ij} = 1)\}\)</span>, and</p>
+<p>Person <span class="math inline">\(i\)</span> answers item <span class="math inline">\(j\)</span> with <span class="math inline">\(y_{ij} = 1\)</span> when a latent response <span class="math inline">\(y^*_{ij} = \lambda_j \eta_i + \epsilon_{ij}\)</span> exceeds the threshold <span class="math inline">\(\tau_j\)</span>, with factor <span class="math inline">\(\eta_i \sim N(0, 1)\)</span>. We use the <em>delta</em> parameterisation, as lavaan <span class="citation" data-cites="rosseel2012lavaan">(<a href="#ref-rosseel2012lavaan" role="doc-biblioref">Rosseel, 2012</a>)</span> calls it, which fixes <span class="math inline">\(\operatorname{Var}(y^*_{ij}) = 1\)</span>. Then <span class="math inline">\(\lambda_j\)</span> is the correlation of <span class="math inline">\(y^*_{ij}\)</span> with the factor, <span class="math inline">\(\tau_j = -\Phi^{-1}\{P(y_{ij} = 1)\}\)</span>, and</p>
 <p><span class="math display">\[
 P(y_{ij} = 1 \mid \eta_i) =
 \Phi\left( \frac{\lambda_j \eta_i - \tau_j}{\sqrt{1 - \lambda_j^2}} \right).
@@ -141,7 +141,7 @@ p(y_i) = \int \prod_j P(y_{ij} \mid \eta) \, \phi(\eta) \, d\eta
 </div>
 </section><section class="level2"><h2 id="the-quadrature">The quadrature<a class="anchor" aria-label="anchor" href="#the-quadrature"></a>
 </h2>
-<p>The Golub and Welsch (1969) algorithm gives the nodes and weights for <span class="math inline">\(N(0, 1)\)</span> as the eigenvalues and squared first components of the eigenvectors of a tridiagonal matrix. With 21 nodes, the rule integrates polynomials up to degree 41 exactly, among them the variance:</p>
+<p>The <span class="citation" data-cites="golub1969calculation">Golub &amp; Welsch (<a href="#ref-golub1969calculation" role="doc-biblioref">1969</a>)</span> algorithm gives the nodes and weights for <span class="math inline">\(N(0, 1)\)</span> as the eigenvalues and squared first components of the eigenvectors of a tridiagonal matrix. With 21 nodes, the rule integrates polynomials up to degree 41 exactly, among them the variance:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gh_normal</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
@@ -183,13 +183,13 @@ p(y_i) = \int \prod_j P(y_{ij} \mid \eta) \, \phi(\eta) \, d\eta
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"tau"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost</span>, <span class="va">init</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 35 iterations    [144ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.17σ  [94ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 12 skew-normal posterior marginals    [100ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 35 iterations    [152ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.17σ  [115ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 12 skew-normal posterior marginals    [114ms]</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──</span></span>
+<span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -1683.00 · Converged in 35 iterations (359ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -1683.00 · Converged in 35 iterations (405ms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                Mean      SD     2.5%      50%    97.5%     Mode</span></span>
 <span><span class="co">#&gt;  1 lambda1   0.3790  0.0708   0.2357   0.3807   0.5128   0.3842</span></span>
@@ -241,8 +241,14 @@ p(y_i) = \int \prod_j P(y_{ij} \mid \eta) \, \phi(\eta) \, d\eta
 <p>For two correlated factors, the nodes become a product grid, mapped through the Cholesky factor of the factor correlation matrix; <code>lab/binary-cfa-model.R</code> has the code.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Golub, G. H., &amp; Welsch, J. H. (1969). Calculation of Gauss quadrature rules. <em>Mathematics of Computation</em>, <em>23</em>(106), 221–230. <a href="https://doi.org/10.1090/S0025-5718-69-99647-1" class="external-link uri">https://doi.org/10.1090/S0025-5718-69-99647-1</a></p>
-<p>Rosseel, Y. (2012). lavaan: An R package for structural equation modeling. <em>Journal of Statistical Software</em>, <em>48</em>(2), 1–36. <a href="https://doi.org/10.18637/jss.v048.i02" class="external-link uri">https://doi.org/10.18637/jss.v048.i02</a></p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-golub1969calculation" class="csl-entry" role="listitem">
+Golub, G. H., &amp; Welsch, J. H. (1969). Calculation of <span>Gauss</span> quadrature rules. <em>Mathematics of Computation</em>, <em>23</em>(106), 221–230. <a href="https://doi.org/10.1090/S0025-5718-69-99647-1" class="external-link">https://doi.org/10.1090/S0025-5718-69-99647-1</a>
+</div>
+<div id="ref-rosseel2012lavaan" class="csl-entry" role="listitem">
+Rosseel, Y. (2012). <span class="nocase">lavaan</span>: An <span>R</span> package for structural equation modeling. <em>Journal of Statistical Software</em>, <em>48</em>(2), 1–36. <a href="https://doi.org/10.18637/jss.v048.i02" class="external-link">https://doi.org/10.18637/jss.v048.i02</a>
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

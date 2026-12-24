@@ -22,7 +22,8 @@ of the fit. Printing the fit opens with the log marginal likelihood and
 whether the fit converged, and ends with a line counting its warnings
 and one counting the flagged checks, each shown only when there are any,
 so even a fit run with `silent = TRUE` shows that something needs a
-look.
+look. `diagnostics(fit, type = "flagged")` lists the flagged checks and
+their parameters.
 
 Two of the checks say whether the computation reached its solution: the
 mode check and the VB check. When both pass, the fit has converged. The
@@ -48,10 +49,11 @@ Most of these are the checks of INLAvaan’s
 under the same names. Two have new names, which INLAvaan will use from
 its version 0.4.0: `hess_cond_cor` is INLAvaan’s `hess_cond` taken on
 the correlation scale, free of units (`hess_cond` is now the raw one, as
-in INLAvaan), and `unscanned_mass` is its `scan_end_mass`. Jamil and Rue
-(2026) use the VB shift and NMAD as fit diagnostics, and the gap between
-the skew-normal and VB means as an internal check; the mode shift, the
-Hessian condition number and the unscanned mass come from INLAvaan’s
+in INLAvaan), and `unscanned_mass` is its `scan_end_mass`. Jamil & Rue
+([2026](#ref-jamil2026approximate)) use the VB shift and NMAD as fit
+diagnostics, and the gap between the skew-normal and VB means as an
+internal check; the mode shift, the Hessian condition number and the
+unscanned mass come from INLAvaan’s
 [`diagnostics()`](https://haziqj.ml/inlavanilla/reference/diagnostics.md),
 not from the paper. The levels of those five checks are INLAvaan’s, and
 the fit-time warning uses its words. The VB settling, VB one-step and
@@ -60,10 +62,12 @@ gap checks, which only
 [`summary()`](https://rdrr.io/r/base/summary.html) flags. Every level is
 a package default, chosen so that a healthy fit stays silent, and not a
 calibrated cut-off: a tripped check is a prompt to look again, and
-silence is not a certificate of accuracy. In the simulations of Jamil
-and Rue (2026, Section 4.4), the VB shift and NMAD track the loss of
-accuracy, and the paper reports a calibration of the expected error
-against them in its Supplementary Material. \## A healthy fit
+silence is not a certificate of accuracy. In the simulations of Jamil &
+Rue ([2026, Section 4.4](#ref-jamil2026approximate)), the VB shift and
+NMAD track the loss of accuracy, and the paper reports a calibration of
+the expected error against them in its Supplementary Material.
+
+## A healthy fit
 
 Poisson counts with a Gamma(2, 1) prior on the rate, on the log scale:
 
@@ -80,11 +84,11 @@ logpost_pois <- function(theta) {
 }
 fit_pois <- inla_vanilla(logpost_pois, c(log_rate = 0), silent = TRUE)
 summary(fit_pois)
-#> ── INLAvanilla v26.12.15 summary ────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.354 · Converged in 7 iterations (17ms)
+#> Log marginal likelihood: -12.354 · Converged in 7 iterations (19ms)
 #> Laplace -12.362 + VB term 0.0085
-#> 72 logpost calls: mode 6ms, VB 1ms, marginals 5ms
+#> 72 logpost calls: mode 6ms, VB 2ms, marginals 5ms
 #> 
 #> ── Posterior marginals ──
 #> 
@@ -151,18 +155,18 @@ allows posterior SDs from \\10^{-6}\\ to \\10^4\\, so the check uses
 `hess_cond_cor`.
 
 The VB correction recentres the Gaussian at the shift that minimises its
-Kullback-Leibler divergence from the posterior (Jamil & Rue, 2026,
-Section 3.1). `vb_shift_sigma` is how far it moved each mean from the
-mode, in posterior SDs. `vb_shift` is the same shift on the scale of
-`logpost`, and `kld`, half the square of `vb_shift_sigma`, is the
-Kullback-Leibler divergence of each shifted marginal from the unshifted
-one. A shift of a few tenths is normal for a skewed posterior; a shift
-above 1 SD means that the posterior is far from the Laplace Gaussian.
-With `vb_correction = "full"`, when the fixed-point iteration hands over
-to the optimiser, `fit$diagnostics$vb` records it, and
-[`summary()`](https://rdrr.io/r/base/summary.html) and the verbose
-output report it, but, as in INLAvaan, it is not flagged: it is a route
-of the solver, not a sign of a poor approximation.
+Kullback-Leibler divergence from the posterior ([Jamil & Rue, 2026,
+Section 3.1](#ref-jamil2026approximate)). `vb_shift_sigma` is how far it
+moved each mean from the mode, in posterior SDs. `vb_shift` is the same
+shift on the scale of `logpost`, and `kld`, half the square of
+`vb_shift_sigma`, is the Kullback-Leibler divergence of each shifted
+marginal from the unshifted one. A shift of a few tenths is normal for a
+skewed posterior; a shift above 1 SD means that the posterior is far
+from the Laplace Gaussian. With `vb_correction = "full"`, when the
+fixed-point iteration hands over to the optimiser, `fit$diagnostics$vb`
+records it, and [`summary()`](https://rdrr.io/r/base/summary.html) and
+the verbose output report it, but, as in INLAvaan, it is not flagged: it
+is a route of the solver, not a sign of a poor approximation.
 
 Where the solver lands is checked as the mode is. `vb_step_sigma` is the
 step still to go at the VB mean, in posterior SDs: the fixed-point step
@@ -266,18 +270,19 @@ cannot settle any closer.
 
 The skew-normal mean and the VB mean both estimate the posterior mean,
 by different routes. Both recover the leading, \\O(n^{-1})\\ shift from
-the mode to the mean, so they agree to \\O(n^{-2})\\ (Jamil & Rue, 2026,
-Proposition 3.4). `mean_gap` is their gap in posterior SDs. A gap
-signals that the higher-order terms of that expansion about the mode
-matter, or numerical error (Section 5.1), and a gap above 0.1 is
-flagged.
+the mode to the mean, so they agree to \\O(n^{-2})\\ ([Jamil & Rue,
+2026](#ref-jamil2026approximate), Proposition 3.4). `mean_gap` is their
+gap in posterior SDs. A gap signals that the higher-order terms of that
+expansion about the mode matter, or numerical error (Section 5.1), and a
+gap above 0.1 is flagged.
 
 ## The skew-normal fit
 
 `nmad` is the largest gap between the fitted skew-normal and the scanned
-log-posterior, on the density scale and relative to the peak (Jamil &
-Rue, 2026, Section 4.4). A skew-normal has one mode and one direction of
-skew, so it cannot follow a marginal with two bumps:
+log-posterior, on the density scale and relative to the peak ([Jamil &
+Rue, 2026, Section 4.4](#ref-jamil2026approximate)). A skew-normal has
+one mode and one direction of skew, so it cannot follow a marginal with
+two bumps:
 
 ``` r
 
@@ -285,9 +290,9 @@ logpost_mix <- function(theta) {
   log(0.7 * dnorm(theta[[1]], 0, 1) + 0.3 * dnorm(theta[[1]], 3, 1))
 }
 fit_mix <- inla_vanilla(logpost_mix, c(theta = -0.2))
-#> ✔ Found the posterior mode in 4 iterations     [4ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.19σ  [12ms]
-#> ✔ Fitted 1 skew-normal posterior marginal      [2ms]
+#> ✔ Found the posterior mode in 4 iterations     [5ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.19σ  [15ms]
+#> ✔ Fitted 1 skew-normal posterior marginal      [3ms]
 #> Warning: Fit diagnostics flagged 3 potential issues:
 #> ✖ The skew-normal follows the scanned marginal posterior poorly (NMAD >
 #>   0.1) for `theta` (0.20): its credible limits may be off.
@@ -298,7 +303,7 @@ fit_mix <- inla_vanilla(logpost_mix, c(theta = -0.2))
 #> ✖ Heavy tails for `theta`: the density is still over 5% of its peak 4σ
 #>   either side of the mode, where the scan ends, so the tails beyond rest on
 #>   the extrapolation of the skew-normal.
-#> ℹ Inspect with `diagnostics(fit)` and `diagnostics(fit, type = "param")`;
+#> ℹ List what is flagged with `diagnostics(fit, type = "flagged")`;
 #>   `vignette("diagnostics", package = "inlavanilla")` explains each check.
 ```
 
@@ -335,6 +340,26 @@ diagnostics(fit_mix, type = "param")
 #>   mean_gap gamma1 tails ridge_bend
 #> 1   0.9681      0 FALSE          0
 ```
+
+`type = "flagged"` keeps only what
+[`summary()`](https://rdrr.io/r/base/summary.html) flags, with a row for
+each check and parameter, and the level that the value is over. In a
+model with many parameters it is the place to start. Here it also shows
+the mean gap, which never warns:
+
+``` r
+
+diagnostics(fit_mix, type = "flagged")
+#>            check parameter  value level
+#> 1           nmad     theta  0.196   0.1
+#> 2 unscanned_mass     theta 0.0913  0.05
+#> 3          tails     theta      0    NA
+#> 4       mean_gap     theta  0.968   0.1
+```
+
+A fit with no flags gives no rows, so in a simulation
+`nrow(diagnostics(fit, type = "flagged")) == 0` picks out the clean
+fits.
 
 `plot(type = "sn_fit")` shows the fit against the scan it was fitted to,
 as INLAvaan’s plot of the same name does: on the scan coordinate, in
@@ -389,13 +414,14 @@ neither.](diagnostics_files/figure-html/mixture-plot-1.png)
 
 Each marginal is scanned along a straight line through the mode, the
 conditional mode path (CMP) on which the Laplace Gaussian puts the other
-parameters at their conditional mode given this one (Jamil & Rue, 2026,
-Lemma 3.1). The straight line is a first-order approximation to a
-possibly curved ridge of high posterior density (Section 3.2.1). When
-the ridge bends away from the CMP, the scan misses log-density, and the
-marginal comes out too narrow. The ridge bend, `ridge_bend`,
-inlavanilla’s own check, is the log-density, in nats, that one Newton
-step in the other parameters would recover at \\\pm 2\\ posterior SDs.
+parameters at their conditional mode given this one ([Jamil & Rue,
+2026](#ref-jamil2026approximate), Lemma 3.1). The straight line is a
+first-order approximation to a possibly curved ridge of high posterior
+density (Section 3.2.1). When the ridge bends away from the CMP, the
+scan misses log-density, and the marginal comes out too narrow. The
+ridge bend, `ridge_bend`, inlavanilla’s own check, is the log-density,
+in nats, that one Newton step in the other parameters would recover at
+\\\pm 2\\ posterior SDs.
 
 This happens when a parameter’s spread depends on another parameter that
 the data pin down poorly. A normal mean with an unknown SD, from 12
@@ -515,10 +541,11 @@ beyond the window.
 
 The third case is the known limit of a skew-normal at a boundary: no
 check that reads only the scanned window can see a tail that starts
-beyond it. Jamil and Rue (2026, Section 4.4) find the same miss in the
-lower tail of a variance near zero, the boundary pile-up that a unimodal
-skew-normal cannot capture. In the structural equation model of the
-[Rcpp article](https://haziqj.ml/inlavanilla/articles/rcpp.md), two log
+beyond it. Jamil & Rue ([2026, Section 4.4](#ref-jamil2026approximate))
+find the same miss in the lower tail of a variance near zero, the
+boundary pile-up that a unimodal skew-normal cannot capture. In the
+structural equation model of the [Rcpp
+article](https://haziqj.ml/inlavanilla/articles/rcpp.md), two log
 residual variances behave like this, more strongly. Their skew-normal
 marginals are too narrow on the log scale, although on the variance
 scale the error is much smaller. INLAvaan gives the same marginals
@@ -530,10 +557,11 @@ The fit-time warning is a condition of class
 `inlavanilla_diagnostics_warning`, which is also an
 `inlavanilla_warning`. Its headline counts the problems, as INLAvaan’s
 does, and it names at most three parameters for each;
-[`summary()`](https://rdrr.io/r/base/summary.html) lists them all. With
-`silent = TRUE` nothing is printed, and every warning raised during the
-fit is kept in `fit$warnings` as plain text, a line per bullet with no
-wrapping, which suits simulations. Here it is wrapped to fit the page:
+[`summary()`](https://rdrr.io/r/base/summary.html) and
+`diagnostics(fit, type = "flagged")` list them all. With `silent = TRUE`
+nothing is printed, and every warning raised during the fit is kept in
+`fit$warnings` as plain text, a line per bullet with no wrapping, which
+suits simulations. Here it is wrapped to fit the page:
 
 ``` r
 
@@ -552,7 +580,7 @@ writeLines(strwrap(bullets, width = 76, exdent = 2))
 #> ✖ Heavy tails for `theta`: the density is still over 5% of its peak 4σ
 #>   either side of the mode, where the scan ends, so the tails beyond rest on
 #>   the extrapolation of the skew-normal.
-#> ℹ Inspect with `diagnostics(fit)` and `diagnostics(fit, type = "param")`;
+#> ℹ List what is flagged with `diagnostics(fit, type = "flagged")`;
 #>   `vignette("diagnostics", package = "inlavanilla")` explains each check.
 ```
 

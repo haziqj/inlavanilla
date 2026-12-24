@@ -16,8 +16,9 @@ library(inlavanilla)
 Person \\i\\ answers item \\j\\ with \\y\_{ij} = 1\\ when a latent
 response \\y^\*\_{ij} = \lambda_j \eta_i + \epsilon\_{ij}\\ exceeds the
 threshold \\\tau_j\\, with factor \\\eta_i \sim N(0, 1)\\. We use the
-*delta* parameterisation, as lavaan (Rosseel, 2012) calls it, which
-fixes \\\operatorname{Var}(y^\*\_{ij}) = 1\\. Then \\\lambda_j\\ is the
+*delta* parameterisation, as lavaan ([Rosseel,
+2012](#ref-rosseel2012lavaan)) calls it, which fixes
+\\\operatorname{Var}(y^\*\_{ij}) = 1\\. Then \\\lambda_j\\ is the
 correlation of \\y^\*\_{ij}\\ with the factor, \\\tau_j =
 -\Phi^{-1}\\P(y\_{ij} = 1)\\\\, and
 
@@ -67,10 +68,11 @@ nrow(patterns)
 
 ## The quadrature
 
-The Golub and Welsch (1969) algorithm gives the nodes and weights for
-\\N(0, 1)\\ as the eigenvalues and squared first components of the
-eigenvectors of a tridiagonal matrix. With 21 nodes, the rule integrates
-polynomials up to degree 41 exactly, among them the variance:
+The Golub & Welsch ([1969](#ref-golub1969calculation)) algorithm gives
+the nodes and weights for \\N(0, 1)\\ as the eigenvalues and squared
+first components of the eigenvectors of a tridiagonal matrix. With 21
+nodes, the rule integrates polynomials up to degree 41 exactly, among
+them the variance:
 
 ``` r
 
@@ -123,13 +125,13 @@ init <- c(
   setNames(rep(0, 6), paste0("tau", 1:6))
 )
 fit <- inla_vanilla(logpost, init)
-#> ✔ Found the posterior mode in 35 iterations    [144ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [94ms]
-#> ✔ Fitted 12 skew-normal posterior marginals    [100ms]
+#> ✔ Found the posterior mode in 35 iterations    [152ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [115ms]
+#> ✔ Fitted 12 skew-normal posterior marginals    [114ms]
 fit
-#> ── INLAvanilla v26.12.15 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1683.00 · Converged in 35 iterations (359ms)
+#> Log marginal likelihood: -1683.00 · Converged in 35 iterations (405ms)
 #> 
 #>                Mean      SD     2.5%      50%    97.5%     Mode
 #>  1 lambda1   0.3790  0.0708   0.2357   0.3807   0.5128   0.3842

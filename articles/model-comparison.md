@@ -2,7 +2,8 @@
 
 ## Predictive accuracy from one fit
 
-Leave-one-out cross-validation (LOO) asks how well a model predicts each
+Leave-one-out cross-validation (LOO; [Vehtari et al.,
+2017](#ref-vehtari2017practical)) asks how well a model predicts each
 observation when that observation is left out of the fit. Summed over
 the observations, this is the expected log predictive density,
 \\\mathrm{elpd}\_{\mathrm{loo}}\\, and it compares models on the scale
@@ -12,7 +13,7 @@ Refitting once per observation is slow.
 [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) gets the
 answer from the one fit, with no refits and no posterior draws: it
 expands each observation’s log-likelihood to second order around the
-posterior (Alhyari et al., 2026).
+posterior ([Alhyari et al., 2026](#ref-alhyari2026deterministic)).
 [`waic()`](https://haziqj.ml/inlavanilla/reference/loo.md) gives the
 widely applicable information criterion from the same expansion.
 
@@ -65,9 +66,9 @@ logpost_pois <- function(theta) {
 
 init_pois <- setNames(numeric(ncol(X)), colnames(X))
 fit_pois <- inla_vanilla(logpost_pois, init_pois)
-#> ✔ Found the posterior mode in 29 iterations    [13ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.025σ [18ms]
-#> ✔ Fitted 6 skew-normal posterior marginals     [23ms]
+#> ✔ Found the posterior mode in 29 iterations    [15ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.025σ [23ms]
+#> ✔ Fitted 6 skew-normal posterior marginals     [28ms]
 ```
 
 [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) takes the fit
@@ -241,13 +242,13 @@ waic(fit_nb, loglik_nb)
 ## The DIC
 
 [`dic()`](https://haziqj.ml/inlavanilla/reference/dic.md) gives the
-deviance information criterion (Spiegelhalter et al., 2002) from
-posterior draws. With \\D(\vartheta) = -2 \log p(y \mid \vartheta)\\ the
-deviance, the DIC is the posterior mean of \\D\\ plus the effective
-number of parameters \\p_D\\, which is that mean less the deviance at
-the posterior mean. A lower DIC is better. It takes the fit and
-`loglik`, as [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md)
-does:
+deviance information criterion ([Spiegelhalter et al.,
+2002](#ref-spiegelhalter2002bayesian)) from posterior draws. With
+\\D(\vartheta) = -2 \log p(y \mid \vartheta)\\ the deviance, the DIC is
+the posterior mean of \\D\\ plus the effective number of parameters
+\\p_D\\, which is that mean less the deviance at the posterior mean. A
+lower DIC is better. It takes the fit and `loglik`, as
+[`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) does:
 
 ``` r
 
@@ -329,7 +330,7 @@ time_loo <- system.time(loo(fit_nb, loglik_nb))
 
 c(refits = time_refit[["elapsed"]], loo = time_loo[["elapsed"]])
 #> refits    loo 
-#>  4.712  0.004
+#>  5.924  0.005
 c(refits = sum(elpd_refit), loo = loo_nb$estimates["elpd_loo", "Estimate"])
 #>    refits       loo 
 #> -202.6061 -202.1444
@@ -369,9 +370,10 @@ leaves out one observation at a time. For grouped data, sum each group’s
 terms, so that `loglik` returns one term per group:
 [`loo()`](https://haziqj.ml/inlavanilla/reference/loo.md) then leaves
 out a whole group at a time, and estimates how well the model predicts a
-new group (leave-one-cluster-out; Alhyari et al., 2026). Either way the
-units must be conditionally independent given the parameters, so that
-the log-likelihood is the sum of the terms.
+new group (leave-one-cluster-out; [Alhyari et al.,
+2026](#ref-alhyari2026deterministic)). Either way the units must be
+conditionally independent given the parameters, so that the
+log-likelihood is the sum of the terms.
 
 ## Influential observations
 
