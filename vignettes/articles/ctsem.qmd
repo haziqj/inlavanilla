@@ -4,6 +4,8 @@ author:
   - name: Junhwan Lee
   - name: Haziq Jamil
     role: Editor
+bibliography: refs.bib
+csl: apa.csl
 knitr:
   opts_chunk:
     collapse: true
@@ -26,17 +28,19 @@ options(
 )
 ```
 
-Continuous-time structural equation models (CTSEM) describe the dynamics of latent processes in continuous time and link them to observations. For example, stress levels cannot be directly observed but can be inferred from questionnaire responses measuring how anxious an individual feels. In practice, such observations, whether collected through questionnaires or wearable devices, are often irregularly spaced in time, making CTSEMs particularly suitable for modeling these data. However, as the number of individuals and observations per individual increase, the computational cost of Bayesian inference can become substantial. To address this computational challenge, this article presents an efficient approach to likelihood evaluation by exploiting the Gaussian Markov structure of the latent processes, enabling fast Bayesian inference with INLA.
+Continuous-time structural equation models [CTSEM\; @driver2017continuous; @driver2018hierarchical] describe the dynamics of latent processes in continuous time and link them to observations. For example, stress levels cannot be directly observed but can be inferred from questionnaire responses measuring how anxious an individual feels. In practice, such observations, whether collected through questionnaires or wearable devices, are often irregularly spaced in time, making CTSEMs particularly suitable for modeling these data. 
+
+However, as the number of individuals and observations per individual increase, the computational cost of Bayesian inference can become substantial. To address this computational challenge, this article presents an efficient approach to likelihood evaluation by exploiting the Gaussian Markov structure of the latent processes, enabling fast Bayesian inference with the INLA-based method of @jamil2026approximate.
 
 ## Model
 
 Consider a random-intercept continuous-time cross-lagged model with two items and two latent processes. The cross-lagged structure allows the two latent processes to influence each other over time, while the random intercepts account for individual differences in responses. For example, anxiety and feelings of being overwhelmed may influence each other over time. Moreover, even at the same latent level of anxiety, some individuals may consistently report higher levels of anxiety than others. The random-intercept captures such individual-specific differences. Note that the code provided here is only applicable to models with two observed items and a 2-dimensional latent state.
 
-![The model for one individual at three unequally spaced occasions. Circles are the latent processes, squares the observed items, and grey circles the random intercepts. The orange arrows are the dynamics, whose strength depends on the time gap $\Delta_j$ between occasions.](ctsem-diagram.svg){width=60% fig-align="center" fig-alt="Path diagram of two latent processes, eta 1 and eta 2, at three occasions. Each process affects itself and the other at the next occasion. Each item is measured by its own process and has a random intercept shared by all occasions."}
+![The model for one individual at three unequally spaced occasions. Circles are the latent processes, squares the observed items, and grey circles the random intercepts. The orange arrows are the dynamics, whose strength depends on the time gap $\Delta_j$ between occasions (the subscript $s$ is dropped).](ctsem-diagram.svg){width=60% fig-align="center" fig-alt="Path diagram of two latent processes, eta 1 and eta 2, at three occasions. Each process affects itself and the other at the next occasion. Each item is measured by its own process and has a random intercept shared by all occasions."}
 
 ### Observation model
 
-For individual $s$ at time $t$, the observation model is given by
+There are $N$ individuals. Individual $s = 1, \dots, N$ is observed at $T_s$ time points $t_{s1} < \dots < t_{sT_s}$. These need not be equally spaced, and both their number and their values may differ between individuals. Write $\Delta_{sj} = t_{sj} - t_{s,j-1}$ for the time gaps. For individual $s$ at time $t$, the observation model is given by
 $$
 \vec{y}_s(t) = \vec{\nu} + \vec{u}_s + \vec{\eta}_s(t) + \vec{\epsilon}_s(t),
 $$
@@ -151,7 +155,7 @@ The data must satisfy the following requirements:
     - `Y1`: Observed value of the first item
     - `Y2`: Observed value of the second item
 
-The simulated dataset `ctstantestdat` provided by the `ctsem` package is used in this article. In this case, only rows containing missing values are removed, as all other requirements are already satisfied.
+The simulated dataset `ctstantestdat` provided by the `ctsem` package is used in this article. It has $N = 30$ individuals with 10 time points each, a balanced design, although the model does not need one. The time points are irregular: they differ between individuals, and the gaps range from 0.10 to 1.06. Only rows containing missing values are removed, as all other requirements are already satisfied. This drops one row, so that $T_1 = 9$ and $T_s = 10$ for the others, 299 observations in all.
 
 ```{r}
 #| label: data
@@ -212,12 +216,12 @@ stationary_covariance <- function(A, G) {
 
 By integrating out the latent states and random-intercept, the subject-specific likelihood is given by the following Gaussian density:
 $$
-\vec{y}_s \mid \theta \sim \mathcal{N}_{2T}
+\vec{y}_s \mid \theta \sim \mathcal{N}_{2T_s}
 \left(
-\vec{1}_{T}\otimes\vec{\nu},\;
+\vec{1}_{T_s}\otimes\vec{\nu},\;
 Q_s^{-1}
-+ (\vec{1}_{T}\vec{1}_{T}^{\top})\otimes\Phi
-+ I_{T}\otimes R
++ (\vec{1}_{T_s}\vec{1}_{T_s}^{\top})\otimes\Phi
++ I_{T_s}\otimes R
 \right),
 $$
 
@@ -459,3 +463,8 @@ round(t(sd_ratio[worst, ]), 2)
 ```
 
 The default fit understates these standard deviations by `r round(100 * (1 - max(sd_ratio[worst, "linear"])))`% to `r round(100 * (1 - min(sd_ratio[worst, "linear"])))`%, so its intervals are too short. The Laplace scan recovers most of the loss for `A11` and `u11`, and about half of it for `sd2` and `u22`. The ridge bend flagged all of these but `sd1` without any MCMC, so check it before reporting intervals from the default fit.
+
+## References
+
+::: {#refs}
+:::
