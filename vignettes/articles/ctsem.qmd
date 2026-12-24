@@ -469,14 +469,7 @@ round(t(sd_ratio[worst, ]), 2)
 
 The default fit understates these standard deviations by `r round(100 * (1 - max(sd_ratio[worst, "linear"])))`% to `r round(100 * (1 - min(sd_ratio[worst, "linear"])))`%, so its intervals are too short. The Laplace scan recovers most of the loss for `A11` and `u11`, and about half of it for `sd2` and `u22`.
 
-The flags pointed to most of these parameters without any MCMC. Only one of the five has no flag:
-
-```{r}
-#| label: not-flagged
-setdiff(worst, flagged$names)
-```
-
-So list the flagged parameters before reporting intervals from the default fit. A flag says where to look, not how far off a marginal is: `g22` has the second largest ridge bend, but its standard deviation is `r round(sd_ratio["g22", "linear"], 2)` times that from MCMC.
+The diagnostics are thus able to flag problematic parameters without running any MCMC. Here they flagged four of these five, and missed only `sd1`, whose standard deviation is the least understated.
 
 ## References
 
