@@ -6,6 +6,8 @@ Authors@R: c(
            comment = c(ORCID = "0000-0003-3298-1010")),
     person("Håvard", "Rue", role = "ctb",
            comment = c(ORCID = "0000-0002-0222-1881", "Statistical and computational methodology")),
+    person("Junhwan", "Lee", role = "ctb",
+           comment = "Continuous-time SEM (ctsem) vignette"),
     person("Thomas", "Luu", role = "cph",
            comment = "Skew-normal quantile approximation (Apache License 2.0)")
   )
@@ -51,4 +53,4 @@ Config/Needs/website: haziqj/INLAvaan, edmdata, ggplot2, lavaan, lme4, Rcpp, Rcp
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
