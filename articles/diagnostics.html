@@ -101,7 +101,7 @@
     <section class="level2"><h2 id="what-can-go-wrong">What can go wrong<a class="anchor" aria-label="anchor" href="#what-can-go-wrong"></a>
 </h2>
 <p><code><a href="../reference/inla_vanilla.html">inla_vanilla()</a></code> approximates a posterior in stages, and each stage can fail in its own way. The mode search can stop short. The Gaussian can be a poor centre, so the VB correction moves far. A skew-normal can fail to match the shape of a marginal. And each marginal is fitted to a scan of only <span class="math inline">\(\pm 4\)</span> posterior SDs around the mode, so whatever lies beyond is extrapolated. A posterior SD in these checks is the Laplace SD at the mode, <span class="math inline">\(\sqrt{\Sigma_{jj}}\)</span>, as in INLAvaan; it is not the SD column of the summary table, which is the skew-normal’s.</p>
-<p>Each stage is checked as it runs, at almost no cost: the checks reuse what the fit has already computed. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports every check and flags the values that look off, and <code><a href="../reference/diagnostics.html">diagnostics()</a></code> returns them as numbers. Most problems also raise one warning at the end of the fit. Printing the fit opens with the log marginal likelihood and whether the fit converged, and ends with a line counting its warnings and one counting the flagged checks, each shown only when there are any, so even a fit run with <code>silent = TRUE</code> shows that something needs a look. <code>diagnostics(fit, type = "flagged")</code> lists the flagged checks and their parameters.</p>
+<p>Each stage is checked as it runs, at almost no cost: the checks reuse what the fit has already computed. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports every check and flags the values that look off, and <code><a href="../reference/diagnostics.html">diagnostics()</a></code> returns them as numbers. Most problems also raise one warning at the end of the fit. Printing the fit opens with the log marginal likelihood and whether the fit converged, and ends with a line counting its warnings and one counting the flagged checks, each shown only when there are any, so even a fit run with <code>silent = TRUE</code> shows that something needs a look. <code>diagnostics(fit, type = "flagged")</code> lists the flagged parameters.</p>
 <p>Two of the checks say whether the computation reached its solution: the mode check and the VB check. When both pass, the fit has converged. The others judge how well the approximation fits the posterior, which a converged fit can still do badly.</p>
 <table class="table caption-top">
 <colgroup>
@@ -222,9 +222,9 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_pois</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ── INLAvanilla v26.12.24 summary ────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -12.354 · Converged in 7 iterations (19ms)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -12.354 · Converged in 7 iterations (21ms)</span></span>
 <span><span class="co">#&gt; Laplace -12.362 + VB term 0.0085</span></span>
-<span><span class="co">#&gt; 72 logpost calls: mode 6ms, VB 2ms, marginals 5ms</span></span>
+<span><span class="co">#&gt; 72 logpost calls: mode 7ms, VB 2ms, marginals 6ms</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Posterior marginals ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -276,7 +276,7 @@
 <span><span class="op">}</span></span>
 <span><span class="va">fit_mix</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span><span class="va">logpost_mix</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ✔ Found the posterior mode in 4 iterations     [5ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.19σ  [15ms]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.19σ  [16ms]</span></span>
 <span><span class="co">#&gt; ✔ Fitted 1 skew-normal posterior marginal      [3ms]</span></span>
 <span><span class="co">#&gt; Warning: Fit diagnostics flagged 3 potential issues:</span></span>
 <span><span class="co">#&gt; ✖ The skew-normal follows the scanned marginal posterior poorly (NMAD &gt;</span></span>
@@ -317,15 +317,15 @@
 <span><span class="co">#&gt;   mean_gap gamma1 tails ridge_bend</span></span>
 <span><span class="co">#&gt; 1   0.9681      0 FALSE          0</span></span></code></pre></div>
 </div>
-<p><code>type = "flagged"</code> keeps only what <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> flags, with a row for each check and parameter, and the level that the value is over. In a model with many parameters it is the place to start. Here it also shows the mean gap, which never warns:</p>
+<p><code>type = "flagged"</code> keeps only the parameters that <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> flags, and the checks that flag them. In a model with many parameters it is the place to start. Here it also shows the mean gap, which never warns:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit_mix</span>, type <span class="op">=</span> <span class="st">"flagged"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            check parameter  value level</span></span>
-<span><span class="co">#&gt; 1           nmad     theta  0.196   0.1</span></span>
-<span><span class="co">#&gt; 2 unscanned_mass     theta 0.0913  0.05</span></span>
-<span><span class="co">#&gt; 3          tails     theta      0    NA</span></span>
-<span><span class="co">#&gt; 4       mean_gap     theta  0.968   0.1</span></span></code></pre></div>
+<span><span class="co">#&gt;          nmad  unscanned_mass  tails  mean_gap</span></span>
+<span><span class="co">#&gt; 1 theta  0.20           0.091  heavy      0.97</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ℹ Flagged: nmad &gt; 0.1, unscanned_mass &gt; 0.05, heavy tails,</span></span>
+<span><span class="co">#&gt;   |mean_gap| &gt; 0.1.</span></span></code></pre></div>
 </div>
 <p>A fit with no flags gives no rows, so in a simulation <code>nrow(diagnostics(fit, type = "flagged")) == 0</code> picks out the clean fits.</p>
 <p><code>plot(type = "sn_fit")</code> shows the fit against the scan it was fitted to, as INLAvaan’s plot of the same name does: on the scan coordinate, in posterior SDs from the mode, the log-posterior along the scan (“Raw”), the same with the volume correction added (“Corrected”), and the fitted skew-normal. NMAD is the largest gap between the last two. <code>type = "sn_fit_log"</code> draws the same on a log scale.</p>

@@ -499,14 +499,14 @@ Q_s^{-1}
 <span>  grad <span class="op">=</span> <span class="va">stable_gradient</span>,</span>
 <span>  hess <span class="op">=</span> <span class="va">hessian</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ Found the posterior mode in 11 iterations    [867ms]</span></span>
-<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.92σ  [226ms]</span></span>
-<span><span class="co">#&gt; ✔ Fitted 14 skew-normal posterior marginals    [797ms]</span></span>
+<span><span class="co">#&gt; ✔ Found the posterior mode in 11 iterations    [1.1s]</span></span>
+<span><span class="co">#&gt; ✔ Applied VB mean correction; max |δ| = 0.92σ  [262ms]</span></span>
+<span><span class="co">#&gt; ✔ Fitted 14 skew-normal posterior marginals    [919ms]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Log marginal likelihood: -1135.76 · Converged in 11 iterations (1.9s)</span></span>
+<span><span class="co">#&gt; Log marginal likelihood: -1135.76 · Converged in 11 iterations (2.3s)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;            Mean      SD     2.5%      50%    97.5%     Mode</span></span>
 <span><span class="co">#&gt;  1 A11   1.193   0.273    0.736    1.164    1.801    1.099 </span></span>
@@ -529,7 +529,26 @@ Q_s^{-1}
 </div>
 <section class="level3"><h3 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a>
 </h3>
-<p>The last line of the output says that two checks are flagged. The <em>ridge bend</em> is flagged for 10 of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The <em>mean gap</em> is flagged for 6: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on <a href="diagnostics.html">diagnostics</a> explains both.</p>
+<p>The last two lines of the output say that two checks are flagged, and how to list them:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">flagged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"flagged"</span><span class="op">)</span></span>
+<span><span class="va">flagged</span></span>
+<span><span class="co">#&gt;         ridge_bend  mean_gap</span></span>
+<span><span class="co">#&gt;  1 A11        4.63     -0.32</span></span>
+<span><span class="co">#&gt;  2 A12        2.55      0.08</span></span>
+<span><span class="co">#&gt;  3 A21        2.23      0.13</span></span>
+<span><span class="co">#&gt;  4 A22        1.96     -0.04</span></span>
+<span><span class="co">#&gt;  5 g11        0.48      0.03</span></span>
+<span><span class="co">#&gt;  6 g22        2.66     -0.20</span></span>
+<span><span class="co">#&gt;  7 sd2        0.58      0.54</span></span>
+<span><span class="co">#&gt;  8 u11        0.77      0.60</span></span>
+<span><span class="co">#&gt;  9 u21        1.70      0.07</span></span>
+<span><span class="co">#&gt; 10 u22        0.67      0.12</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ℹ Flagged: ridge_bend &gt; 0.25, |mean_gap| &gt; 0.1.</span></span></code></pre></div>
+</div>
+<p>Each row is a flagged parameter, and each column is a check that flags at least one of them, at the level in the last line. In the console the flagged values are in bold. The <em>ridge bend</em> is flagged for 10 of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The <em>mean gap</em> is flagged for 6: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on <a href="diagnostics.html">diagnostics</a> explains both.</p>
 <p>There are three ways to improve the fit:</p>
 <ol type="1">
 <li>
@@ -541,7 +560,7 @@ Q_s^{-1}
 </ol>
 <p>Here we keep the priors and the parameterisation of <code>ctsem</code>, and try the second:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_laplace</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inla_vanilla.html">inla_vanilla</a></span><span class="op">(</span></span>
 <span>  logpost <span class="op">=</span> <span class="va">stable_logpost</span>,</span>
 <span>  init <span class="op">=</span> <span class="va">init</span>,</span>
@@ -555,7 +574,7 @@ Q_s^{-1}
 </h3>
 <p>What does the fast default miss? We sampled the same posterior with the NUTS sampler of <code>ctsem</code>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">ctModel</span><span class="op">(</span></span>
 <span>  type <span class="op">=</span> <span class="st">"ct"</span>,</span>
 <span>  manifestNames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Y1"</span>, <span class="st">"Y2"</span><span class="op">)</span>,</span>
@@ -573,12 +592,12 @@ Q_s^{-1}
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="st">"ctsem-mcmc.RData"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>In the plot, the grey areas are the MCMC posteriors, and the lines are the two approximations.</p>
 <div class="cell" data-layout-align="center">
-<details class="code-fold"><summary>Code for the plot</summary><div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code for the plot</summary><div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/sampling.html">sampling</a></span><span class="op">(</span><span class="va">fit</span>, nsamp <span class="op">=</span> <span class="fl">1e5</span><span class="op">)</span><span class="op">)</span></span>
@@ -623,7 +642,7 @@ Q_s^{-1}
 </div>
 <p>The linear scan finds the peak of every posterior, but misses part of the tails: the right tail of <code>A11</code>, and the left tails of <code>sd1</code>, <code>sd2</code>, <code>u11</code> and <code>u22</code>. For these five, the table gives the standard deviation from each scan as a proportion of that from MCMC.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sd_ratio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>  linear <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">summary</span><span class="op">[</span>, <span class="st">"SD"</span><span class="op">]</span>,</span>
 <span>  laplace <span class="op">=</span> <span class="va">ref</span><span class="op">$</span><span class="va">laplace</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">sd</span></span>
@@ -634,7 +653,8 @@ Q_s^{-1}
 <span><span class="co">#&gt; linear  0.66 0.77 0.46 0.59 0.39</span></span>
 <span><span class="co">#&gt; laplace 0.95 0.83 0.73 1.00 0.71</span></span></code></pre></div>
 </div>
-<p>The default fit understates these standard deviations by 23% to 61%, so its intervals are too short. The Laplace scan recovers most of the loss for <code>A11</code> and <code>u11</code>, and about half of it for <code>sd2</code> and <code>u22</code>. The ridge bend flagged all of these but <code>sd1</code> without any MCMC, so check it before reporting intervals from the default fit.</p>
+<p>The default fit understates these standard deviations by 23% to 61%, so its intervals are too short. The Laplace scan recovers most of the loss for <code>A11</code> and <code>u11</code>, and about half of it for <code>sd2</code> and <code>u22</code>.</p>
+<p>The diagnostics are thus able to flag problematic parameters without running any MCMC. Here they flagged four of these five, and missed only <code>sd1</code>, whose standard deviation is the least understated.</p>
 </section></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">

@@ -374,14 +374,14 @@ fit <- inla_vanilla(
   grad = stable_gradient,
   hess = hessian
 )
-#> ✔ Found the posterior mode in 11 iterations    [867ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.92σ  [226ms]
-#> ✔ Fitted 14 skew-normal posterior marginals    [797ms]
+#> ✔ Found the posterior mode in 11 iterations    [1.1s]
+#> ✔ Applied VB mean correction; max |δ| = 0.92σ  [262ms]
+#> ✔ Fitted 14 skew-normal posterior marginals    [919ms]
 
 print(fit)
 #> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1135.76 · Converged in 11 iterations (1.9s)
+#> Log marginal likelihood: -1135.76 · Converged in 11 iterations (2.3s)
 #> 
 #>            Mean      SD     2.5%      50%    97.5%     Mode
 #>  1 A11   1.193   0.273    0.736    1.164    1.801    1.099 
@@ -405,12 +405,36 @@ print(fit)
 
 ### Diagnostics
 
-The last line of the output says that two checks are flagged. The *ridge
-bend* is flagged for 10 of the 14 parameters: the region of high
-posterior density is curved, and the straight line that the default scan
-follows leaves it, so these marginals may be too narrow. The *mean gap*
-is flagged for 6: the two estimates of the posterior mean disagree, a
-sign that the posterior is far from Gaussian. The article on
+The last two lines of the output say that two checks are flagged, and
+how to list them:
+
+``` r
+
+flagged <- diagnostics(fit, type = "flagged")
+flagged
+#>         ridge_bend  mean_gap
+#>  1 A11        4.63     -0.32
+#>  2 A12        2.55      0.08
+#>  3 A21        2.23      0.13
+#>  4 A22        1.96     -0.04
+#>  5 g11        0.48      0.03
+#>  6 g22        2.66     -0.20
+#>  7 sd2        0.58      0.54
+#>  8 u11        0.77      0.60
+#>  9 u21        1.70      0.07
+#> 10 u22        0.67      0.12
+#> 
+#> ℹ Flagged: ridge_bend > 0.25, |mean_gap| > 0.1.
+```
+
+Each row is a flagged parameter, and each column is a check that flags
+at least one of them, at the level in the last line. In the console the
+flagged values are in bold. The *ridge bend* is flagged for 10 of the 14
+parameters: the region of high posterior density is curved, and the
+straight line that the default scan follows leaves it, so these
+marginals may be too narrow. The *mean gap* is flagged for 6: the two
+estimates of the posterior mean disagree, a sign that the posterior is
+far from Gaussian. The article on
 [diagnostics](https://haziqj.ml/inlavanilla/articles/diagnostics.md)
 explains both.
 
@@ -539,9 +563,11 @@ round(t(sd_ratio[worst, ]), 2)
 
 The default fit understates these standard deviations by 23% to 61%, so
 its intervals are too short. The Laplace scan recovers most of the loss
-for `A11` and `u11`, and about half of it for `sd2` and `u22`. The ridge
-bend flagged all of these but `sd1` without any MCMC, so check it before
-reporting intervals from the default fit.
+for `A11` and `u11`, and about half of it for `sd2` and `u22`.
+
+The diagnostics are thus able to flag problematic parameters without
+running any MCMC. Here they flagged four of these five, and missed only
+`sd1`, whose standard deviation is the least understated.
 
 ## References
 

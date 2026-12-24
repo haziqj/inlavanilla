@@ -97,13 +97,13 @@ fit_growth <- inla_vanilla(
   logpost_growth,
   c(b0 = 24, b1 = 0.5, log_tau = 0, log_sigma = 0)
 )
-#> ✔ Found the posterior mode in 18 iterations    [12ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.21σ  [17ms]
-#> ✔ Fitted 4 skew-normal posterior marginals     [33ms]
+#> ✔ Found the posterior mode in 18 iterations    [14ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.21σ  [19ms]
+#> ✔ Fitted 4 skew-normal posterior marginals     [37ms]
 fit_growth
 #> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -241.09 · Converged in 18 iterations (85ms)
+#> Log marginal likelihood: -241.09 · Converged in 18 iterations (93ms)
 #> 
 #>             Mean      SD     2.5%      50%    97.5%     Mode
 #> 1 b0     24.023   0.430   23.179   24.023   24.866   24.023 
@@ -211,13 +211,13 @@ fit_mix <- inla_vanilla(
     logit_p = 0
   )
 )
-#> ✔ Found the posterior mode in 20 iterations    [16ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [10ms]
-#> ✔ Fitted 5 skew-normal posterior marginals     [26ms]
+#> ✔ Found the posterior mode in 20 iterations    [18ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [8ms]
+#> ✔ Fitted 5 skew-normal posterior marginals     [21ms]
 fit_mix
 #> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1050.49 · Converged in 20 iterations (84ms)
+#> Log marginal likelihood: -1050.49 · Converged in 20 iterations (76ms)
 #> 
 #>              Mean      SD     2.5%      50%    97.5%     Mode
 #> 1 mu1     54.649   0.713   53.296   54.633   56.094   54.599 
@@ -335,13 +335,13 @@ logpost_cbpp <- function(theta) {
 
 init <- c(b1 = -1.5, b2 = -2, b3 = -2, b4 = -2, log_tau = log(0.5))
 fit_cbpp <- inla_vanilla(logpost_cbpp, init)
-#> ✔ Found the posterior mode in 15 iterations    [148ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.15σ  [111ms]
-#> ✔ Fitted 5 skew-normal posterior marginals     [146ms]
+#> ✔ Found the posterior mode in 15 iterations    [165ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.15σ  [89ms]
+#> ✔ Fitted 5 skew-normal posterior marginals     [160ms]
 fit_cbpp
 #> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -104.92 · Converged in 15 iterations (420ms)
+#> Log marginal likelihood: -104.92 · Converged in 15 iterations (431ms)
 #> 
 #>          Mean     SD    2.5%     50%   97.5%    Mode
 #> 1 b1   -1.399  0.238  -1.884  -1.393  -0.948  -1.381
@@ -431,9 +431,9 @@ fit_rtmb <- inla_vanilla(
   init,
   grad = function(theta) -as.vector(obj$gr(unname(theta)))
 )
-#> ✔ Found the posterior mode in 16 iterations    [33ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [17ms]
-#> ✔ Fitted 5 skew-normal posterior marginals     [110ms]
+#> ✔ Found the posterior mode in 16 iterations    [47ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.14σ  [16ms]
+#> ✔ Fitted 5 skew-normal posterior marginals     [96ms]
 round(rbind(grid = coef(fit_cbpp), RTMB = coef(fit_rtmb)), 3)
 #>          b1     b2     b3     b4   tau
 #> grid -1.399 -2.397 -2.539 -3.011 0.727

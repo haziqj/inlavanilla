@@ -1,12 +1,12 @@
 # Diagnostics of an INLAvanilla fit
 
 The checks of each stage of the approximation, as numbers: a summary of
-the whole fit, a table with one row per parameter, or a table of the
-flagged checks alone. They are the checks of INLAvaan's `diagnostics()`,
-in the same order and under the same names, two of them under the names
-INLAvaan will use from its version 0.4.0 (`hess_cond_cor`, and
-`unscanned_mass` for its `scan_end_mass`), followed by inlavanilla's
-own. The fit-time warning and the flags of
+the whole fit, a table with one row per parameter, or that table for the
+flagged parameters alone. They are the checks of INLAvaan's
+`diagnostics()`, in the same order and under the same names, two of them
+under the names INLAvaan will use from its version 0.4.0
+(`hess_cond_cor`, and `unscanned_mass` for its `scan_end_mass`),
+followed by inlavanilla's own. The fit-time warning and the flags of
 [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)
 are computed from the same numbers, and
 [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)
@@ -45,7 +45,7 @@ diagnostics(object, type = c("global", "param", "flagged"), ...)
 
   `"global"` (the default) for the diagnostics of the whole fit,
   `"param"` for those of each parameter, or `"flagged"` for the flagged
-  checks alone.
+  parameters and checks alone.
 
 ## Value
 
@@ -221,22 +221,16 @@ and then inlavanilla's own:
   [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)
   describes.
 
-**Flagged checks** (`type = "flagged"`), a data frame with a row for
-each check and parameter that
+**Flagged parameters** (`type = "flagged"`), a data frame with a row for
+each parameter that
 [`summary.inla_vanilla()`](https://haziqj.ml/inlavanilla/reference/summary.inla_vanilla.md)
-flags, in the order of its lines and with the worst parameter of each
-check first. A fit with no flags gives no rows.
-
-- `check`: the check, under its name in the diagnostics above.
-
-- `parameter`: the parameter, or `NA` for the two checks of the whole
-  fit, `hess_cond_cor` and `vb_solve`.
-
-- `value`: the value of the check.
-
-- `level`: the level that its size is over (a value that is not finite
-  is flagged too). It is `NA` for `tails` and `vb_solve`, which are
-  flagged at 0 (`FALSE`) and 1.
+flags, in the order of `init`: the rows and columns of `type = "param"`
+that have a flag. In the console the flagged values are bold, and a line
+below gives the level of each check. When `hess_cond_cor` or `vb_solve`,
+the checks of the whole fit, is flagged, it is a column too, with its
+value in a last row whose `names` is `NA`. A `ridge_bend` is `NA` for a
+parameter scanned with `marginal_scan = "laplace"`, where it is not a
+check. A fit with no flags gives no rows.
 
 Some of INLAvaan's diagnostics are left out. `nsamp` counts posterior
 draws, which
@@ -310,12 +304,14 @@ diagnostics(fit, type = "param")
 #> 1  -0.0014 -0.0002  TRUE     0.1324
 #> 2   0.0028  0.1282  TRUE     0.0000
 
-# The flagged checks alone: with four observations, the ridge of the mean
+# The flagged parameters alone: with four observations, the ridge of the mean
 # bends and the tails of the SD are heavy
 y <- y[1:4]
 fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)
 diagnostics(fit, type = "flagged")
-#>        check parameter value level
-#> 1      tails log_sigma     0    NA
-#> 2 ridge_bend        mu     1  0.25
+#>              tails  ridge_bend
+#> 1 mu            ok        1.00
+#> 2 log_sigma  heavy        0.01
+#> 
+#> ℹ Flagged: heavy tails, ridge_bend > 0.25.
 ```

@@ -22,8 +22,7 @@ of the fit. Printing the fit opens with the log marginal likelihood and
 whether the fit converged, and ends with a line counting its warnings
 and one counting the flagged checks, each shown only when there are any,
 so even a fit run with `silent = TRUE` shows that something needs a
-look. `diagnostics(fit, type = "flagged")` lists the flagged checks and
-their parameters.
+look. `diagnostics(fit, type = "flagged")` lists the flagged parameters.
 
 Two of the checks say whether the computation reached its solution: the
 mode check and the VB check. When both pass, the fit has converged. The
@@ -86,9 +85,9 @@ fit_pois <- inla_vanilla(logpost_pois, c(log_rate = 0), silent = TRUE)
 summary(fit_pois)
 #> ── INLAvanilla v26.12.24 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.354 · Converged in 7 iterations (19ms)
+#> Log marginal likelihood: -12.354 · Converged in 7 iterations (21ms)
 #> Laplace -12.362 + VB term 0.0085
-#> 72 logpost calls: mode 6ms, VB 2ms, marginals 5ms
+#> 72 logpost calls: mode 7ms, VB 2ms, marginals 6ms
 #> 
 #> ── Posterior marginals ──
 #> 
@@ -291,7 +290,7 @@ logpost_mix <- function(theta) {
 }
 fit_mix <- inla_vanilla(logpost_mix, c(theta = -0.2))
 #> ✔ Found the posterior mode in 4 iterations     [5ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.19σ  [15ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.19σ  [16ms]
 #> ✔ Fitted 1 skew-normal posterior marginal      [3ms]
 #> Warning: Fit diagnostics flagged 3 potential issues:
 #> ✖ The skew-normal follows the scanned marginal posterior poorly (NMAD >
@@ -341,20 +340,19 @@ diagnostics(fit_mix, type = "param")
 #> 1   0.9681      0 FALSE          0
 ```
 
-`type = "flagged"` keeps only what
-[`summary()`](https://rdrr.io/r/base/summary.html) flags, with a row for
-each check and parameter, and the level that the value is over. In a
-model with many parameters it is the place to start. Here it also shows
-the mean gap, which never warns:
+`type = "flagged"` keeps only the parameters that
+[`summary()`](https://rdrr.io/r/base/summary.html) flags, and the checks
+that flag them. In a model with many parameters it is the place to
+start. Here it also shows the mean gap, which never warns:
 
 ``` r
 
 diagnostics(fit_mix, type = "flagged")
-#>            check parameter  value level
-#> 1           nmad     theta  0.196   0.1
-#> 2 unscanned_mass     theta 0.0913  0.05
-#> 3          tails     theta      0    NA
-#> 4       mean_gap     theta  0.968   0.1
+#>          nmad  unscanned_mass  tails  mean_gap
+#> 1 theta  0.20           0.091  heavy      0.97
+#> 
+#> ℹ Flagged: nmad > 0.1, unscanned_mass > 0.05, heavy tails,
+#>   |mean_gap| > 0.1.
 ```
 
 A fit with no flags gives no rows, so in a simulation

@@ -245,9 +245,9 @@ start <- c(
   setNames(rep(qlogis(0.7), 5), paste0("logit_Sp_", tests))
 )
 fit_lc <- inla_vanilla(lp_lc, start, vb_correction = "full")
-#> ✔ Found the posterior mode in 30 iterations    [36ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.38σ  [62ms]
-#> ✔ Fitted 11 skew-normal posterior marginals    [69ms]
+#> ✔ Found the posterior mode in 30 iterations    [43ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.38σ  [50ms]
+#> ✔ Fitted 11 skew-normal posterior marginals    [53ms]
 fit_lcre <- inla_vanilla(
   lp_lcre,
   c(start, log_sigma1 = log(0.3), log_sigma0 = log(0.3)),
@@ -262,9 +262,9 @@ start_fm <- c(
   setNames(rep(qlogis(0.7), 5), paste0("logit_w0_", tests))
 )
 fit_fm <- inla_vanilla(lp_fm, start_fm, vb_correction = "full")
-#> ✔ Found the posterior mode in 25 iterations    [55ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.42σ  [131ms]
-#> ✔ Fitted 13 skew-normal posterior marginals    [80ms]
+#> ✔ Found the posterior mode in 25 iterations    [68ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.42σ  [109ms]
+#> ✔ Fitted 13 skew-normal posterior marginals    [100ms]
 ```
 
 The random effects fit runs with `silent = TRUE`. Its posterior is far
@@ -280,7 +280,7 @@ The seconds each fit took:
 fits <- list(LC = fit_lc, LCRE = fit_lcre, FM = fit_fm)
 round(sapply(fits, function(f) f$timing[["total"]]), 2)
 #>   LC LCRE   FM 
-#> 0.19 2.16 0.28
+#> 0.17 2.43 0.30
 ```
 
 ## Results

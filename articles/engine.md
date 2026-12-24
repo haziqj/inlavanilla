@@ -386,7 +386,7 @@ gr <- function(theta) {
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
 #> ✔ Found the posterior mode in 8 iterations     [11ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [13ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [14ms]
 #> ✔ Fitted 2 skew-normal posterior marginals     [8ms]
 ```
 
@@ -409,7 +409,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0.001 0.013 0.015 0.009 0.001 ...
+#>  $ timing       : Named num [1:6] 0.001 0.013 0.016 0.009 0.001 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -667,7 +667,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x561b096f12b0>
+#> <environment: 0x55c74e6f36d8>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

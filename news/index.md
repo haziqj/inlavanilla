@@ -2,11 +2,12 @@
 
 ## inlavanilla (development version)
 
-- `diagnostics(fit, type = "flagged")` returns the checks that
+- `diagnostics(fit, type = "flagged")` returns the parameters that
   [`summary()`](https://rdrr.io/r/base/summary.html) flags as a data
-  frame, with a row for each check and parameter, its value and the
-  level that it is over. [`print()`](https://rdrr.io/r/base/print.html)
-  of a fit with flagged checks and the fit-time warning now point to it.
+  frame, with a row for each parameter and a column for each check that
+  is flagged. In the console the flagged values are in bold.
+  [`print()`](https://rdrr.io/r/base/print.html) of a fit with flagged
+  checks and the fit-time warning now point to it.
 
 ## inlavanilla 26.12.15
 
