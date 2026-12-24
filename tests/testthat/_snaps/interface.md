@@ -56,7 +56,7 @@
       x `grad` does not match `logpost` at the mode (gap > 0.1) for `b` (0.50).
       i A wrong gradient gives a wrong log marginal likelihood, and can move the mode
         and the covariance.
-      i Inspect with `diagnostics(fit)` and `diagnostics(fit, type = "param")`;
+      i List what is flagged with `diagnostics(fit, type = "flagged")`;
         `vignette("diagnostics", package = "inlavanilla")` explains each check.
 
 # an improper posterior with no mode fails with the Hessian error

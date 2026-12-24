@@ -46,7 +46,8 @@ problems also raise one warning at the end of the fit. Printing the fit opens
 with the log marginal likelihood and whether the fit converged, and ends with
 a line counting its warnings and one counting the flagged checks, each shown
 only when there are any, so even a fit run with `silent = TRUE` shows that
-something needs a look.
+something needs a look. `diagnostics(fit, type = "flagged")` lists the flagged
+checks and their parameters.
 
 Two of the checks say whether the computation reached its solution: the mode
 check and the VB check. When both pass, the fit has converged. The others
@@ -277,6 +278,19 @@ warning, for the whole fit and for each parameter:
 diagnostics(fit_mix)
 diagnostics(fit_mix, type = "param")
 ```
+
+`type = "flagged"` keeps only what `summary()` flags, with a row for each
+check and parameter, and the level that the value is over. In a model with
+many parameters it is the place to start. Here it also shows the mean gap,
+which never warns:
+
+```{r}
+#| label: mixture-flagged
+diagnostics(fit_mix, type = "flagged")
+```
+
+A fit with no flags gives no rows, so in a simulation
+`nrow(diagnostics(fit, type = "flagged")) == 0` picks out the clean fits.
 
 `plot(type = "sn_fit")` shows the fit against the scan it was fitted to, as
 INLAvaan's plot of the same name does: on the scan coordinate, in posterior
@@ -578,7 +592,8 @@ there.
 The fit-time warning is a condition of class
 `inlavanilla_diagnostics_warning`, which is also an `inlavanilla_warning`.
 Its headline counts the problems, as INLAvaan's does, and it names at most
-three parameters for each; `summary()` lists them all. With `silent = TRUE`
+three parameters for each; `summary()` and
+`diagnostics(fit, type = "flagged")` list them all. With `silent = TRUE`
 nothing is printed, and every warning raised during the fit is kept in
 `fit$warnings` as plain text, a line per bullet with no wrapping, which
 suits simulations. Here it is wrapped to fit the page:

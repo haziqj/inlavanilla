@@ -484,7 +484,7 @@ test_that("every problem at once gives one warning, in INLAvaan's order", {
     "^x The VB correction shifted `a` by 2 SD",
     "^x The curvature of the posterior at the mode \\(the Hessian\\) is nearly singular \\(condition number = 1e\\+09\\)",
     "^i Check that the data or the prior identify every parameter",
-    "^i Inspect with `diagnostics\\(fit\\)` and `diagnostics\\(fit, type = \"param\"\\)`; `vignette\\(\"diagnostics\", package = \"inlavanilla\"\\)` explains each check\\.$"
+    "^i List what is flagged with `diagnostics\\(fit, type = \"flagged\"\\)`; `vignette\\(\"diagnostics\", package = \"inlavanilla\"\\)` explains each check\\.$"
   )
   for (pattern in patterns) {
     expect_length(grep(pattern, lines), 1)
@@ -865,7 +865,7 @@ test_that("diagnostics() returns INLAvaan's diagnostics, in its order", {
 
   expect_error(
     diagnostics(fit, type = "everything"),
-    "`type` must be one of \"global\" or \"param\"",
+    "`type` must be one of \"global\", \"param\", or \"flagged\"",
     class = "inlavanilla_error"
   )
 })
@@ -912,6 +912,130 @@ test_that("diagnostics() prints in INLAvaan's formats", {
   fit <- inla_vanilla(lp_reg, init_reg, vb_correction = "none", silent = TRUE)
   out <- capture_output(print(diagnostics(fit)))
   expect_match(out, "NA")
+})
+
+test_that("diagnostics(type = \"flagged\") lists what summary() flags", {
+  fit <- inla_vanilla(lp_reg, init_reg, silent = TRUE)
+  # A fit with no flags gives no rows, with the same columns
+  none <- diagnostics(fit, type = "flagged")
+  expect_s3_class(
+    none,
+    c("inla_vanilla_diagnostics_flagged", "data.frame"),
+    exact = TRUE
+  )
+  expect_identical(nrow(none), 0L)
+  expect_identical(names(none), c("check", "parameter", "value", "level"))
+
+  # Every check at once, but for the VB step: after the solve of a flagged one
+  # step, the step still to go is not a flag
+  all_on <- fit
+  d <- all_on$diagnostics$marginals
+  d$grad_gap <- c(0.5, 0.01)
+  d$mode_shift_sigma <- c(0.5, 0)
+  d$vb_step_sigma <- c(0, 0.4)
+  d$vb_shift_sigma <- c(0.1, -1.5)
+  d$nmad <- c(0.2, NaN)
+  d$unscanned_mass <- c(0.3, 0.4)
+  d$tails <- c(TRUE, FALSE)
+  d$ridge_bend <- c(0.5, 0.1)
+  d$mean_gap <- c(0.2, -0.3)
+  all_on$diagnostics$marginals <- d
+  all_on$diagnostics$vb$solve <- TRUE
+  all_on$diagnostics$optim$hess_cond_cor <- 1e9
+  x <- diagnostics(all_on, type = "flagged")
+  a <- "intercept"
+  b <- "slope"
+  # The worst parameter first, by size, and a value that is not finite before
+  # the others. The value keeps its sign.
+  expect_identical(
+    as.list(x),
+    list(
+      check = c(
+        "grad_gap",
+        "mode_shift_sigma",
+        "vb_solve",
+        "hess_cond_cor",
+        "vb_shift_sigma",
+        "nmad",
+        "nmad",
+        "unscanned_mass",
+        "unscanned_mass",
+        "tails",
+        "ridge_bend",
+        "mean_gap",
+        "mean_gap"
+      ),
+      parameter = c(a, a, NA, NA, b, b, a, b, a, b, a, b, a),
+      value = c(0.5, 0.5, 1, 1e9, -1.5, NaN, 0.2, 0.4, 0.3, 0, 0.5, -0.3, 0.2),
+      level = c(0.1, 0.1, NA, 1e8, 1, 0.1, 0.1, 0.05, 0.05, NA, 0.25, 0.1, 0.1)
+    )
+  )
+  # The names are those of the other two types
+  expect_in(
+    x$check,
+    c(names(diagnostics(fit)), names(diagnostics(fit, type = "param")))
+  )
+  # As many checks as print() counts
+  expect_match(
+    capture_output(print(all_on)),
+    paste0(
+      "! ",
+      length(unique(x$check)),
+      " checks flagged by `summary()`.\n",
+      "i `diagnostics(fit, type = \"flagged\")` lists them."
+    ),
+    fixed = TRUE
+  )
+  # The VB step is a flag when the one step was not checked
+  d <- fit
+  d$diagnostics$marginals$vb_step_sigma[2] <- 0.4
+  x <- diagnostics(d, type = "flagged")
+  expect_identical(x$check, "vb_step_sigma")
+  expect_identical(x$parameter, b)
+
+  # Gaussian marginals have no scans to flag
+  fit_n <- inla_vanilla(
+    lp_reg,
+    init_reg,
+    marginal_method = "gaussian",
+    silent = TRUE
+  )
+  expect_identical(nrow(diagnostics(fit_n, type = "flagged")), 0L)
+})
+
+test_that("every check has a row and a level in diagnostics(type = \"flagged\")", {
+  # A check that is added to param_flags() must be added to flagged_checks()
+  # too. Here each one is flagged on its own.
+  dg <- dg_of()
+  checks <- colnames(param_flags(dg, gaussian = FALSE))
+  for (check in checks) {
+    d <- healthy
+    d$grad_gap <- 0
+    d[[check]][2] <- if (check == "tails") FALSE else 1e3
+    x <- flagged_checks(dg_of(d), gaussian = FALSE)
+    expect_identical(x$check, check)
+    expect_identical(x$parameter, "b", label = check)
+    expect_identical(is.na(x$level), check == "tails", label = check)
+  }
+  expect_length(check_flags(dg, gaussian = FALSE), length(checks) + 2L)
+})
+
+test_that("the flagged checks print each value to three significant figures", {
+  testthat::local_reproducible_output(width = 80)
+  d <- healthy
+  d$mean_gap[1] <- -0.31234
+  o <- healthy_optim
+  o$hess_cond_cor <- 2e10
+  x <- flagged_checks(dg_of(d, o), gaussian = FALSE)
+  out <- capture_output(res <- withVisible(print(x)))
+  expect_false(res$visible)
+  expect_identical(res$value, x)
+  lines <- strsplit(out, "\n")[[1]]
+  expect_match(lines[2], "hess_cond_cor +<NA> +2e\\+10 +1e\\+08$")
+  expect_match(lines[3], "mean_gap +a +-0.312 +0.1$")
+  # Rows and columns can be taken out and still print
+  expect_match(capture_output(print(x[x$check == "tails", ])), "0 rows")
+  expect_match(capture_output(print(x["check"])), "mean_gap")
 })
 
 test_that("diagnostics() of other objects is an error, or INLAvaan's", {

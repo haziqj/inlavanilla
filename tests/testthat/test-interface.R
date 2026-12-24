@@ -2457,6 +2457,11 @@ test_that("print() points to the fit's warnings and to flagged checks", {
   }
   out <- capture_output(print(trip$ridge_bend(fit_ok)))
   expect_match(out, "! 1 check flagged by `summary()`.", fixed = TRUE)
+  expect_match(
+    out,
+    "i `diagnostics(fit, type = \"flagged\")` lists it.",
+    fixed = TRUE
+  )
   expect_no_match(out, "warning")
   # All 11 at once give 10 flags: after the solve of a flagged one step, the
   # step still to go is recorded and is not a flag

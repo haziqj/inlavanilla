@@ -46,6 +46,14 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
   }
   if (n_flagged > 0L) {
     cat_status("warn", "{n_flagged} check{?s} flagged by {.fn summary}.")
+    # A line of its own, so that the call is not broken over two lines
+    cat_status(
+      "info",
+      paste0(
+        "{.code diagnostics(fit, type = \"flagged\")} lists ",
+        "{cli::qty(n_flagged)}{?it/them}."
+      )
+    )
   }
   invisible(x)
 }
@@ -212,6 +220,8 @@ print.inla_vanilla <- function(x, digits = 3, ...) {
 #' values alone is then approximate, and supplying `grad` is the fix.
 #' Printing the fit ends with a line for its warnings and one counting the
 #' checks flagged here, each shown only when there are any.
+#' `diagnostics(fit, type = "flagged")` returns the flagged checks and
+#' parameters as a data frame.
 #' `vignette("diagnostics", package = "inlavanilla")` explains every check
 #' with examples.
 #'

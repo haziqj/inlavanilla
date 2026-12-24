@@ -10,7 +10,7 @@ diagnostics(object, ...)
 
 \method{diagnostics}{default}(object, ...)
 
-\method{diagnostics}{inla_vanilla}(object, type = c("global", "param"), ...)
+\method{diagnostics}{inla_vanilla}(object, type = c("global", "param", "flagged"), ...)
 }
 \arguments{
 \item{object}{An object of class \code{inla_vanilla}.}
@@ -18,22 +18,24 @@ diagnostics(object, ...)
 \item{...}{Unused.}
 
 \item{type}{\code{"global"} (the default) for the diagnostics of the whole fit,
-or \code{"param"} for those of each parameter.}
+\code{"param"} for those of each parameter, or \code{"flagged"} for the flagged
+checks alone.}
 }
 \value{
 For \code{type = "global"}, a named numeric vector of class
 \code{inla_vanilla_diagnostics}. For \code{type = "param"}, a data frame of class
 \code{inla_vanilla_diagnostics_param}. Their \code{print()} methods use
-INLAvaan's formats.
+INLAvaan's formats. For \code{type = "flagged"}, a data frame of class
+\code{inla_vanilla_diagnostics_flagged}.
 }
 \description{
 The checks of each stage of the approximation, as numbers: a summary of the
-whole fit, or a table with one row per parameter. They are the checks of
-INLAvaan's \code{diagnostics()}, in the same order and under the same names, two
-of them under the names INLAvaan will use from its version 0.4.0
-(\code{hess_cond_cor}, and \code{unscanned_mass} for its \code{scan_end_mass}), followed by
-inlavanilla's own. The fit-time warning and the flags of
-\code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} are computed from the same numbers, and
+whole fit, a table with one row per parameter, or a table of the flagged
+checks alone. They are the checks of INLAvaan's \code{diagnostics()}, in the same
+order and under the same names, two of them under the names INLAvaan will use
+from its version 0.4.0 (\code{hess_cond_cor}, and \code{unscanned_mass} for its
+\code{scan_end_mass}), followed by inlavanilla's own. The fit-time warning and the
+flags of \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} are computed from the same numbers, and
 \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} explains each check and the level at which it is
 flagged.
 
@@ -176,6 +178,20 @@ setting.
 \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} describes.
 }
 
+\strong{Flagged checks} (\code{type = "flagged"}), a data frame with a row for each
+check and parameter that \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} flags, in the order of
+its lines and with the worst parameter of each check first. A fit with no
+flags gives no rows.
+\itemize{
+\item \code{check}: the check, under its name in the diagnostics above.
+\item \code{parameter}: the parameter, or \code{NA} for the two checks of the whole fit,
+\code{hess_cond_cor} and \code{vb_solve}.
+\item \code{value}: the value of the check.
+\item \code{level}: the level that its size is over (a value that is not finite is
+flagged too). It is \code{NA} for \code{tails} and \code{vb_solve}, which are flagged
+at 0 (\code{FALSE}) and 1.
+}
+
 Some of INLAvaan's diagnostics are left out. \code{nsamp} counts posterior
 draws, which \code{\link[=sampling]{sampling()}} makes on demand rather than during the fit.
 \code{grad_num} and \code{grad_diff} compare an analytic gradient with finite
@@ -206,6 +222,12 @@ diagnostics(fit)
 
 # One row per parameter
 diagnostics(fit, type = "param")
+
+# The flagged checks alone: with four observations, the ridge of the mean
+# bends and the tails of the SD are heavy
+y <- y[1:4]
+fit <- inla_vanilla(logpost, c(mu = 0, log_sigma = 0), silent = TRUE)
+diagnostics(fit, type = "flagged")
 }
 \references{
 Jamil, H., & Rue, H. (2026). Approximate Bayesian inference for
