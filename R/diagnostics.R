@@ -196,9 +196,8 @@ warn_diagnostics <- function(dg, gaussian, has_grad = TRUE) {
 #'
 #' **Flagged parameters** (`type = "flagged"`), a data frame with a row for each
 #' parameter that [summary.inla_vanilla()] flags, in the order of `init`: the
-#' rows and columns of `type = "param"` that have a flag. Printed, the flagged
-#' values are bold, or have a star where the output has no styling, and a line
-#' below gives the level of each check. When `hess_cond_cor` or `vb_solve`, the
+#' rows and columns of `type = "param"` that have a flag. In the console the
+#' flagged values are bold, and a line below gives the level of each check. When `hess_cond_cor` or `vb_solve`, the
 #' checks of the whole fit, is flagged, it is a column too, with its value in a
 #' last row whose `names` is `NA`. A `ridge_bend` is `NA` for a parameter
 #' scanned with `marginal_scan = "laplace"`, where it is not a check. A fit
@@ -377,47 +376,6 @@ flagged_cells <- function(x) {
   matrix(out, nrow(x), length(checks), dimnames = list(NULL, checks))
 }
 
-# The parts of a printed flagged_params() table: the row names, the cells as
-# text, which of them are flagged, and what each column is flagged for. NULL
-# for a table with other columns, which prints as a data frame.
-flagged_text <- function(x, digits) {
-  checks <- setdiff(names(x), "names")
-  levels <- flag_levels()
-  if (!"names" %in% names(x) || !all(checks %in% names(levels))) {
-    return(NULL)
-  }
-  cells <- vapply(
-    checks,
-    function(check) {
-      value <- x[[check]]
-      text <- switch(
-        check,
-        tails = ifelse(value, "ok", "heavy"),
-        hess_cond_cor = vapply(value, fmt_num, ""),
-        vb_solve = as.character(value),
-        format_sigfig(value, digits)$plain
-      )
-      ifelse(check_ran(value), text, "")
-    },
-    character(nrow(x))
-  )
-  size <- ifelse(
-    checks %in% c("vb_shift_sigma", "mean_gap"),
-    paste0("|", checks, "|"),
-    checks
-  )
-  why <- paste(size, ">", vapply(levels[checks], fmt_num, ""))
-  why[checks == "tails"] <- "heavy tails"
-  why[checks == "vb_solve"] <- "vb_solve = 1"
-  list(
-    names = ifelse(is.na(x$names), "(whole fit)", x$names),
-    cells = matrix(cells, nrow(x), length(checks)),
-    flag = flagged_cells(x),
-    checks = checks,
-    why = why
-  )
-}
-
 # The diagnostics of the mode search of a fit. A fit saved before 26.11.24
 # has one condition number, the scale-free one, under the name `hess_cond`:
 # it becomes `hess_cond_cor`, and `hess_cond` is the raw one of the
@@ -492,38 +450,63 @@ print.inla_vanilla_diagnostics_param <- function(x, digits = 4, ...) {
   invisible(x)
 }
 
-# The flagged values are bold, or have a star where the output shows no
-# styling, and the line below says at which level each column is flagged.
+# Printed as print() and summary() print their tables, with the flagged values
+# in bold and in the red of summary(), and the levels in a line below. Every
+# number of a column has the same decimals: two, or more where the level needs
+# them for two significant figures.
 #' @export
 print.inla_vanilla_diagnostics_flagged <- function(x, digits = 2, ...) {
   if (nrow(x) == 0L) {
     cli::cat_line("No flagged parameters.")
     return(invisible(x))
   }
-  parts <- flagged_text(x, digits)
-  if (is.null(parts)) {
+  checks <- setdiff(names(x), "names")
+  levels <- flag_levels()
+  # Some of the columns, or others, print as a data frame
+  if (!"names" %in% names(x) || !all(checks %in% names(levels))) {
     return(NextMethod())
   }
-  bold <- cli::num_ansi_colors() > 1L
-  cells <- styled <- parts$cells
-  if (bold) {
-    styled[parts$flag] <- cli::style_bold(cells[parts$flag])
-  } else {
-    # The star goes right after the number, before the spaces that line up the
-    # decimal points
-    cells[] <- ifelse(
-      parts$flag,
-      sub("( *)$", "*\\1", cells),
-      paste0(cells, " ")
+  cells <- styled <- matrix("", nrow(x), length(checks))
+  for (j in seq_along(checks)) {
+    value <- x[[checks[j]]]
+    ran <- check_ran(value)
+    text <- switch(
+      checks[j],
+      tails = ifelse(value, "ok", "heavy"),
+      hess_cond_cor = vapply(value, fmt_num, ""),
+      vb_solve = as.character(value),
+      {
+        places <- digits - 1 - floor(log10(levels[[checks[j]]]))
+        col <- format_decimals(value, max(places, digits))
+        styled[ran, j] <- col$styled[ran]
+        col$plain
+      }
     )
-    styled <- cells
+    cells[ran, j] <- text[ran]
   }
-  cat_cells(cells, styled, parts$checks, parts$names, rowid = TRUE)
+  plain <- styled == ""
+  styled[plain] <- cells[plain]
+  flag <- flagged_cells(x)
+  styled[flag] <- cli::style_bold(col_fail(cells[flag]))
+  rn <- ifelse(is.na(x$names), "(whole fit)", x$names)
+  cat_cells(cells, styled, checks, rn, rowid = TRUE)
   cli::cat_line()
-  mark <- if (bold) cli::style_bold("Bold") else "*"
-  # Wrapped between the checks, not between a check and its level
-  why <- paste(gsub(" ", "~", parts$why), collapse = ", ")
-  text <- cli::ansi_strwrap(paste0(mark, " flagged: ", why, "."), out_width())
-  cli::cat_line(gsub("~", " ", text))
+  cat_flag_note(checks)
   invisible(x)
+}
+
+# The line under the flagged table: what each of its checks is flagged for. It
+# is wrapped between the checks, not between a check and its level.
+cat_flag_note <- function(checks) {
+  signed <- checks %in% c("vb_shift_sigma", "mean_gap")
+  size <- ifelse(signed, paste0("|", checks, "|"), checks)
+  why <- paste0(size, "~>~", vapply(flag_levels()[checks], fmt_num, ""))
+  why[checks == "tails"] <- "heavy~tails"
+  why[checks == "vb_solve"] <- "vb_solve~=~1"
+  text <- paste0(
+    col_accent(cli::symbol$info),
+    col_muted(" Flagged: ", paste(why, collapse = ", "), ".")
+  )
+  lines <- cli::ansi_strwrap(text, width = out_width(), exdent = 2)
+  cli::cat_line(gsub("~", " ", lines))
 }

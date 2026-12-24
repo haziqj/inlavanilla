@@ -1014,45 +1014,51 @@ test_that("the flagged table agrees with the flags of summary()", {
   expect_identical(unname(flagged_cells(x)[, "ridge_bend"]), c(TRUE, FALSE))
 })
 
-test_that("the flagged table prints its flagged values in bold, or starred", {
+test_that("the flagged table prints as print() does, with flagged values bold", {
   testthat::local_reproducible_output(width = 80)
   d <- healthy
   d$tails[1] <- FALSE
   d$mean_gap <- c(-0.31234, 0.02)
   d$ridge_bend[2] <- 1.5
+  d$unscanned_mass <- c(0.0004, 0.0612)
   o <- healthy_optim
   o$hess_cond_cor <- 2e10
   x <- flagged_params(dg_of(d, o), gaussian = FALSE)
   out <- capture_output(res <- withVisible(print(x)))
   expect_false(res$visible)
   expect_identical(res$value, x)
-  lines <- trimws(strsplit(out, "\n")[[1]], "right")
-  expect_match(lines[1], "^ +hess_cond_cor +tails +ridge_bend +mean_gap$")
-  expect_match(lines[2], "^1 a +heavy\\* +0.01 +-0.31\\*$")
-  expect_match(lines[3], "^2 b +ok +1.5\\* +0.02$")
-  expect_match(lines[4], "^3 \\(whole fit\\) +2e\\+10\\*$")
+  # The same decimals down a column, more of them for the lower level of the
+  # unscanned mass, and nothing where a check has no value
   expect_identical(
-    lines[6:7],
+    trimws(strsplit(out, "\n")[[1]], "right"),
     c(
-      "* flagged: hess_cond_cor > 1e+08, heavy tails, ridge_bend > 0.25,",
-      "|mean_gap| > 0.1."
+      "               hess_cond_cor  unscanned_mass  tails  ridge_bend  mean_gap",
+      "1 a                                    0.000  heavy        0.01     -0.31",
+      "2 b                                    0.061     ok        1.50      0.02",
+      "3 (whole fit)          2e+10",
+      "",
+      "i Flagged: hess_cond_cor > 1e+08, unscanned_mass > 0.05, heavy tails,",
+      "  ridge_bend > 0.25, |mean_gap| > 0.1."
     )
   )
 
-  # Bold in place of the star where the output has styling
+  # The flagged values, and only those, are bold, with the spaces that pad them
   local({
     old <- options(cli.num_colors = 256L)
     on.exit(options(old))
     styled <- capture_output(print(x))
-    expect_match(styled, cli::style_bold("heavy"), fixed = TRUE)
-    expect_match(styled, cli::style_bold("2e+10"), fixed = TRUE)
-    expect_no_match(cli::ansi_strip(styled), "*", fixed = TRUE)
+    bold <- function(text) cli::style_bold(col_fail(text))
+    for (text in c("heavy", "-0.31", " 1.50", " 0.061", "2e+10")) {
+      expect_match(styled, bold(text), fixed = TRUE, label = text)
+    }
+    expect_no_match(styled, bold("ok"), fixed = TRUE)
+    expect_identical(cli::ansi_strip(styled), out)
   })
 
   # Some of the rows still print as such a table, and other columns as a data
   # frame
-  expect_match(capture_output(print(x[1, ])), "heavy*", fixed = TRUE)
-  expect_no_match(capture_output(print(x["ridge_bend"])), "flagged")
+  expect_match(capture_output(print(x[1, ])), "i Flagged: ", fixed = TRUE)
+  expect_no_match(capture_output(print(x["ridge_bend"])), "Flagged")
 })
 
 test_that("diagnostics() of other objects is an error, or INLAvaan's", {

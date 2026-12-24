@@ -352,7 +352,7 @@ flagged <- diagnostics(fit, type = "flagged")
 flagged
 ```
 
-Each row is a flagged parameter, and each column is a check that flags at least one of them. The *ridge bend* is flagged for `r sum(flagged$ridge_bend > 0.25)` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(abs(flagged$mean_gap) > 0.1)`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
+Each row is a flagged parameter, and each column is a check that flags at least one of them, at the level in the last line. In the console the flagged values are in bold. The *ridge bend* is flagged for `r sum(flagged$ridge_bend > 0.25)` of the 14 parameters: the region of high posterior density is curved, and the straight line that the default scan follows leaves it, so these marginals may be too narrow. The *mean gap* is flagged for `r sum(abs(flagged$mean_gap) > 0.1)`: the two estimates of the posterior mean disagree, a sign that the posterior is far from Gaussian. The article on [diagnostics](diagnostics.html) explains both.
 
 There are three ways to improve the fit:
 

@@ -180,9 +180,8 @@ setting.
 
 \strong{Flagged parameters} (\code{type = "flagged"}), a data frame with a row for each
 parameter that \code{\link[=summary.inla_vanilla]{summary.inla_vanilla()}} flags, in the order of \code{init}: the
-rows and columns of \code{type = "param"} that have a flag. Printed, the flagged
-values are bold, or have a star where the output has no styling, and a line
-below gives the level of each check. When \code{hess_cond_cor} or \code{vb_solve}, the
+rows and columns of \code{type = "param"} that have a flag. In the console the
+flagged values are bold, and a line below gives the level of each check. When \code{hess_cond_cor} or \code{vb_solve}, the
 checks of the whole fit, is flagged, it is a column too, with its value in a
 last row whose \code{names} is \code{NA}. A \code{ridge_bend} is \code{NA} for a parameter
 scanned with \code{marginal_scan = "laplace"}, where it is not a check. A fit
