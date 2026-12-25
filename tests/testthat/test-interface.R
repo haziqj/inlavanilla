@@ -2564,6 +2564,18 @@ test_that("the posterior table lines up decimal points", {
   # A number that rounds to zero has no sign
   expect_identical(cells(c(-1e-9, 1), 3), c("0.000", "1.000"))
   expect_identical(cells(c(NA, Inf, 2), 1), c(" NA  ", "Inf  ", "  2.0"))
+  # The option OutDec does not change the cells, which are split at the point
+  x <- c(1.5, 0.33, 123456789012345)
+  sigfig_cells <- format_sigfig(x, 3)$plain
+  local({
+    old <- options(OutDec = ",")
+    on.exit(options(old))
+    expect_identical(
+      cells(c(102.35, 0.0012, -12345), c(4, 6, -1)),
+      c("   102.3500  ", "     0.001200", "-12345       ")
+    )
+    expect_identical(format_sigfig(x, 3)$plain, sigfig_cells)
+  })
 
   # Leading zeros are grey, except in a zero, and so are the integer digits
   # past the last significant one, though never the first

@@ -1,3 +1,8 @@
+# inlavanilla (development version)
+
+* The tables of `print()` and `summary()` are right with
+  `options(OutDec = ",")`. Each number had `.NA` after it.
+
 # inlavanilla 26.12.25
 
 * `diagnostics(fit, type = "flagged")` returns the parameters that `summary()`
