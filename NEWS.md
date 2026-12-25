@@ -5,6 +5,10 @@
   check that is flagged. In the console the flagged values are in bold.
   `print()` of a fit with flagged checks and the fit-time warning now point to
   it.
+* For packages that copy the engine: the helpers that lay out a table,
+  `cat_cells()`, `format_decimals()` and `align_digits()`, are now in the
+  engine (`R/vanilla-utils.R`), so that a host can print its own tables as
+  `print()` and `summary()` print theirs. They do not change.
 
 # inlavanilla 26.12.15
 
