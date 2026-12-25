@@ -385,9 +385,9 @@ gr <- function(theta) {
 ``` r
 
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
-#> ✔ Found the posterior mode in 8 iterations     [8ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [9ms]
-#> ✔ Fitted 2 skew-normal posterior marginals     [5ms]
+#> ✔ Found the posterior mode in 8 iterations     [11ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.25σ  [13ms]
+#> ✔ Fitted 2 skew-normal posterior marginals     [8ms]
 ```
 
 ### What it returns
@@ -409,7 +409,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0 0.01 0.01 0.006 0 ...
+#>  $ timing       : Named num [1:6] 0.001 0.013 0.014 0.009 0.001 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -463,10 +463,14 @@ Your users change them with an option named after your package, such as
 `options(mypkg.theme = c(accent = "steelblue"))`, and you can give your
 package its own default by setting that option in `.onLoad()` when it is
 not set. Style your own output with `col_accent()`, `col_muted()`,
-`col_ok()`, `col_warn()` and `col_fail()` to follow the same theme. Its
-errors and warnings have the classes `inlavanilla_error` and
-`inlavanilla_warning`, and `warning_text(w)` gives the text of a warning
-without colours or line breaks. The engine raises them with
+`col_ok()`, `col_warn()` and `col_fail()` to follow the same theme. To
+print a table as [`print()`](https://rdrr.io/r/base/print.html) and
+[`summary()`](https://rdrr.io/r/base/summary.html) print theirs, format
+each column with `format_decimals()` and lay the cells out with
+`cat_cells()`. Its errors and warnings have the classes
+`inlavanilla_error` and `inlavanilla_warning`, and `warning_text(w)`
+gives the text of a warning without colours or line breaks. The engine
+raises them with
 `abort(message, class = NULL, parent = NULL, call = NULL, .envir = parent.frame())`
 and `warn(message, class = NULL, .envir = parent.frame())`, which you
 can use for your own conditions too: `message` is a cli template,
@@ -667,7 +671,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x55c0cc7d7b98>
+#> <environment: 0x5558a55ac308>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inlavanilla</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.25</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,9 +60,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="inlavanilla-development-version">inlavanilla (development version)<a class="anchor" aria-label="anchor" href="#inlavanilla-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="26.12.25" id="inlavanilla-261225">inlavanilla 26.12.25<a class="anchor" aria-label="anchor" href="#inlavanilla-261225"></a></h2>
 <ul><li>
 <code>diagnostics(fit, type = "flagged")</code> returns the parameters that <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> flags as a data frame, with a row for each parameter and a column for each check that is flagged. In the console the flagged values are in bold. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of a fit with flagged checks and the fit-time warning now point to it.</li>
+<li>For packages that copy the engine: the helpers that lay out a table, <code>cat_cells()</code>, <code>format_decimals()</code> and <code>align_digits()</code>, are now in the engine (<code>R/vanilla-utils.R</code>), so that a host can print its own tables as <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> print theirs. They do not change.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.15" id="inlavanilla-261215">inlavanilla 26.12.15<a class="anchor" aria-label="anchor" href="#inlavanilla-261215"></a></h2>
