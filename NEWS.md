@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.12.25
 
 * `diagnostics(fit, type = "flagged")` returns the parameters that `summary()`
   flags as a data frame, with a row for each parameter and a column for each
