@@ -79,13 +79,13 @@ parameters alone. `theta` arrives as a named vector, so
 
 init <- c(b0 = 0, b_wt = 0, b_hp = 0)
 fit <- inla_vanilla(logpost, init)
-#> ✔ Found the posterior mode in 10 iterations    [8ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.48σ  [14ms]
-#> ✔ Fitted 3 skew-normal posterior marginals     [10ms]
+#> ✔ Found the posterior mode in 10 iterations    [9ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.48σ  [16ms]
+#> ✔ Fitted 3 skew-normal posterior marginals     [11ms]
 fit
 #> ── INLAvanilla v26.12.25 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -11.60 · Converged in 10 iterations (42ms)
+#> Log marginal likelihood: -11.60 · Converged in 10 iterations (46ms)
 #> 
 #>           Mean     SD    2.5%     50%   97.5%    Mode
 #> 1 b0    -1.104  0.615  -2.398  -1.072   0.017  -1.008
@@ -114,9 +114,9 @@ each stage:
 summary(fit)
 #> ── INLAvanilla v26.12.25 summary ────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -11.595 · Converged in 10 iterations (42ms)
+#> Log marginal likelihood: -11.595 · Converged in 10 iterations (46ms)
 #> Laplace -11.709 + VB term 0.11
-#> 257 logpost calls: mode 11ms, VB 15ms, marginals 11ms
+#> 257 logpost calls: mode 11ms, VB 18ms, marginals 12ms
 #> 
 #> ── Posterior marginals ──
 #> 
@@ -297,7 +297,7 @@ grad <- function(theta) {
 }
 fit_g <- inla_vanilla(logpost, init, grad = grad, silent = TRUE)
 max(abs(fit_g$summary - fit$summary))
-#> [1] 0.000998865
+#> [1] 0.0009988707
 rbind(finite_differences = fit$counts, gradient = fit_g$counts)
 #>                    logpost grad hess
 #> finite_differences     257    0    0

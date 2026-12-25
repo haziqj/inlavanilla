@@ -375,14 +375,14 @@ fit <- inla_vanilla(
   init = init,
   grad = stable_gradient
 )
-#> ✔ Found the posterior mode in 60 iterations    [457ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.92σ  [225ms]
-#> ✔ Fitted 14 skew-normal posterior marginals    [780ms]
+#> ✔ Found the posterior mode in 60 iterations    [614ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.92σ  [262ms]
+#> ✔ Fitted 14 skew-normal posterior marginals    [937ms]
 
 print(fit)
 #> ── INLAvanilla v26.12.25 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1135.76 · Converged in 60 iterations (1.5s)
+#> Log marginal likelihood: -1135.76 · Converged in 60 iterations (1.8s)
 #> 
 #>            Mean      SD     2.5%      50%    97.5%     Mode
 #>  1 A11   1.193   0.273    0.736    1.164    1.801    1.099 
