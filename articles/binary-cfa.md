@@ -125,13 +125,13 @@ init <- c(
   setNames(rep(0, 6), paste0("tau", 1:6))
 )
 fit <- inla_vanilla(logpost, init)
-#> ✔ Found the posterior mode in 35 iterations    [191ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [94ms]
-#> ✔ Fitted 12 skew-normal posterior marginals    [131ms]
+#> ✔ Found the posterior mode in 35 iterations    [109ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [73ms]
+#> ✔ Fitted 12 skew-normal posterior marginals    [85ms]
 fit
 #> ── INLAvanilla v26.12.24 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -1683.00 · Converged in 35 iterations (439ms)
+#> Log marginal likelihood: -1683.00 · Converged in 35 iterations (283ms)
 #> 
 #>                Mean      SD     2.5%      50%    97.5%     Mode
 #>  1 lambda1   0.3790  0.0708   0.2357   0.3807   0.5128   0.3842
