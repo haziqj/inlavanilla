@@ -38,8 +38,8 @@ knitr::purl(article, code, documentation = 1, quiet = TRUE)
 lines <- readLines(code)
 lines <- lines[seq_len(grep("label: laplace", lines)[1] - 1)]
 exprs <- parse(text = lines)
-is_load <- vapply(exprs, function(e) identical(e[[1]], quote(load)), NA)
-eval(exprs[!is_load], globalenv())
+is_load <- function(e) is.call(e) && identical(e[[1]], quote(load))
+eval(exprs[!vapply(exprs, is_load, logical(1))], globalenv())
 
 ## ----- Refit with the Laplace scan, in the background ------------------------
 
@@ -47,12 +47,10 @@ job <- parallel::mcparallel({
   # The process records its own tapes, rather than share the parent's
   logpost_ad <- RTMB::MakeTape(logpost, unname(init))
   gradient <- logpost_ad$jacfun()
-  hessian <- gradient$jacfun()
   inla_vanilla(
     stable_logpost,
     init,
     grad = stable_gradient,
-    hess = hessian,
     marginal_scan = "laplace",
     silent = TRUE
   )

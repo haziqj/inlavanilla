@@ -29,6 +29,8 @@ Continuous-time structural equation models [CTSEM\; @driver2017continuous; @driv
 
 However, as the number of individuals and observations per individual increase, the computational cost of Bayesian inference can become substantial. To address this computational challenge, this article presents an efficient approach to likelihood evaluation by exploiting the Gaussian Markov structure of the latent processes, enabling fast Bayesian inference with the INLA-based method of @jamil2026approximate.
 
+We work through the log-posterior and use RTMB to compute its gradient. If you already have a `ctsem` model, [its Julia backend can supply both](#using-ctsem).
+
 ## Model
 
 Consider a random-intercept continuous-time cross-lagged model with two items and two latent processes. The cross-lagged structure allows the two latent processes to influence each other over time, while the random intercepts account for individual differences in responses. For example, anxiety and feelings of being overwhelmed may influence each other over time. Moreover, even at the same latent level of anxiety, some individuals may consistently report higher levels of anxiety than others. The random-intercept captures such individual-specific differences. Note that the code provided here is only applicable to models with two observed items and a 2-dimensional latent state.
@@ -310,7 +312,6 @@ stopifnot("Initial drift must be Hurwitz stable" = is_stable(init))
 # Automatic differentiation with RTMB
 logpost_ad <- RTMB::MakeTape(logpost, unname(init))
 gradient <- logpost_ad$jacfun()
-hessian <- gradient$jacfun()
 
 # Output log-posterior only if A is Hurwitz stable
 stable_logpost <- function(theta) {
@@ -323,20 +324,19 @@ stable_gradient <- function(theta) {
 }
 ```
 
-Setting up the derivatives with RTMB takes only a fraction of a second.
+RTMB takes a fraction of a second to set up the gradient.
 
 ## Estimation with inlavanilla
 
-Given the log-posterior function, the `inla_vanilla()` function from the `inlavanilla` package is used to estimate the 14 model parameters on the raw scale.
+We pass the log-posterior and its gradient to `inla_vanilla()` to estimate the 14 model parameters on the raw scale.
 
 ```{r}
 #| label: estimation
 library(inlavanilla)
 fit <- inla_vanilla(
-  logpost = stable_logpost, 
-  init = init, 
-  grad = stable_gradient,
-  hess = hessian
+  logpost = stable_logpost,
+  init = init,
+  grad = stable_gradient
 )
 
 print(fit)
@@ -369,7 +369,6 @@ fit_laplace <- inla_vanilla(
   logpost = stable_logpost,
   init = init,
   grad = stable_gradient,
-  hess = hessian,
   marginal_scan = "laplace"
 )
 ```
@@ -384,11 +383,12 @@ This took about `r signif(ref$laplace$seconds, 2)` seconds, compared with a seco
 
 ### Comparison with MCMC
 
-What does the fast default miss? We sampled the same posterior with the NUTS sampler of `ctsem`:
+What does the fast default miss? We fitted the model with the NUTS sampler in `ctsem`.
 
 ```{r}
 #| label: ctsem
 #| eval: false
+library(ctsem)
 model <- ctModel(
   type = "ct",
   manifestNames = c("Y1", "Y2"),
@@ -405,6 +405,34 @@ fit_ctsem <- ctFit(
   data, model, stationary = TRUE, priors = TRUE, sample = TRUE
 )
 ```
+
+::: {#using-ctsem .callout-note}
+## Using the log-posterior and gradient from ctsem
+
+With the Julia backend of `ctsem` 4.0.0, `ctFitObjective()` can supply both `logpost` and `grad` to `inla_vanilla()`. You can use the `model` above and skip the RTMB implementation. Set `fit = FALSE` to prepare the model without fitting it in `ctsem` and `priors = TRUE` to include the log-prior.
+
+```{r}
+#| label: ctsem-objective
+#| eval: false
+prepared <- ctFit(
+  data, model, backend = "julia", fit = FALSE,
+  stationary = TRUE, priors = TRUE
+)
+objective <- function(theta, gradient = FALSE) {
+  ctFitObjective(prepared, pars = theta, gradient = gradient, cores = NA)
+}
+
+# ctsem puts both random-intercept SDs before their correlation
+fit_objective <- inla_vanilla(
+  logpost = function(theta) objective(theta)$value,
+  init = init[c(1:12, 14, 13)],
+  grad = function(theta) objective(theta, gradient = TRUE)$gradient,
+  cores = 1
+)
+```
+
+For very slow or unstable dynamics, `ctsem` uses a finite time horizon for the initial state, so its log-posterior can differ from the RTMB version above.
+:::
 
 ```{r}
 #| label: reference
