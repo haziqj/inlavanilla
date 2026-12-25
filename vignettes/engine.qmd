@@ -441,7 +441,8 @@ option in `.onLoad()` when it is not set. Style your own output with
 `col_accent()`, `col_muted()`, `col_ok()`, `col_warn()` and `col_fail()` to
 follow the same theme. To print a table as `print()` and `summary()` print
 theirs, format each column with `format_decimals()` and lay the cells out
-with `cat_cells()`. Its errors and
+with `cat_cells()`. These two are not among the objects of the interface
+below, so test your table after each update. Its errors and
 warnings have the classes `inlavanilla_error` and `inlavanilla_warning`, and
 `warning_text(w)` gives the text of a warning without colours or line breaks.
 The engine raises them with

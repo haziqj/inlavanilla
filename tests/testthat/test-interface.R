@@ -2567,6 +2567,8 @@ test_that("the posterior table lines up decimal points", {
   # The option OutDec does not change the cells, which are split at the point
   x <- c(1.5, 0.33, 123456789012345)
   sigfig_cells <- format_sigfig(x, 3)$plain
+  y <- c(1.5, 0.33, 0.0012)
+  sigfig_plain <- format_sigfig(y, 3)$plain
   local({
     old <- options(OutDec = ",")
     on.exit(options(old))
@@ -2575,6 +2577,7 @@ test_that("the posterior table lines up decimal points", {
       c("   102.3500  ", "     0.001200", "-12345       ")
     )
     expect_identical(format_sigfig(x, 3)$plain, sigfig_cells)
+    expect_identical(format_sigfig(y, 3)$plain, sigfig_plain)
   })
 
   # Leading zeros are grey, except in a zero, and so are the integer digits

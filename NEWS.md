@@ -1,7 +1,7 @@
 # inlavanilla (development version)
 
-* The tables of `print()` and `summary()` are right with
-  `options(OutDec = ",")`. Each number had `.NA` after it.
+* The tables keep the decimal point when `options(OutDec = ",")` is set. Most
+  of them had `.NA` after each number.
 
 # inlavanilla 26.12.25
 
