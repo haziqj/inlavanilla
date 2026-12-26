@@ -1,5 +1,11 @@
 # Changelog
 
+## inlavanilla 26.12.26
+
+- The tables no longer show `.NA` after each number when
+  `options(OutDec = ",")` is set. For packages that copy the engine:
+  `format_decimals()` writes a decimal point whatever that option is.
+
 ## inlavanilla 26.12.25
 
 - `diagnostics(fit, type = "flagged")` returns the parameters that

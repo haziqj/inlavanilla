@@ -73,13 +73,13 @@ logpost <- function(theta) {
 }
 
 fit <- inla_vanilla(logpost, init = c(logit_p = 0))
-#> ✔ Found the posterior mode in 6 iterations     [5ms]
-#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [29ms]
+#> ✔ Found the posterior mode in 6 iterations     [4ms]
+#> ✔ Applied VB mean correction; max |δ| = 0.17σ  [30ms]
 #> ✔ Fitted 1 skew-normal posterior marginal      [21ms]
 fit
-#> ── INLAvanilla v26.12.25 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.26 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -3.05 · Converged in 6 iterations (61ms)
+#> Log marginal likelihood: -3.05 · Converged in 6 iterations (63ms)
 #> 
 #>        Mean      SD    2.5%     50%   97.5%    Mode
 #> 1 p  0.1819  0.0804  0.0549  0.1723  0.3632  0.1510

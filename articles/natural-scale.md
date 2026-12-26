@@ -49,7 +49,7 @@ logpost <- function(theta) {
 }
 fit <- inla_vanilla(logpost, init = c(log_rate = 0), silent = TRUE)
 fit
-#> ── INLAvanilla v26.12.25 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.26 ────────────────────── Skew-normal + one-step VB ──
 #> 
 #> Log marginal likelihood: -12.35 · Converged in 7 iterations (22ms)
 #> 
@@ -182,7 +182,7 @@ logpost_bvn <- function(theta) {
 init <- c(mu1 = 5, mu2 = 3, log_sigma1 = 0, log_sigma2 = 0, atanh_rho = 0)
 fit_bvn <- inla_vanilla(logpost_bvn, init, silent = TRUE)
 fit_bvn
-#> ── INLAvanilla v26.12.25 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.26 ────────────────────── Skew-normal + one-step VB ──
 #> 
 #> Log marginal likelihood: -39.67 · Converged in 33 iterations (51ms)
 #> 
@@ -332,9 +332,9 @@ fit_off <- inla_vanilla(
   silent = TRUE
 )
 fit_off
-#> ── INLAvanilla v26.12.25 ────────────────────── Skew-normal + one-step VB ──
+#> ── INLAvanilla v26.12.26 ────────────────────── Skew-normal + one-step VB ──
 #> 
-#> Log marginal likelihood: -12.35 · Converged in 7 iterations (6ms)
+#> Log marginal likelihood: -12.35 · Converged in 7 iterations (7ms)
 #> 
 #>              Mean     SD   2.5%    50%  97.5%   Mode
 #> 1 log_rate  0.595  0.263  0.047  0.607  1.078  0.631

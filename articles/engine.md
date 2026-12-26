@@ -387,7 +387,7 @@ gr <- function(theta) {
 core <- vanilla_core(lp, gr, init = c(b0 = 0, b1 = 0))
 #> ✔ Found the posterior mode in 8 iterations     [11ms]
 #> ✔ Applied VB mean correction; max |δ| = 0.25σ  [14ms]
-#> ✔ Fitted 2 skew-normal posterior marginals     [9ms]
+#> ✔ Fitted 2 skew-normal posterior marginals     [8ms]
 ```
 
 ### What it returns
@@ -409,7 +409,7 @@ str(core, max.level = 1, give.attr = FALSE)
 #>  $ restart      : NULL
 #>  $ diagnostics  :List of 3
 #>  $ scan         :List of 4
-#>  $ timing       : Named num [1:6] 0.001 0.013 0.015 0.01 0 ...
+#>  $ timing       : Named num [1:6] 0.001 0.014 0.015 0.009 0.001 ...
 #>  $ counts       : Named int [1:3] 65 37 0
 #>  $ vb_correction: chr "onestep"
 #>  $ marginals    : chr "skewnorm"
@@ -467,10 +467,11 @@ not set. Style your own output with `col_accent()`, `col_muted()`,
 print a table as [`print()`](https://rdrr.io/r/base/print.html) and
 [`summary()`](https://rdrr.io/r/base/summary.html) print theirs, format
 each column with `format_decimals()` and lay the cells out with
-`cat_cells()`. Its errors and warnings have the classes
-`inlavanilla_error` and `inlavanilla_warning`, and `warning_text(w)`
-gives the text of a warning without colours or line breaks. The engine
-raises them with
+`cat_cells()`. These two are not among the objects of the interface
+listed above, so test your table after each update. The core’s errors
+and warnings have the classes `inlavanilla_error` and
+`inlavanilla_warning`, and `warning_text(w)` gives the text of a warning
+without colours or line breaks. The engine raises them with
 `abort(message, class = NULL, parent = NULL, call = NULL, .envir = parent.frame())`
 and `warn(message, class = NULL, .envir = parent.frame())`, which you
 can use for your own conditions too: `message` is a cli template,
@@ -671,7 +672,7 @@ poisson_advice <- list(
 diagnostic_problems(dg, FALSE, core$has_grad, poisson_advice)
 #> character(0)
 #> attr(,"envir")
-#> <environment: 0x5603274e2968>
+#> <environment: 0x55a2e6338638>
 ```
 
 A healthy fit has no problems. When there are some, raise them with

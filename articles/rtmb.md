@@ -376,16 +376,16 @@ us <- rbind(
 )
 round(us, 1)
 #>              R    RTMB C++
-#> logpost  107.4   150.9 8.8
-#> gradient    NA   254.8 9.0
-#> hessian     NA 15420.0  NA
+#> logpost  106.6   152.3 8.8
+#> gradient    NA   254.2 9.1
+#> hessian     NA 15450.0  NA
 ```
 
 Replaying the tape takes 1.4 times as long as a call of `logpost_r()`,
 and RTMB’s gradient costs as much as 1.7 calls of its log-posterior. C++
 is 12 times faster than R, and the hand-written gradient costs as much
 as 1 calls of its log-posterior. RTMB’s Hessian tape costs as much as 61
-gradients, about one for each of the 39 parameters, and `obj$he` 39. The
+gradients, about one for each of the 39 parameters, and `obj$he` 38. The
 five fits, with the Hessian tape in the third:
 
 ``` r
@@ -411,11 +411,11 @@ fits <- list(
 seconds <- vapply(fits, function(f) f$timing[["total"]], 0)
 cbind(t(sapply(fits, function(f) f$counts)), seconds = round(seconds, 2))
 #>                  logpost grad hess seconds
-#> R                  15376    0    0    1.91
-#> RTMB                1133  562    0    0.44
+#> R                  15376    0    0    1.92
+#> RTMB                1133  562    0    0.45
 #> RTMB and Hessian     873  409   12    0.56
-#> C++                14995    0    0    0.36
-#> C++ and gradient    1131  562    0    0.15
+#> C++                14995    0    0    0.37
+#> C++ and gradient    1131  562    0    0.16
 ```
 
 Without a gradient the fit calls `logpost` 15,376 times. With one it
@@ -490,13 +490,13 @@ would cost far more. The time each stage took, in seconds:
 rtmb_fits <- fits[c("RTMB", "RTMB and Hessian")]
 t(sapply(rtmb_fits, function(f) round(f$timing, 2)))
 #>                  init laplace   vb marginals diagnostics total
-#> RTMB             0.00    0.09 0.05      0.30           0  0.44
-#> RTMB and Hessian 0.02    0.17 0.05      0.31           0  0.56
+#> RTMB             0.00    0.09 0.05      0.30           0  0.45
+#> RTMB and Hessian 0.02    0.18 0.05      0.32           0  0.56
 ```
 
 The marginals and the VB correction take the same time with and without
 it. The mode stage takes a little longer, because a Hessian costs about
-as much as m gradients, and the whole fit takes 1.25 times as long. The
+as much as m gradients, and the whole fit takes 1.27 times as long. The
 gap is smaller where the Hessian is sparse, as when each of many
 parameters enters only a few terms of the log-posterior: a Hessian tape
 then costs far fewer than m gradients.
