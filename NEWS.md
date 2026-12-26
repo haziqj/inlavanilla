@@ -1,7 +1,8 @@
 # inlavanilla 26.12.26
 
-* The tables keep the decimal point when `options(OutDec = ",")` is set. Most
-  of them had `.NA` after each number.
+* The tables no longer show `.NA` after each number when
+  `options(OutDec = ",")` is set. For packages that copy the engine:
+  `format_decimals()` writes a decimal point whatever that option is.
 
 # inlavanilla 26.12.25
 
