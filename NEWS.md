@@ -1,3 +1,8 @@
+# inlavanilla (development version)
+
+* The tables keep the decimal point when `options(OutDec = ",")` is set. Most
+  of them had `.NA` after each number.
+
 # inlavanilla 26.12.25
 
 * `diagnostics(fit, type = "flagged")` returns the parameters that `summary()`

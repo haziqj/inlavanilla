@@ -986,7 +986,8 @@ format_sigfig <- function(x, sigfig = 3) {
       rhs_digits <- rhs_digits - 1
     }
     r <- signif(ax, max(sigfig, expo + 1))
-    s <- formatC(r, format = "f", digits = rhs_digits)
+    # The decimal mark is fixed, because the cells are split at the point
+    s <- formatC(r, format = "f", digits = rhs_digits, decimal.mark = ".")
     if (rhs_digits == 0 && r != ax) {
       s <- paste0(s, ".")
     }
@@ -997,7 +998,12 @@ format_sigfig <- function(x, sigfig = 3) {
   plain_num <- paste0(neg, lhs, rhs)
   if (max(nchar(plain_num)) > 13) {
     expo <- ifelse(is.finite(x) & x != 0, floor(log10(abs(x))), 0)
-    mant <- trimws(formatC(x / 10^expo, format = "fg", digits = sigfig))
+    mant <- trimws(formatC(
+      x / 10^expo,
+      format = "fg",
+      digits = sigfig,
+      decimal.mark = "."
+    ))
     plain_num <- ifelse(is.finite(x), paste0(mant, "e", expo), format(x))
     plain <- formatC(plain_num, width = max(nchar(plain_num)))
     return(list(plain = plain, styled = plain))
