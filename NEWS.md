@@ -1,4 +1,4 @@
-# inlavanilla (development version)
+# inlavanilla 26.12.26
 
 * The tables keep the decimal point when `options(OutDec = ",")` is set. Most
   of them had `.NA` after each number.
